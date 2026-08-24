@@ -303,7 +303,17 @@ hl.config({
         force_default_wallpaper = 0,    -- Disable default anime mascot wallpapers
         disable_hyprland_logo   = true, -- Disable Hyprland logo & mascot background
         disable_splash_rendering = true,
-        focus_on_activate       = true,
+        focus_on_activate       = false,
+    },
+})
+
+------------------
+----  CURSOR  ----
+------------------
+
+hl.config({
+    cursor = {
+        no_warps = true,
     },
 })
 
@@ -797,6 +807,8 @@ hl.window_rule({
     match = { title = "^(Picture-in-Picture|Picture in picture)$" },
     float = true,
     pin   = true,
+    no_initial_focus = true,
+    suppress_event   = "activate",
 })
 
 -- Dropdown Scratchpad Terminal Rules
