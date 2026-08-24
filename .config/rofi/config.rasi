@@ -10,15 +10,15 @@ configuration {
 }
 
 * {
-    bg-col:       #141721;
-    bg-col-light: #1d212f;
-    border-col:   #a797ec;
-    selected-col: #282e42;
-    accent-blue:  #9bbcd5;
-    accent-lav:   #a797ec;
-    fg-col:       #eaf0f6;
-    fg-col2:      #ffffff;
-    grey:         #8896aa;
+    bg-col:       #1C1612;
+    bg-col-light: #28201A;
+    border-col:   #817BBE;
+    selected-col: #382C24;
+    accent-blue:  #9CADCF;
+    accent-lav:   #9890D0;
+    fg-col:       #E9F3FB;
+    fg-col2:      #D0DBE6;
+    grey:         #6C769F;
 
     width: 600;
     font: "MesloLGS Nerd Font 11";

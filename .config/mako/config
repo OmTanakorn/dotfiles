@@ -1,8 +1,8 @@
-# Mako Notification Config - Rainy Lavender Dark Theme
+# Mako Notification Config - Rumda Dark x Rainy Keyboard
 font=MesloLGS Nerd Font 10
-background-color=#1d212fee
-text-color=#eaf0f6ff
-border-color=#a797ecff
+background-color=#28201Aee
+text-color=#E9F3FBff
+border-color=#817BBEff
 border-size=2
 border-radius=10
 default-timeout=5000

@@ -1,16 +1,25 @@
-/* Waybar Rainy Lavender Dark (Misty Cloud) Theme */
+/* Waybar Rumda Dark x Rainy Keyboard Theme (HSV + K-Means) */
 
-@define-color bg #141721;
-@define-color fg #eaf0f6;
-@define-color surface #1d212f;
-@define-color border #3a435e;
-@define-color hover #282e42;
-@define-color accent #a797ec;        /* Spacebar / Enter Lavender */
-@define-color accent_blue #9bbcd5;   /* Modifier Ice Blue */
-@define-color active #a797ec;
-@define-color active_fg #141721;
-@define-color dim #8896aa;
-@define-color bright #ffffff;
+@define-color bg #1C1612;
+@define-color fg #E9F3FB;
+@define-color fg_sub #D0DBE6;
+@define-color surface #28201A;
+@define-color border #4A3C32;
+@define-color hover #382C24;
+
+@define-color purple_light #9890D0;
+@define-color purple_base #817BBE;
+@define-color purple_dark #66609E;
+@define-color purple_deep #423E63;
+
+@define-color blue_base #9CADCF;
+@define-color blue_shadow #6C769F;
+@define-color cyan #9AC2CB;
+
+@define-color active #817BBE;
+@define-color active_fg #1C1612;
+@define-color dim #6C769F;
+@define-color bright #E9F3FB;
 
 * {
     border: none;
@@ -31,9 +40,9 @@ window#waybar {
 /* Tooltip Popover */
 tooltip {
     background: @surface;
-    border: 1px solid @accent;
+    border: 1px solid @purple_base;
     border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
 }
 
 tooltip label {
@@ -88,7 +97,7 @@ tooltip label {
 #bluetooth:hover,
 #tray:hover {
     background: @hover;
-    border-color: @accent_blue;
+    border-color: @blue_base;
 }
 
 /* Workspaces Module */
@@ -106,24 +115,24 @@ tooltip label {
 
 #workspaces button:hover {
     background: @hover;
-    color: @accent_blue;
+    color: @blue_base;
 }
 
 #workspaces button.active {
     color: @active_fg;
-    background: @accent;
+    background: @purple_base;
     font-weight: bold;
     border-radius: 4px;
 }
 
 #workspaces button.urgent {
-    background: #e06c75;
+    background: #db6657;
     color: @active_fg;
 }
 
 /* Window Title Module */
 #window {
-    color: @accent_blue;
+    color: @blue_base;
     background: transparent;
     border: none;
     font-weight: 500;
@@ -132,45 +141,45 @@ tooltip label {
 /* Clock Module */
 #clock {
     background: @surface;
-    color: @accent_blue;
+    color: @cyan;
     font-weight: bold;
-    border-color: @accent;
+    border-color: @purple_base;
 }
 
 /* Modules Text Colors */
 #mpris { color: @fg; }
-#privacy { color: @accent; border-color: @accent; }
-#idle_inhibitor { color: @accent_blue; padding: 2px 8px; }
-#idle_inhibitor.activated { background: @accent; color: @active_fg; }
-#language { color: @accent_blue; min-width: 24px; }
+#privacy { color: @purple_light; border-color: @purple_light; }
+#idle_inhibitor { color: @blue_base; padding: 2px 8px; }
+#idle_inhibitor.activated { background: @purple_base; color: @active_fg; }
+#language { color: @blue_base; min-width: 24px; }
 
-#temperature { color: @accent_blue; }
-#temperature.critical { color: #e06c75; border-color: #e06c75; font-weight: bold; }
+#temperature { color: @blue_base; }
+#temperature.critical { color: #db6657; border-color: #db6657; font-weight: bold; }
 
-#custom-fan { color: @fg; }
-#custom-fan.boost { color: @accent; border-color: @accent; font-weight: bold; }
+#custom-fan { color: @fg_sub; }
+#custom-fan.boost { color: @purple_light; border-color: @purple_light; font-weight: bold; }
 #custom-fan.silent { color: @dim; }
 
-#cpu { color: @fg; }
-#cpu.warning { color: #e5c07b; }
-#cpu.critical { color: #e06c75; font-weight: bold; }
+#cpu { color: @fg_sub; }
+#cpu.warning { color: #d89371; }
+#cpu.critical { color: #db6657; font-weight: bold; }
 
-#memory { color: @fg; }
-#memory.warning { color: #e5c07b; }
-#memory.critical { color: #e06c75; font-weight: bold; }
+#memory { color: @fg_sub; }
+#memory.warning { color: #d89371; }
+#memory.critical { color: #db6657; font-weight: bold; }
 
 #disk { color: @dim; }
-#custom-updates { color: @accent; }
+#custom-updates { color: @purple_light; }
 
-#pulseaudio { color: @accent_blue; }
+#pulseaudio { color: @blue_base; }
 #pulseaudio.microphone { color: @dim; }
 
-#network { color: @accent_blue; }
-#bluetooth { color: @accent_blue; padding: 2px 8px; }
+#network { color: @cyan; }
+#bluetooth { color: @blue_base; padding: 2px 8px; }
 
 /* System Power Button */
 #custom-power {
-    color: @accent;
+    color: @purple_light;
     background: @surface;
     border: 1px solid @border;
     padding: 2px 10px;
@@ -179,7 +188,7 @@ tooltip label {
 }
 
 #custom-power:hover {
-    background: @accent;
+    background: @purple_base;
     color: @active_fg;
-    border-color: @accent;
+    border-color: @purple_light;
 }
