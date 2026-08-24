@@ -157,3 +157,16 @@ fi
 # Jira CLI Completion is cached statically at ~/.zfunc/_jira
 
 export PATH="$HOME/.local/bin:$PATH"
+
+# Yazi shell wrapper (cd on quit)
+function yy() {
+	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+	yazi "$@" --cwd-file="$tmp"
+	if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+		builtin cd -- "$cwd"
+	fi
+	rm -f -- "$tmp"
+}
+
+# Theme Switcher (Rumda Dark ⇄ Light)
+alias theme="$HOME/dotfiles/scripts/theme-switcher.sh"

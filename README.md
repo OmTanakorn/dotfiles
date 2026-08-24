@@ -44,6 +44,19 @@ cd ~/dotfiles
 
 ---
 
+## 🎨 Themes & Switching (Rumda Dark ⇄ Light)
+
+This rice features a custom aesthetic blending **Rumda's matte warmth** with a **Rainy 75 Mechanical Keyboard** color palette:
+
+* **Dark Theme Reference**: [`THEME.md`](file:///home/tanakorn/dotfiles/THEME.md) (Matte espresso canvas with cool lavender/cyan accents)
+* **Light Theme Reference**: [`THEME_LIGHT.md`](file:///home/tanakorn/dotfiles/THEME_LIGHT.md) (Warm sand/rice paper non-glare canvas with deep violet ink)
+
+### 🔄 How to switch themes:
+* **Keyboard Shortcut**: Press `SUPER + SHIFT + T` anywhere in Hyprland to toggle Dark ⇄ Light.
+* **Terminal Command**: Run `theme light`, `theme dark`, or `theme toggle` in any shell.
+
+---
+
 ## 🛠️ How to Customize
 
 Because all files are symlinked to `~/.config/`, you can edit files directly inside `~/dotfiles/` and changes will take effect immediately:

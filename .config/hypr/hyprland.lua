@@ -377,8 +377,9 @@ hl.bind("CTRL + SHIFT + ALT + SUPER + Delete", hl.dsp.exec_cmd("systemctl powero
 hl.bind("switch:on:Lid Switch", function() end, { locked = true })
 hl.bind("switch:off:Lid Switch", function() end, { locked = true })
 
---##! Wallpaper & Reload
+--##! Wallpaper, Theme & Reload
 hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("waypaper"), { description = "Shell: Open Waypaper GUI wallpaper picker" })
+hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("$HOME/dotfiles/scripts/theme-switcher.sh toggle"), { description = "Shell: Toggle Dark / Light Theme" })
 hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("hyprctl reload && (killall waybar; waybar &)"), { description = "Shell: Reload Hyprland & Bar" })
 
 --##! Screenshots & Utilities
