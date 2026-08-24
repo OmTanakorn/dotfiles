@@ -64,6 +64,8 @@ link_file "$DOTFILES_DIR/.config/btop" "$CONFIG_DIR/btop" "Btop"
 link_file "$DOTFILES_DIR/.config/kanshi" "$CONFIG_DIR/kanshi" "Kanshi"
 link_file "$DOTFILES_DIR/.config/waypaper" "$CONFIG_DIR/waypaper" "Waypaper"
 link_file "$DOTFILES_DIR/.config/nwg-drawer" "$CONFIG_DIR/nwg-drawer" "Nwg-drawer"
+link_file "$DOTFILES_DIR/.config/gtk-3.0" "$CONFIG_DIR/gtk-3.0" "GTK-3.0"
+link_file "$DOTFILES_DIR/.config/gtk-4.0" "$CONFIG_DIR/gtk-4.0" "GTK-4.0"
 link_file "$DOTFILES_DIR/.config/fish" "$CONFIG_DIR/fish" "Fish"
 
 if [ -f "$DOTFILES_DIR/.config/starship.toml" ]; then

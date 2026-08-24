@@ -109,10 +109,43 @@ else
     fi
 fi
 
-# 10. Save current state
+# 10. System-Wide Color Scheme (XDG Portal, GTK 3/4, Browsers, VSCode, Electron)
+if [ "$TARGET" = "light" ]; then
+    # FreeDesktop & GNOME Portal (Broadcasts to Firefox, Chrome, Brave, VSCode, Discord, etc.)
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-light' </dev/null >/dev/null 2>&1 || true
+    dconf write /org/gnome/desktop/interface/color-scheme "'prefer-light'" </dev/null >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita' </dev/null >/dev/null 2>&1 || true
+
+    # GTK 3 & GTK 4 Palettes & Settings
+    if [ -f "$DOTFILES_DIR/.config/gtk-3.0/themes/gtk-light.css" ]; then
+        echo '@import "themes/gtk-light.css";' > "$DOTFILES_DIR/.config/gtk-3.0/gtk.css"
+        echo '@import "../gtk-3.0/themes/gtk-light.css";' > "$DOTFILES_DIR/.config/gtk-4.0/gtk.css"
+    fi
+    if [ -f "$DOTFILES_DIR/.config/gtk-3.0/settings.ini" ]; then
+        sed -i 's/gtk-application-prefer-dark-theme = .*/gtk-application-prefer-dark-theme = 0/' "$DOTFILES_DIR/.config/gtk-3.0/settings.ini"
+        sed -i 's/gtk-theme-name = .*/gtk-theme-name = Adwaita/' "$DOTFILES_DIR/.config/gtk-3.0/settings.ini"
+    fi
+else
+    # FreeDesktop & GNOME Portal
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' </dev/null >/dev/null 2>&1 || true
+    dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'" </dev/null >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' </dev/null >/dev/null 2>&1 || true
+
+    # GTK 3 & GTK 4 Palettes & Settings
+    if [ -f "$DOTFILES_DIR/.config/gtk-3.0/themes/gtk-dark.css" ]; then
+        echo '@import "themes/gtk-dark.css";' > "$DOTFILES_DIR/.config/gtk-3.0/gtk.css"
+        echo '@import "../gtk-3.0/themes/gtk-dark.css";' > "$DOTFILES_DIR/.config/gtk-4.0/gtk.css"
+    fi
+    if [ -f "$DOTFILES_DIR/.config/gtk-3.0/settings.ini" ]; then
+        sed -i 's/gtk-application-prefer-dark-theme = .*/gtk-application-prefer-dark-theme = 1/' "$DOTFILES_DIR/.config/gtk-3.0/settings.ini"
+        sed -i 's/gtk-theme-name = .*/gtk-theme-name = Adwaita-dark/' "$DOTFILES_DIR/.config/gtk-3.0/settings.ini"
+    fi
+fi
+
+# 11. Save current state
 echo "$TARGET" > "$STATE_FILE"
 
-# 11. Send notification
-notify-send "🎨 Theme Switcher" "Switched to ${TARGET^^} Theme (Rumda x Rainy)" -u low -a "Theme Switcher" </dev/null >/dev/null 2>&1 || true
+# 12. Send notification
+notify-send "🎨 Theme Switcher" "Switched to ${TARGET^^} Theme (System & Apps updated)" -u low -a "Theme Switcher" </dev/null >/dev/null 2>&1 || true
 
 echo "✓ Theme switched to $TARGET successfully!"
