@@ -6,14 +6,14 @@ configuration {
     display-filebrowser:        "📁 Files";
     display-window:             "🪟 Windows";
     drun-display-format:        "{name}";
-    font:                       "MesloLGS Nerd Font 11";
+    font:                       "Silkscreen, MesloLGS Nerd Font 10";
 }
 
 @import "colors.rasi"
 
 * {
     width: 600;
-    font: "MesloLGS Nerd Font 11";
+    font: "Silkscreen, MesloLGS Nerd Font 10";
 }
 
 element-text, element-icon , case-indicator {
