@@ -1,10 +1,10 @@
-# Mako Notification Config - Monochrome Theme
+# Mako Notification Config - Rainy Lavender Dark Theme
 font=MesloLGS Nerd Font 10
-background-color=#121212dd
-text-color=#ffffffff
-border-color=#ffffffff
-border-size=1
-border-radius=8
+background-color=#1d212fee
+text-color=#eaf0f6ff
+border-color=#a797ecff
+border-size=2
+border-radius=10
 default-timeout=5000
 layer=overlay
 max-visible=5

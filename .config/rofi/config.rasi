@@ -10,14 +10,15 @@ configuration {
 }
 
 * {
-    bg-col:       #121212;
-    bg-col-light: #1a1a1a;
-    border-col:   #ffffff;
-    selected-col: #333333;
-    blue:         #ffffff;
-    fg-col:       #e6e6e6;
+    bg-col:       #141721;
+    bg-col-light: #1d212f;
+    border-col:   #a797ec;
+    selected-col: #282e42;
+    accent-blue:  #9bbcd5;
+    accent-lav:   #a797ec;
+    fg-col:       #eaf0f6;
     fg-col2:      #ffffff;
-    grey:         #777777;
+    grey:         #8896aa;
 
     width: 600;
     font: "MesloLGS Nerd Font 11";
@@ -53,7 +54,7 @@ inputbar {
 
 prompt {
     background-color:    transparent;
-    text-color:          @blue;
+    text-color:          @accent-lav;
 }
 
 entry {
@@ -88,9 +89,9 @@ element-icon {
 
 element selected {
     background-color:    @selected-col;
-    text-color:          @blue;
+    text-color:          @accent-blue;
     border:              1px;
-    border-color:        @blue;
+    border-color:        @accent-lav;
 }
 
 element-text {

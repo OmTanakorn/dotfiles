@@ -181,11 +181,11 @@ hl.config({
         gaps_in  = 4,
         gaps_out = 8,
 
-        border_size = 0,
+        border_size = 2,
 
         col = {
-            active_border   = "rgba(ffffffff)",
-            inactive_border = "rgba(333333ff)",
+            active_border   = "rgba(a797ecff) rgba(9bbcd5ff) 45deg",
+            inactive_border = "rgba(3a435eff)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -263,13 +263,13 @@ hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "
 -- hl.window_rule({
 --     name  = "no-gaps-wtv1",
 --     match = { float = false, workspace = "w[tv1]" },
---     border_size = 0,
+--     border_size = 2,
 --     rounding    = 0,
 -- })
 -- hl.window_rule({
 --     name  = "no-gaps-f1",
 --     match = { float = false, workspace = "f[1]" },
---     border_size = 0,
+--     border_size = 2,
 --     rounding    = 0,
 -- })
 

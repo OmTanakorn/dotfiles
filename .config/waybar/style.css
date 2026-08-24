@@ -1,13 +1,15 @@
-/* Waybar Minimalist Monochrome (Black & White) Theme */
+/* Waybar Rainy Lavender Dark (Misty Cloud) Theme */
 
-@define-color bg #121212;
-@define-color fg #e6e6e6;
-@define-color surface #1a1a1a;
-@define-color border #2a2a2a;
-@define-color hover #333333;
-@define-color active #ffffff;
-@define-color active_fg #121212;
-@define-color dim #777777;
+@define-color bg #141721;
+@define-color fg #eaf0f6;
+@define-color surface #1d212f;
+@define-color border #3a435e;
+@define-color hover #282e42;
+@define-color accent #a797ec;        /* Spacebar / Enter Lavender */
+@define-color accent_blue #9bbcd5;   /* Modifier Ice Blue */
+@define-color active #a797ec;
+@define-color active_fg #141721;
+@define-color dim #8896aa;
 @define-color bright #ffffff;
 
 * {
@@ -29,13 +31,13 @@ window#waybar {
 /* Tooltip Popover */
 tooltip {
     background: @surface;
-    border: 1px solid @border;
+    border: 1px solid @accent;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
 }
 
 tooltip label {
-    color: @bright;
+    color: @fg;
     font-family: "JetBrains Mono", monospace;
     font-size: 12px;
     padding: 6px 10px;
@@ -86,7 +88,7 @@ tooltip label {
 #bluetooth:hover,
 #tray:hover {
     background: @hover;
-    border-color: @dim;
+    border-color: @accent_blue;
 }
 
 /* Workspaces Module */
@@ -104,70 +106,71 @@ tooltip label {
 
 #workspaces button:hover {
     background: @hover;
-    color: @bright;
+    color: @accent_blue;
 }
 
 #workspaces button.active {
     color: @active_fg;
-    background: @active;
+    background: @accent;
     font-weight: bold;
     border-radius: 4px;
 }
 
 #workspaces button.urgent {
-    background: @bright;
+    background: #e06c75;
     color: @active_fg;
 }
 
 /* Window Title Module */
 #window {
-    color: @bright;
+    color: @accent_blue;
     background: transparent;
     border: none;
-    font-weight: 400;
+    font-weight: 500;
 }
 
 /* Clock Module */
 #clock {
     background: @surface;
-    color: @bright;
+    color: @accent_blue;
     font-weight: bold;
+    border-color: @accent;
 }
 
-/* Modules Text Colors (Monochrome Grayscale Hierarchy) */
+/* Modules Text Colors */
 #mpris { color: @fg; }
-#privacy { color: @bright; border-color: @bright; }
-#idle_inhibitor { color: @fg; padding: 2px 8px; }
-#idle_inhibitor.activated { background: @bright; color: @active_fg; }
-#language { color: @fg; min-width: 24px; }
+#privacy { color: @accent; border-color: @accent; }
+#idle_inhibitor { color: @accent_blue; padding: 2px 8px; }
+#idle_inhibitor.activated { background: @accent; color: @active_fg; }
+#language { color: @accent_blue; min-width: 24px; }
 
-#temperature { color: @fg; }
-#temperature.critical { color: @bright; border-color: @bright; font-weight: bold; }
+#temperature { color: @accent_blue; }
+#temperature.critical { color: #e06c75; border-color: #e06c75; font-weight: bold; }
 
 #custom-fan { color: @fg; }
-#custom-fan.boost { color: @bright; border-color: @bright; font-weight: bold; }
+#custom-fan.boost { color: @accent; border-color: @accent; font-weight: bold; }
 #custom-fan.silent { color: @dim; }
 
 #cpu { color: @fg; }
-#cpu.warning { color: @fg; }
-#cpu.critical { color: @bright; font-weight: bold; }
+#cpu.warning { color: #e5c07b; }
+#cpu.critical { color: #e06c75; font-weight: bold; }
 
 #memory { color: @fg; }
-#memory.warning { color: @fg; }
-#memory.critical { color: @bright; font-weight: bold; }
+#memory.warning { color: #e5c07b; }
+#memory.critical { color: #e06c75; font-weight: bold; }
 
-#disk { color: @fg; }
-#custom-updates { color: @bright; }
+#disk { color: @dim; }
+#custom-updates { color: @accent; }
 
-#pulseaudio { color: @fg; }
+#pulseaudio { color: @accent_blue; }
 #pulseaudio.microphone { color: @dim; }
 
-#network { color: @fg; }
-#bluetooth { color: @fg; padding: 2px 8px; }
+#network { color: @accent_blue; }
+#bluetooth { color: @accent_blue; padding: 2px 8px; }
 
 /* System Power Button */
 #custom-power {
-    color: @bright;
+    color: @accent;
     background: @surface;
     border: 1px solid @border;
     padding: 2px 10px;
@@ -176,7 +179,7 @@ tooltip label {
 }
 
 #custom-power:hover {
-    background: @bright;
+    background: @accent;
     color: @active_fg;
-    border-color: @bright;
+    border-color: @accent;
 }
