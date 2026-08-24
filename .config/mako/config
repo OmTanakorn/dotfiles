@@ -1,0 +1,10 @@
+# Mako Notification Config - Monochrome Theme
+font=MesloLGS Nerd Font 10
+background-color=#121212dd
+text-color=#ffffffff
+border-color=#ffffffff
+border-size=1
+border-radius=8
+default-timeout=5000
+layer=overlay
+max-visible=5

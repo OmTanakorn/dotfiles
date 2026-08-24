@@ -1,0 +1,18 @@
+# OS / Editor temporary files
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs and runtime caches
+*.log
+fish_variables
+
+# Private / machine-local configurations
+*.local
+*.local.*
+.env
+.env.*
+secrets/

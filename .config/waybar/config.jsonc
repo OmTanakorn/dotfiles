@@ -1,0 +1,235 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 36,
+    "margin-top": 8,
+    "margin-left": 8,
+    "margin-right": 8,
+
+    "modules-left": [
+        "hyprland/workspaces",
+        "hyprland/window",
+        "mpris",
+        "cpu",
+        "memory",
+        "temperature",
+        "custom/fan",
+        "disk",
+        "custom/updates"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "privacy",
+        "idle_inhibitor",
+        "hyprland/language",
+        "pulseaudio",
+        "pulseaudio#microphone",
+        "network",
+        "bluetooth",
+        "tray",
+        "custom/power"
+    ],
+
+    "clock": {
+        "interval": 1,
+        "format": "<span foreground='#7aa2f7'>󰥔</span> {:%H:%M:%S  <span foreground='#565f89'>│</span>  <span foreground='#bb9af7'>󰨲</span> %a %d %b}",
+        "tooltip-format": "<span size='x-large' color='#7aa2f7'><b>{:%B %Y}</b></span>\n\n<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 3,
+            "weeks-pos": "right",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#7aa2f7'><b>{}</b></span>",
+                "days": "<span color='#c0caf5'>{}</span>",
+                "weeks": "<span color='#7dcfff'><b>W{}</b></span>",
+                "weekdays": "<span color='#bb9af7'><b>{}</b></span>",
+                "today": "<span color='#1a1b26' background='#7aa2f7'><b> {} </b></span>"
+            }
+        },
+        "actions": {
+            "on-click": "mode",
+            "on-click-right": "mode",
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down"
+        }
+    },
+
+    "mpris": {
+        "format": "<span foreground='#f7768e'>{player_icon}</span> {dynamic}",
+        "format-paused": "<span foreground='#565f89'>{status_icon}</span> <i>{dynamic}</i>",
+        "player-icons": {
+            "default": "󰎈",
+            "spotify": "󰓇",
+            "firefox": "󰈹"
+        },
+        "status-icons": {
+            "paused": "󰏤"
+        },
+        "max-length": 25
+    },
+
+    "privacy": {
+        "icon-spacing": 4,
+        "icon-size": 14,
+        "transition-duration": 250,
+        "modules": [
+            {
+                "type": "screenshare",
+                "tooltip": true,
+                "tooltip-icon-size": 24
+            },
+            {
+                "type": "audio-in",
+                "tooltip": true,
+                "tooltip-icon-size": 24
+            }
+        ]
+    },
+
+    "idle_inhibitor": {
+        "format": "<span foreground='#e0af68'>{icon}</span>",
+        "format-icons": {
+            "activated": "󰅶",
+            "deactivated": "󰾪"
+        },
+        "tooltip-format-activated": "Idle Inhibitor: Active (Keep Awake)",
+        "tooltip-format-deactivated": "Idle Inhibitor: Inactive"
+    },
+
+    "hyprland/language": {
+        "format": "<span foreground='#bb9af7'>󰌌</span> {}",
+        "format-en": "EN",
+        "format-th": "TH",
+        "keyboard-name": "at-translated-set-2-keyboard",
+        "on-click": "hyprctl switchxkblayout at-translated-set-2-keyboard next"
+    },
+
+    "temperature": {
+        "hwmon-path": "/sys/class/hwmon/hwmon5/temp1_input",
+        "critical-threshold": 80,
+        "format-critical": "<span foreground='#f7768e'>󰸁</span> {temperatureC}°C",
+        "format": "<span foreground='#ff9e64'>󰔏</span> {temperatureC}°C",
+        "tooltip": true
+    },
+
+    "custom/fan": {
+        "format": "{}",
+        "return-type": "json",
+        "interval": 3,
+        "exec": "/home/tanakorn/.local/bin/waybar-fan status",
+        "on-click": "/home/tanakorn/.local/bin/waybar-fan toggle",
+        "on-click-right": "/home/tanakorn/.local/bin/waybar-fan menu",
+        "exec-on-event": true
+    },
+
+    "disk": {
+        "interval": 30,
+        "format": "<span foreground='#73daca'>󰋊</span> {percentage_used}%",
+        "path": "/",
+        "tooltip-format": "Disk: {used} / {total} ({percentage_used}%)"
+    },
+
+    "custom/updates": {
+        "format": "<span foreground='#bb9af7'>󰏔</span> {}",
+        "interval": 3600,
+        "exec": "checkupdates 2>/dev/null | wc -l",
+        "exec-if": "exit 0",
+        "on-click": "kitty -e sudo pacman -Syu",
+        "tooltip-format": "Pending Pacman Updates"
+    },
+
+    "bluetooth": {
+        "format": "<span foreground='#7aa2f7'>󰂯</span>",
+        "format-disabled": "<span foreground='#565f89'>󰂲</span>",
+        "format-connected": "<span foreground='#7aa2f7'>󰂱</span> {num_connections}",
+        "tooltip-format": "{controller_alias}\t{controller_address}",
+        "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+        "on-click": "blueman-manager || kitty -e bluetoothctl"
+    },
+
+    "hyprland/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "format": "{name}",
+        "persistent-workspaces": {
+            "HDMI-A-2": [1, 2, 3, 4, 5, 6, 7, 8],
+            "HDMI-A-1": [1, 2, 3, 4, 5, 6, 7, 8],
+            "DP-1": [1, 2, 3, 4, 5, 6, 7, 8],
+            "eDP-1": [9, 10]
+        }
+    },
+
+    "hyprland/window": {
+        "format": "<span>{title}</span>",
+        "max-length": 35,
+        "separate-outputs": true,
+        "rewrite": {
+            "": " Desktop"
+        }
+    },
+
+    "cpu": {
+        "interval": 2,
+        "format": "<span foreground='#7dcfff'>󰻠</span> {usage}%",
+        "states": {
+            "warning": 70,
+            "critical": 90
+        },
+        "tooltip": true,
+        "on-click": "kitty -e btop"
+    },
+
+    "memory": {
+        "interval": 2,
+        "format": "<span foreground='#9ece6a'>󰍛</span> {percentage}%",
+        "states": {
+            "warning": 75,
+            "critical": 90
+        },
+        "tooltip-format": "RAM: {used:0.1f}GB / {total:0.1f}GB",
+        "on-click": "kitty -e btop"
+    },
+
+    "pulseaudio": {
+        "format": "<span foreground='#e0af68'>{icon}</span> {volume}%",
+        "format-muted": "<span foreground='#f7768e'>󰖁</span> Muted",
+        "format-icons": {
+            "headphone": "󰋋",
+            "headset": "󰋋",
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "on-click": "pavucontrol"
+    },
+
+    "pulseaudio#microphone": {
+        "format": "{format_source}",
+        "format-source": "<span foreground='#f7768e'>󰍬</span> {volume}%",
+        "format-source-muted": "<span foreground='#565f89'>󰍭</span> Muted",
+        "on-click": "pavucontrol"
+    },
+
+    "network": {
+        "interval": 5,
+        "format-wifi": "<span foreground='#7aa2f7'>󰤨</span> {essid}",
+        "format-ethernet": "<span foreground='#7aa2f7'>󰈀</span> {ifname}",
+        "format-disconnected": "<span foreground='#f7768e'>󰤭</span> Offline",
+        "tooltip-format": "{ifname} via {gwaddr}",
+        "on-click": "/home/tanakorn/.local/bin/network-menu",
+        "on-click-right": "nm-connection-editor"
+    },
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 12
+    },
+
+    "custom/power": {
+        "format": "󰐥",
+        "tooltip": false,
+        "on-click": "/home/tanakorn/.local/bin/powermenu"
+    }
+}
