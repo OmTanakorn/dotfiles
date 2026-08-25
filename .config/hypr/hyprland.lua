@@ -120,26 +120,21 @@ local taskManager = "btop"
 -------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
+-- This runs on both initial config load and reload. Every command is guarded so
+-- reloading Hyprland cannot create duplicate background services.
+local function ensure_desktop_services()
+    hl.exec_cmd("hyprctl plugins list | grep -q 'Plugin GloView' || hyprctl plugin load /usr/lib/gloview.so")
+    hl.exec_cmd("pgrep -x waybar || waybar")
+    hl.exec_cmd("pgrep -x mako || mako")
+    hl.exec_cmd("pgrep -x hypridle || hypridle")
+    hl.exec_cmd("pgrep -x awww-daemon || awww-daemon")
+    hl.exec_cmd("pgrep -x kanshi || kanshi")
+    hl.exec_cmd("pgrep -f polkit-kde-authentication-agent-1 || /usr/lib/polkit-kde-authentication-agent-1")
+    hl.exec_cmd("pgrep -f 'wl-paste --type text --watch cliphist store' || wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("pgrep -f 'wl-paste --type image --watch cliphist store' || wl-paste --type image --watch cliphist store")
+end
 
-hl.on("hyprland.start", function ()
-    hl.exec_cmd("hyprctl plugin load /usr/lib/gloview.so")
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("mako")
-    hl.exec_cmd("hypridle")
-    hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("kanshi")
-    hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
-    hl.exec_cmd("wl-paste --type text --watch cliphist store")
-    hl.exec_cmd("wl-paste --type image --watch cliphist store")
-end)
-
-hl.exec_cmd("hyprctl plugin load /usr/lib/gloview.so")
-hl.exec_cmd("pgrep -x waybar || waybar")
-hl.exec_cmd("pgrep -x mako || mako")
-hl.exec_cmd("pgrep -x hypridle || hypridle")
-hl.exec_cmd("pgrep -x awww-daemon || awww-daemon")
-hl.exec_cmd("pgrep -x kanshi || kanshi")
-hl.exec_cmd("pgrep -f polkit-kde-authentication-agent-1 || /usr/lib/polkit-kde-authentication-agent-1")
+ensure_desktop_services()
 
 
 -------------------------------
