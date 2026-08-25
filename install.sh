@@ -76,7 +76,18 @@ fi
 link_file "$DOTFILES_DIR/shell/.zshrc" "$HOME/.zshrc" "Zsh RC"
 link_file "$DOTFILES_DIR/shell/.bashrc" "$HOME/.bashrc" "Bash RC"
 
+# 3. User scripts
+mkdir -p "$HOME/.local/bin"
+link_file "$DOTFILES_DIR/scripts/ocr-snip" "$HOME/.local/bin/ocr-snip" "OCR screenshot helper"
+link_file "$DOTFILES_DIR/scripts/theme-switcher.sh" "$HOME/.local/bin/theme-switcher" "Theme switcher"
+
 echo ""
+if ! command -v tesseract >/dev/null 2>&1; then
+    echo -e "${YELLOW}[Optional] OCR dependencies are missing.${NC}"
+    echo "  Install them with: sudo pacman -S --needed tesseract tesseract-data-eng tesseract-data-tha"
+    echo ""
+fi
+
 if [ -d "$BACKUP_DIR" ]; then
     echo -e "${YELLOW}Existing configs were backed up to: ${BACKUP_DIR}${NC}"
 fi
