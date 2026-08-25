@@ -23,3 +23,15 @@ set -gx PATH "/home/tanakorn/.local/bin" $PATH
 function theme
     theme-switcher $argv
 end
+
+if type -q mise
+    mise activate fish | source
+end
+
+if type -q zoxide
+    zoxide init fish | source
+end
+
+if type -q atuin
+    atuin init fish --disable-up-arrow | source
+end

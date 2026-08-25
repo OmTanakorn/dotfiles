@@ -21,7 +21,7 @@ activate_file() {
 # Current state or default to dark
 CURRENT_THEME="dark"
 if [ -f "$STATE_FILE" ]; then
-    CURRENT_THEME="$(tr -d '[:space:]' < "$STATE_FILE")"
+    CURRENT_THEME="$(tr -d '[:space:]' <"$STATE_FILE")"
 fi
 if [ "$CURRENT_THEME" != "dark" ] && [ "$CURRENT_THEME" != "light" ]; then
     CURRENT_THEME="dark"
@@ -124,8 +124,8 @@ if [ "$TARGET" = "light" ]; then
 
     # GTK 3 & GTK 4 Palettes & Settings
     if [ -f "$DOTFILES_DIR/.config/gtk-3.0/themes/gtk-light.css" ]; then
-        echo '@import "themes/gtk-light.css";' > "$DOTFILES_DIR/.config/gtk-3.0/gtk.css"
-        echo '@import "../gtk-3.0/themes/gtk-light.css";' > "$DOTFILES_DIR/.config/gtk-4.0/gtk.css"
+        echo '@import "themes/gtk-light.css";' >"$DOTFILES_DIR/.config/gtk-3.0/gtk.css"
+        echo '@import "../gtk-3.0/themes/gtk-light.css";' >"$DOTFILES_DIR/.config/gtk-4.0/gtk.css"
     fi
 else
     # FreeDesktop & GNOME Portal
@@ -135,13 +135,13 @@ else
 
     # GTK 3 & GTK 4 Palettes & Settings
     if [ -f "$DOTFILES_DIR/.config/gtk-3.0/themes/gtk-dark.css" ]; then
-        echo '@import "themes/gtk-dark.css";' > "$DOTFILES_DIR/.config/gtk-3.0/gtk.css"
-        echo '@import "../gtk-3.0/themes/gtk-dark.css";' > "$DOTFILES_DIR/.config/gtk-4.0/gtk.css"
+        echo '@import "themes/gtk-dark.css";' >"$DOTFILES_DIR/.config/gtk-3.0/gtk.css"
+        echo '@import "../gtk-3.0/themes/gtk-dark.css";' >"$DOTFILES_DIR/.config/gtk-4.0/gtk.css"
     fi
 fi
 
 # 11. Save current state
-echo "$TARGET" > "$STATE_FILE"
+echo "$TARGET" >"$STATE_FILE"
 
 # 12. Send notification
 notify-send "🎨 Theme Switcher" "Switched to ${TARGET^^} Theme (System & Apps updated)" -u low -a "Theme Switcher" </dev/null >/dev/null 2>&1 || true

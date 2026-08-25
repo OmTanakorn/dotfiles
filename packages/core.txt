@@ -1,0 +1,13 @@
+# Shell and command-line foundation
+git
+github-cli
+ripgrep
+fd
+fzf
+bat
+eza
+jq
+zoxide
+starship
+zsh
+fish

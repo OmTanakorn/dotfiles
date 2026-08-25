@@ -67,6 +67,8 @@ link_file "$DOTFILES_DIR/.config/nwg-drawer" "$CONFIG_DIR/nwg-drawer" "Nwg-drawe
 link_file "$DOTFILES_DIR/.config/gtk-3.0" "$CONFIG_DIR/gtk-3.0" "GTK-3.0"
 link_file "$DOTFILES_DIR/.config/gtk-4.0" "$CONFIG_DIR/gtk-4.0" "GTK-4.0"
 link_file "$DOTFILES_DIR/.config/fish" "$CONFIG_DIR/fish" "Fish"
+link_file "$DOTFILES_DIR/.config/zed" "$CONFIG_DIR/zed" "Zed"
+link_file "$DOTFILES_DIR/.config/atuin" "$CONFIG_DIR/atuin" "Atuin"
 
 if [ -f "$DOTFILES_DIR/.config/starship.toml" ]; then
     link_file "$DOTFILES_DIR/.config/starship.toml" "$CONFIG_DIR/starship.toml" "Starship"
@@ -80,11 +82,26 @@ link_file "$DOTFILES_DIR/shell/.bashrc" "$HOME/.bashrc" "Bash RC"
 mkdir -p "$HOME/.local/bin"
 link_file "$DOTFILES_DIR/scripts/ocr-snip" "$HOME/.local/bin/ocr-snip" "OCR screenshot helper"
 link_file "$DOTFILES_DIR/scripts/theme-switcher.sh" "$HOME/.local/bin/theme-switcher" "Theme switcher"
+link_file "$DOTFILES_DIR/scripts/doctor.sh" "$HOME/.local/bin/dotfiles-doctor" "Dotfiles doctor"
+link_file "$DOTFILES_DIR/scripts/install-packages.sh" "$HOME/.local/bin/install-dotfiles-packages" "Package installer"
+link_file "$DOTFILES_DIR/scripts/setup-dev-tools.sh" "$HOME/.local/bin/setup-dev-tools" "Developer tool setup"
 
 echo ""
 if ! command -v tesseract >/dev/null 2>&1; then
     echo -e "${YELLOW}[Optional] OCR dependencies are missing.${NC}"
     echo "  Install them with: sudo pacman -S --needed tesseract tesseract-data-eng tesseract-data-tha"
+    echo ""
+fi
+
+missing_dev_tools=()
+for command_name in atuin delta mise pre-commit shellcheck shfmt stylua watchexec; do
+    if ! command -v "$command_name" >/dev/null 2>&1; then
+        missing_dev_tools+=("$command_name")
+    fi
+done
+if ((${#missing_dev_tools[@]} > 0)); then
+    echo -e "${YELLOW}[Optional] Developer tools are missing: ${missing_dev_tools[*]}${NC}"
+    echo "  Install them with: install-dotfiles-packages dev"
     echo ""
 fi
 

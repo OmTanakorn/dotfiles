@@ -1,0 +1,26 @@
+# Hyprland desktop and utilities represented by this repository
+hyprland
+waybar
+kitty
+fuzzel
+mako
+hypridle
+hyprlock
+awww
+waypaper
+kanshi
+yazi
+zed
+grim
+slurp
+swappy
+wl-clipboard
+cliphist
+hyprshot
+nwg-drawer
+btop
+pavucontrol
+playerctl
+tesseract
+tesseract-data-eng
+tesseract-data-tha

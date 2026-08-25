@@ -149,6 +149,20 @@ if [ -d "$FNM_PATH" ]; then
   eval "$(fnm env --shell zsh)"
 fi
 
+# Per-project tools, environment and tasks. Project-local mise tools take
+# precedence while fnm remains the Node fallback outside mise projects.
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi
+
+# Smarter directory navigation and local-first searchable shell history.
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh)"
+fi
+if command -v atuin >/dev/null 2>&1; then
+  eval "$(atuin init zsh --disable-up-arrow)"
+fi
+
 # Load machine-local & private configs/secrets
 if [ -f "$HOME/.zshrc.local" ]; then
     source "$HOME/.zshrc.local"
