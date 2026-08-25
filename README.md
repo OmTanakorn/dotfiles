@@ -20,7 +20,12 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   ├── waypaper/        # GUI Wallpaper picker
 │   ├── nwg-drawer/      # Application drawer menu
 │   ├── fish/            # Fish shell config
+│   ├── zed/             # Editor settings and global tasks
+│   ├── atuin/           # Local-first searchable shell history
 │   └── starship.toml    # Shell prompt theme
+├── .github/workflows/   # Automated quality gate
+├── packages/            # Reproducible Arch package manifests
+├── templates/           # Starter project configuration
 ├── shell/
 │   ├── .zshrc           # Zsh interactive configuration
 │   └── .bashrc          # Bash configuration
@@ -44,6 +49,40 @@ cd ~/dotfiles
 
 ---
 
+## 💻 Developer Workflow
+
+Install the developer tool bundle and apply Git/pre-commit defaults:
+
+```bash
+install-dotfiles-packages dev
+setup-dev-tools
+exec zsh
+```
+
+The bundle provides:
+
+* `mise`: project-specific runtimes, environment variables and tasks
+* `git-delta` and `lazygit`: readable diffs and interactive Git workflows
+* `atuin`: local-first, workspace-aware shell history with secret filtering
+* `shellcheck`, `shfmt`, `stylua`, and Lua Language Server
+* `watchexec` and `hyperfine` for automatic reruns and benchmarking
+
+Useful commands:
+
+```bash
+dotfiles-doctor          # Check commands, links, configs, Hyprland and Docker
+mise tasks               # List repository or project tasks
+mise run test            # Run the dotfiles quality gate
+pre-commit run --all-files
+atuin import auto        # Optional one-time import of existing shell history
+```
+
+For a Python + Node project, copy [`templates/mise.python-node.toml.example`](templates/mise.python-node.toml.example) to `mise.toml`, adjust the versions/tasks, and keep credentials in the ignored `.env.local` file.
+
+Zed exposes global tasks for `mise run dev`, `test`, `lint`, watched tests and Git status. Project settings are no longer trusted automatically; review a newly cloned repository before enabling its tasks or language-server configuration.
+
+---
+
 ## 🎨 Themes & Switching (Rumda Dark ⇄ Light)
 
 This rice features a custom aesthetic blending **Rumda's matte warmth** with a **Rainy 75 Mechanical Keyboard** color palette:
@@ -62,7 +101,7 @@ This rice features a custom aesthetic blending **Rumda's matte warmth** with a *
 * `SUPER + SHIFT + E`: Open Yazi in Kitty
 * `SUPER + SHIFT + X`: Select a region and copy Thai/English OCR text
 
-OCR requires:
+OCR is configured for Thai and English and has been tested successfully. Install its dependencies on a new machine with:
 
 ```bash
 sudo pacman -S --needed tesseract tesseract-data-eng tesseract-data-tha

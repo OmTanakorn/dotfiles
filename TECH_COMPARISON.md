@@ -23,8 +23,12 @@
 | **Display / Monitor Management** | Hyprland output config | **Hyprland + Kanshi + Nwg-displays** | รองรับหลายจออยู่แล้ว; หมวดนี้ไม่ใช่ Display Manager/Login Manager |
 | **Wallpaper** | AWWW / SWWW | **Waypaper + AWWW backend** | Waypaper เป็น GUI และ AWWW เป็น backend ที่ config ใช้อยู่จริง |
 | **Lock & Idle** | Hyprlock | **Hyprlock + Hypridle** | ใช้ตัวเดียวกัน |
-| **Screenshot & OCR** | Grim + Slurp + Swappy + Tesseract | Grim + Slurp + Swappy พร้อม `ocr-snip` | Script พร้อมแล้ว; ต้องติดตั้ง Tesseract และข้อมูลภาษาไทย/อังกฤษด้วยสิทธิ์ root |
+| **Screenshot & OCR** | Grim + Slurp + Swappy + Tesseract | **Grim + Slurp + Swappy + `ocr-snip` + Tesseract (`tha+eng`)** | ติดตั้งและทดสอบใช้งานผ่าน `SUPER+SHIFT+X` แล้ว |
 | **Theming System** | Dynamic scripts | **Dark/Light theme switcher** | มีอยู่แล้ว; Waybar ใช้สีจาก CSS palette และ theme switcher ไม่แก้ `hyprland.lua` อีกต่อไป |
+| **Dev Environment** | Project-specific scripts | **mise + fnm fallback + uv** | เตรียม config และ tasks แล้ว; ติดตั้งชุด dev ด้วย `install-dotfiles-packages dev` |
+| **Editor Workflow** | NvChad commands | **Zed global tasks + project trust** | สั่ง dev/test/lint/watch ผ่าน `mise` และตรวจ repo ใหม่ก่อนอนุญาต project config |
+| **Quality Gate** | ไม่ระบุ | **ShellCheck + Shfmt + Lua checks + pre-commit + CI** | lint script ผ่านใน Arch container แล้ว |
+| **Shell History / Git UX** | Zsh history | **Atuin local-only + Git Delta + LazyGit** | config พร้อม secret filters; package และ Git defaults ใช้ `setup-dev-tools` |
 | **Fonts** | Dogica / Terminess | **Silkscreen + MesloLGS Nerd Font + JetBrains Mono** | ฟอนต์ retro เพิ่มได้ตามรสนิยม ไม่ใช่งานจำเป็น |
 
 ---
@@ -39,9 +43,15 @@
 
 ### 2. OCR ภาษาไทยและอังกฤษ
 
-คีย์ลัด `SUPER + SHIFT + X` เรียก `ocr-snip` ซึ่งจับพื้นที่หน้าจอ อ่านภาษา `tha+eng` และคัดลอกผลลัพธ์เข้า clipboard
+คีย์ลัด `SUPER + SHIFT + X` เรียก `ocr-snip` ซึ่งจับพื้นที่หน้าจอ อ่านภาษา `tha+eng` และคัดลอกผลลัพธ์เข้า clipboard ทดสอบใช้งานจริงแล้ว
 
-ติดตั้ง dependency ที่ต้องใช้:
+แพ็กเกจที่ติดตั้งอยู่:
+
+- `tesseract 5.5.3`
+- `tesseract-data-eng 4.1.0`
+- `tesseract-data-tha 4.1.0`
+
+คำสั่งสำหรับติดตั้งเครื่องใหม่หรือกู้ dependency:
 
 ```bash
 sudo pacman -S --needed tesseract tesseract-data-eng tesseract-data-tha
@@ -59,6 +69,24 @@ OCR_LANGUAGES=eng ocr-snip
 - สีปกติ, warning และ danger มาจาก CSS palette ของแต่ละ theme
 - Hyprland border เปลี่ยนแบบ live ผ่าน `hyprctl`; script ไม่ใช้ `sed` แก้ config หลัก
 - รันผ่าน `theme dark`, `theme light`, `theme toggle` หรือ `theme-switcher toggle`
+
+### 4. Developer productivity
+
+- `mise.toml` รวมคำสั่ง `dev`, `lint`, `test` และ `format` ของ dotfiles
+- Zed มี global tasks สำหรับ workflow ที่ใช้ `mise` และปิด `trust_all_worktrees`
+- Atuin ตั้งเป็น local-only, ปิด network update/sync และกรองรูปแบบ secret เพิ่มเติม
+- `.pre-commit-config.yaml` และ GitHub Actions เรียก quality gate ตัวเดียวกัน
+- `packages/*.txt` แยก core/dev/desktop packages สำหรับสร้างเครื่องใหม่
+- `dotfiles-doctor` ตรวจ command, symlink, config, Hyprland และ Docker
+- Hyprland autostart เหลือเส้นทางเดียวและป้องกัน background process ซ้ำเมื่อ reload
+
+ติดตั้งและเปิดใช้เครื่องมือ dev:
+
+```bash
+install-dotfiles-packages dev
+setup-dev-tools
+exec zsh
+```
 
 ---
 
