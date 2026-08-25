@@ -5,13 +5,26 @@
 
 set -e
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+DOTFILES_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
 STATE_FILE="$HOME/.config/current_theme"
+
+activate_file() {
+    local source_file="$1"
+    local active_file="$2"
+
+    if ! cmp -s "$source_file" "$active_file"; then
+        cp "$source_file" "$active_file"
+    fi
+}
 
 # Current state or default to dark
 CURRENT_THEME="dark"
 if [ -f "$STATE_FILE" ]; then
-    CURRENT_THEME="$(cat "$STATE_FILE" | tr -d '[:space:]')"
+    CURRENT_THEME="$(tr -d '[:space:]' < "$STATE_FILE")"
+fi
+if [ "$CURRENT_THEME" != "dark" ] && [ "$CURRENT_THEME" != "light" ]; then
+    CURRENT_THEME="dark"
 fi
 
 ACTION="${1:-toggle}"
@@ -44,18 +57,20 @@ echo "Applying $TARGET theme..."
 
 # 1. Kitty Terminal Theme
 if [ -f "$DOTFILES_DIR/.config/kitty/themes/rumda-$TARGET.conf" ]; then
-    cp "$DOTFILES_DIR/.config/kitty/themes/rumda-$TARGET.conf" "$DOTFILES_DIR/.config/kitty/current-theme.conf"
+    activate_file "$DOTFILES_DIR/.config/kitty/themes/rumda-$TARGET.conf" "$DOTFILES_DIR/.config/kitty/current-theme.conf"
     # Live reload Kitty
     pkill -SIGUSR1 kitty 2>/dev/null || true
 fi
 
 # 2. Waybar Theme
 if [ -f "$DOTFILES_DIR/.config/waybar/themes/style-$TARGET.css" ]; then
-    cp "$DOTFILES_DIR/.config/waybar/themes/style-$TARGET.css" "$DOTFILES_DIR/.config/waybar/style.css"
+    activate_file "$DOTFILES_DIR/.config/waybar/themes/style-$TARGET.css" "$DOTFILES_DIR/.config/waybar/style.css"
     # Live reload Waybar
-    if pgrep -x waybar >/dev/null 2>&1; then
-        pkill -x waybar || true
-        sleep 0.2
+    if pgrep -f '^/usr/bin/waybar( |$)' >/dev/null 2>&1; then
+        pkill -SIGUSR2 -f '^/usr/bin/waybar( |$)' || true
+    elif hyprctl monitors >/dev/null 2>&1; then
+        hyprctl dispatch 'hl.dsp.exec_cmd("waybar")' </dev/null >/dev/null 2>&1 || true
+    else
         nohup waybar </dev/null >/dev/null 2>&1 &
     fi
 fi
@@ -67,12 +82,12 @@ fi
 
 # 4. Fuzzel Launcher Theme
 if [ -f "$DOTFILES_DIR/.config/fuzzel/themes/fuzzel-$TARGET.ini" ]; then
-    cp "$DOTFILES_DIR/.config/fuzzel/themes/fuzzel-$TARGET.ini" "$DOTFILES_DIR/.config/fuzzel/fuzzel.ini"
+    activate_file "$DOTFILES_DIR/.config/fuzzel/themes/fuzzel-$TARGET.ini" "$DOTFILES_DIR/.config/fuzzel/fuzzel.ini"
 fi
 
 # 5. Mako Notification Daemon Theme
 if [ -f "$DOTFILES_DIR/.config/mako/themes/config-$TARGET" ]; then
-    cp "$DOTFILES_DIR/.config/mako/themes/config-$TARGET" "$DOTFILES_DIR/.config/mako/config"
+    activate_file "$DOTFILES_DIR/.config/mako/themes/config-$TARGET" "$DOTFILES_DIR/.config/mako/config"
     makoctl reload </dev/null >/dev/null 2>&1 || true
 fi
 
@@ -83,30 +98,21 @@ fi
 
 # 7. Nwg-drawer Theme
 if [ -f "$DOTFILES_DIR/.config/nwg-drawer/themes/drawer-$TARGET.css" ]; then
-    cp "$DOTFILES_DIR/.config/nwg-drawer/themes/drawer-$TARGET.css" "$DOTFILES_DIR/.config/nwg-drawer/drawer.css"
+    activate_file "$DOTFILES_DIR/.config/nwg-drawer/themes/drawer-$TARGET.css" "$DOTFILES_DIR/.config/nwg-drawer/drawer.css"
 fi
 
 # 8. Starship Shell Prompt Theme
 if [ -f "$DOTFILES_DIR/.config/starship-themes/starship-$TARGET.toml" ]; then
-    cp "$DOTFILES_DIR/.config/starship-themes/starship-$TARGET.toml" "$DOTFILES_DIR/.config/starship.toml"
+    activate_file "$DOTFILES_DIR/.config/starship-themes/starship-$TARGET.toml" "$DOTFILES_DIR/.config/starship.toml"
 fi
 
-# 9. Hyprland Border Colors (Live + Config update)
-HYPR_CONF="$DOTFILES_DIR/.config/hypr/hyprland.lua"
+# 9. Hyprland Border Colors (live only; the source config stays untouched)
 if [ "$TARGET" = "light" ]; then
     hyprctl keyword general:col.active_border "rgba(8E86C6ff) rgba(6E64A6ff) 45deg" </dev/null >/dev/null 2>&1 || true
     hyprctl keyword general:col.inactive_border "rgba(C8B9ACff)" </dev/null >/dev/null 2>&1 || true
-    if [ -f "$HYPR_CONF" ]; then
-        sed -i 's/active_border   = { colors = {.*}, angle = 45 }/active_border   = { colors = {"rgba(8E86C6ff)", "rgba(6E64A6ff)"}, angle = 45 }/' "$HYPR_CONF"
-        sed -i 's/inactive_border = "rgba(.*)"/inactive_border = "rgba(C8B9ACff)"/' "$HYPR_CONF"
-    fi
 else
     hyprctl keyword general:col.active_border "rgba(9890D0ff) rgba(817BBEff) 45deg" </dev/null >/dev/null 2>&1 || true
     hyprctl keyword general:col.inactive_border "rgba(423E63ff)" </dev/null >/dev/null 2>&1 || true
-    if [ -f "$HYPR_CONF" ]; then
-        sed -i 's/active_border   = { colors = {.*}, angle = 45 }/active_border   = { colors = {"rgba(9890D0ff)", "rgba(817BBEff)"}, angle = 45 }/' "$HYPR_CONF"
-        sed -i 's/inactive_border = "rgba(.*)"/inactive_border = "rgba(423E63ff)"/' "$HYPR_CONF"
-    fi
 fi
 
 # 10. System-Wide Color Scheme (XDG Portal, GTK 3/4, Browsers, VSCode, Electron)
@@ -121,10 +127,6 @@ if [ "$TARGET" = "light" ]; then
         echo '@import "themes/gtk-light.css";' > "$DOTFILES_DIR/.config/gtk-3.0/gtk.css"
         echo '@import "../gtk-3.0/themes/gtk-light.css";' > "$DOTFILES_DIR/.config/gtk-4.0/gtk.css"
     fi
-    if [ -f "$DOTFILES_DIR/.config/gtk-3.0/settings.ini" ]; then
-        sed -i 's/gtk-application-prefer-dark-theme = .*/gtk-application-prefer-dark-theme = 0/' "$DOTFILES_DIR/.config/gtk-3.0/settings.ini"
-        sed -i 's/gtk-theme-name = .*/gtk-theme-name = Adwaita/' "$DOTFILES_DIR/.config/gtk-3.0/settings.ini"
-    fi
 else
     # FreeDesktop & GNOME Portal
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' </dev/null >/dev/null 2>&1 || true
@@ -135,10 +137,6 @@ else
     if [ -f "$DOTFILES_DIR/.config/gtk-3.0/themes/gtk-dark.css" ]; then
         echo '@import "themes/gtk-dark.css";' > "$DOTFILES_DIR/.config/gtk-3.0/gtk.css"
         echo '@import "../gtk-3.0/themes/gtk-dark.css";' > "$DOTFILES_DIR/.config/gtk-4.0/gtk.css"
-    fi
-    if [ -f "$DOTFILES_DIR/.config/gtk-3.0/settings.ini" ]; then
-        sed -i 's/gtk-application-prefer-dark-theme = .*/gtk-application-prefer-dark-theme = 1/' "$DOTFILES_DIR/.config/gtk-3.0/settings.ini"
-        sed -i 's/gtk-theme-name = .*/gtk-theme-name = Adwaita-dark/' "$DOTFILES_DIR/.config/gtk-3.0/settings.ini"
     fi
 fi
 

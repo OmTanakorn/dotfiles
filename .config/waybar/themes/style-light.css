@@ -20,6 +20,8 @@
 @define-color active_fg #F4EFEA;
 @define-color dim #8A8099;
 @define-color bright #2B2538;
+@define-color warning #C57434;
+@define-color danger #B5483B;
 
 * {
     border: none;
@@ -126,7 +128,7 @@ tooltip label {
 }
 
 #workspaces button.urgent {
-    background: #B5483B;
+    background: @danger;
     color: @active_fg;
 }
 
@@ -154,28 +156,32 @@ tooltip label {
 #language { color: @blue_base; min-width: 24px; }
 
 #temperature { color: @blue_base; }
-#temperature.critical { color: #B5483B; border-color: #B5483B; font-weight: bold; }
+#temperature.critical { color: @danger; border-color: @danger; font-weight: bold; }
 
 #custom-fan { color: @fg_sub; }
 #custom-fan.boost { color: @purple_base; border-color: @purple_base; font-weight: bold; }
 #custom-fan.silent { color: @dim; }
 
 #cpu { color: @fg_sub; }
-#cpu.warning { color: #C57434; }
-#cpu.critical { color: #B5483B; font-weight: bold; }
+#cpu.warning { color: @warning; }
+#cpu.critical { color: @danger; font-weight: bold; }
 
 #memory { color: @fg_sub; }
-#memory.warning { color: #C57434; }
-#memory.critical { color: #B5483B; font-weight: bold; }
+#memory.warning { color: @warning; }
+#memory.critical { color: @danger; font-weight: bold; }
 
 #disk { color: @dim; }
 #custom-updates { color: @purple_base; }
 
 #pulseaudio { color: @blue_base; }
 #pulseaudio.microphone { color: @dim; }
+#pulseaudio.muted,
+#pulseaudio.source-muted { color: @danger; }
 
 #network { color: @cyan; }
+#network.disconnected { color: @danger; }
 #bluetooth { color: @blue_base; padding: 2px 8px; }
+#bluetooth.disabled { color: @dim; }
 
 /* System Power Button */
 #custom-power {

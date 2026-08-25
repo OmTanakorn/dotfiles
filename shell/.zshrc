@@ -169,4 +169,4 @@ function yy() {
 }
 
 # Theme Switcher (Rumda Dark ⇄ Light)
-alias theme="$HOME/dotfiles/scripts/theme-switcher.sh"
+alias theme="theme-switcher"

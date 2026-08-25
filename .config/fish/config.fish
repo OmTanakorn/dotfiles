@@ -18,3 +18,8 @@ set -g fish_color_autosuggestion 6272a4
 
 # Added by Antigravity CLI installer
 set -gx PATH "/home/tanakorn/.local/bin" $PATH
+
+# Theme Switcher (Rumda Dark ⇄ Light)
+function theme
+    theme-switcher $argv
+end
