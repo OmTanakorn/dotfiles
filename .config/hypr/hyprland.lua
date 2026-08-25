@@ -107,7 +107,7 @@ local terminal = "kitty"
 local fileManager = os.getenv("FILEMANAGER") or "dolphin || thunar || nemo || nautilus || pcmanfm || xdg-open ~"
 local menu = "fuzzel"
 local browser = os.getenv("BROWSER") or "firefox"
-local codeEditor = "code"
+local codeEditor = "zeditor"
 local officeSoftware = "libreoffice"
 local textEditor = "micro"
 local volumeMixer = "pavucontrol"
@@ -313,7 +313,8 @@ hl.config({
 
 hl.config({
     cursor = {
-        no_warps = true,
+        no_warps = false,
+        warp_on_change_workspace = 1,
     },
 })
 
@@ -389,14 +390,14 @@ hl.bind("switch:off:Lid Switch", function() end, { locked = true })
 
 --##! Wallpaper, Theme & Reload
 hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("waypaper"), { description = "Shell: Open Waypaper GUI wallpaper picker" })
-hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("$HOME/dotfiles/scripts/theme-switcher.sh toggle"), { description = "Shell: Toggle Dark / Light Theme" })
+hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("theme-switcher toggle"), { description = "Shell: Toggle Dark / Light Theme" })
 hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("hyprctl reload && (killall waybar; waybar &)"), { description = "Shell: Reload Hyprland & Bar" })
 
 --##! Screenshots & Utilities
 local screenshotDir = "$(xdg-user-dir PICTURES)/Screenshots"
 
 --# Screenshots
-hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("pidof slurp || /home/tanakorn/.local/bin/smart-snip"),
+hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("pidof slurp || smart-snip"),
     { description = "Utilities: Left-Click >> Copy Clipboard, Right-Click >> Swappy Editor" })
 hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("pidof slurp || hyprshot -m region --clipboard-only"),
     { description = "Utilities: Quick region snip >> clipboard" })
@@ -417,7 +418,7 @@ hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("pidof slurp || " .. hyprScripts ..
     { description = "Utilities: Google Lens / Search snip" })
 
 --# OCR
-hl.bind("SUPER + SHIFT + X", hl.dsp.exec_cmd("pidof slurp || ocr-snip || (grim -g \"$(slurp)\" \"/tmp/ocr_image.png\" && tesseract \"/tmp/ocr_image.png\" stdout -l $(tesseract --list-langs | awk 'NR>1{print $1}' | tr '\\n' '+' | sed 's/\\+$/\\n/') | wl-copy && rm \"/tmp/ocr_image.png\")"),
+hl.bind("SUPER + SHIFT + X", hl.dsp.exec_cmd("pidof slurp || ocr-snip"),
     { description = "Utilities: OCR Text Extraction >> clipboard" })
 
 --# Color picker
@@ -656,6 +657,7 @@ hl.bind("SUPER + Return", hl.dsp.exec_cmd(terminal), { description = "App: Termi
 hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal))
 hl.bind("CTRL + ALT + T", hl.dsp.exec_cmd(terminal))
 hl.bind("SUPER + E", hl.dsp.exec_cmd(fileManager), { description = "App: File manager" })
+hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("kitty -e yazi"), { description = "App: Yazi terminal file manager" })
 hl.bind("SUPER + W", hl.dsp.exec_cmd(browser), { description = "App: Browser" })
 hl.bind("SUPER + C", hl.dsp.exec_cmd(codeEditor), { description = "App: Code editor" })
 hl.bind("CTRL + SUPER + SHIFT + ALT + W", hl.dsp.exec_cmd(officeSoftware), { description = "App: Office software" })
@@ -742,10 +744,10 @@ hl.window_rule({
     workspace = 3,
 })
 
--- Workspace 4: Gaming Platforms & Launchers
+-- Workspace 4: Gaming Platforms & Launchers (Non-Steam)
 hl.window_rule({
     name  = "auto-ws-gaming-launchers",
-    match = { class = "^(steam|Steam|heroic|Heroic|lutris|Lutris|net.lutris.Lutris|bottles|com.usebottles.bottles|goverlay|io.github.benjamimgois.goverlay|net.davidotek.pupgui2)$" },
+    match = { class = "^(heroic|Heroic|lutris|Lutris|net.lutris.Lutris|bottles|com.usebottles.bottles|goverlay|io.github.benjamimgois.goverlay|net.davidotek.pupgui2)$" },
     workspace = 4,
 })
 
@@ -758,10 +760,32 @@ hl.window_rule({
     workspace = 5,
 })
 
--- Workspace 9: Communication & Messaging (Secondary Monitor)
+-- Workspace 9: Communication, Steam & Dota 2 (Secondary Monitor - 144Hz)
 hl.window_rule({
     name  = "auto-ws-comm",
     match = { class = "^(Slack|discord|WebCord|TelegramDesktop|Signal|LINE)$" },
+    workspace = 9,
+})
+
+hl.window_rule({
+    name  = "auto-ws-steam",
+    match = { class = "^(steam|Steam)$" },
+    workspace = 9,
+})
+
+hl.window_rule({
+    name  = "auto-ws-dota2",
+    match = {
+        class = "^(dota2|dota_linux64|steam_app_570|dota2\\.exe)$",
+    },
+    workspace = 9,
+})
+
+hl.window_rule({
+    name  = "auto-ws-dota2-title",
+    match = {
+        title = "^(Dota 2)$",
+    },
     workspace = 9,
 })
 
