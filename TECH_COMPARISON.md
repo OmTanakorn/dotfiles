@@ -1,72 +1,90 @@
-# ⚔️ Tech Stack Comparison: Rumda vs Tanakorn (Current)
+# ⚔️ Tech Stack Comparison: Rumda vs Tanakorn
 
-ตารางเปรียบเทียบเทคโนโลยีและโปรแกรมระหว่าง **Rumda Dotfiles** กับ **Dotfiles ปัจจุบันของคุณ** เพื่อใช้อ้างอิงในการทดลองอัปเกรดหรือสลับเครื่องมือในอนาคต
+อัปเดตจาก config และสถานะเครื่องจริงเมื่อ **25 สิงหาคม 2026** เอกสารนี้ใช้เป็นรายการทดลอง ไม่ได้หมายความว่าเครื่องมือฝั่ง Rumda ดีกว่าในทุกกรณี
 
 ---
 
-## 📊 ตารางเปรียบเทียบหมวดหมู่หลัก (Overview)
+## 📊 ภาพรวม
 
-| หมวดหมู่ (Category) | 🐱 Rumda (Reference) | ⚡ Tanakorn (Current Setup) | สิ่งที่น่าลองเปลี่ยน/ทดลอง |
+| หมวดหมู่ | 🐱 Rumda (Reference) | ⚡ Tanakorn (Current) | สถานะ / สิ่งที่ควรทำต่อ |
 | :--- | :--- | :--- | :--- |
-| **OS / Base Distro** | Fedora Linux | **CachyOS (Arch Linux)** | CachyOS มี Kernel ปรับแต่งความเร็วดีกว่าอยู่แล้ว |
-| **Compositor / WM** | Hyprland (Standard `.conf`) | **Hyprland (Lua bindings `hyprland.lua`)** | ของคุณใช้ Lua ทันสมัยและยืดหยุ่นกว่า |
-| **Hyprland Plugins** | `borders-plus-plus` (Double borders) | `waybar-fix.so` (C shared library) | ลองเพิ่ม `borders-plus-plus` เพื่อทำขอบ 2 ชั้น |
-| **Status Bar & Widgets** | **Quickshell** (QML / Qt Quick / JS) | **Waybar** (CSS + JSONc) | **ไฮไลท์สำคัญ**: Quickshell ทำ Animation / แมวขยับได้ |
-| **Control Dashboard** | Quickshell Dashboard (GitHub graph, Media, Sliders) | None (ใช้ Waybar popovers / tray) | สร้าง Dashboard แบบ macOS ด้วย Quickshell |
-| **App Launcher** | Rofi (Wayland) | **Rofi + Fuzzel + Nwg-drawer** | คุณมี Launcher หลากหลายกว่า |
-| **Terminal** | Alacritty / Ghostty | **Kitty** | Kitty ฟีเจอร์ครบมาก (มี Ligatures, Image protocol) |
-| **Shell & Prompt** | Zsh | **Zsh (Oh-My-Zsh) + Fish + Starship** | Starship คุม Prompt ได้สวยและข้าม Shell ได้ |
-| **Code Editor** | **Neovim (NvChad base)** | **Zed** | ลอง NvChad ถ้าอยากได้ TUI Editor โทนเดียวกับระบบ |
-| **File Manager** | **Yazi** (TUI) + Thunar/Nautilus | Thunar (GUI) | **แนะนำ**: Yazi เร็วมาก รองรับ Image Preview ใน Terminal |
-| **Notification** | Mako | **Mako** | *ใช้ตัวเดียวกัน* |
-| **System Monitor** | Btop + Bpytop | **Btop** | *ใช้ตัวเดียวกัน* |
-| **Display Manager** | Hyprland native | **Kanshi + Nwg-displays** | คุณจัดการหลายจอได้ดีกว่า |
-| **Wallpaper Engine** | AWWW / SWWW | **Waypaper** (GUI frontend ของ swww/hyprpaper) | Waypaper ใช้งานสะดวกกว่าเพราะมี GUI |
-| **Lock & Idle** | Hyprlock | **Hyprlock + Hypridle** | *ใช้ตัวเดียวกัน* |
-| **Screenshot & Tools**| Grim + Slurp + Swappy + Tesseract (OCR) | Grim + Slurp + Swappy | ติดตั้ง `tesseract` เพิ่มเพื่อทำ OCR ก๊อปข้อความจากภาพ |
-| **Theming System** | Dynamic Bash Scripts (`hyprtheme.sh`) | Symlinked Configs + Centralized `THEME.md` | สามารถรวมทำเป็นสคริปต์สลับ Dark/Light ได้ |
-| **Main Fonts** | `Dogica` (Pixel), `Terminess Nerd Font` | `MesloLGS Nerd Font`, `JetBrains Mono` | ลงฟอนต์ `Dogica` เพิ่มถ้าอยากได้ฟีล Pixel Art |
+| **OS / Base Distro** | Fedora Linux | **CachyOS (Arch Linux)** | ใช้ต่อได้ ประสิทธิภาพควรวัดกับ workload จริง ไม่ควรสรุปจากชื่อ distro/kernel อย่างเดียว |
+| **Compositor / WM** | Hyprland | **Hyprland 0.56 + Lua config** | Lua เป็นรูปแบบ config หลักของ Hyprland รุ่นใหม่แล้ว |
+| **Hyprland Plugins** | `borders-plus-plus` | **GloView ทำงานอยู่**; `borders-plus-plus` ถูก enable ใน hyprpm แต่ยังไม่ถูก load | รอ/ตรวจ plugin build ที่ตรงกับ Hyprland 0.56 ก่อนใช้งานจริง |
+| **Status Bar & Widgets** | **Quickshell** | **Waybar** | Waybar ใช้งานครบแล้ว; ทดลอง Quickshell เป็น dashboard แยกก่อน ไม่ต้องรีบแทน bar |
+| **Control Dashboard** | Quickshell Dashboard | ไม่มี dashboard รวม | เป็นงานทดลองลำดับถัดไป ถ้าต้องการ media/sliders/animation ในแผงเดียว |
+| **App Launcher** | Rofi | **Fuzzel + Rofi + Nwg-drawer** | มีหลายแบบอยู่แล้ว ไม่จำเป็นต้องเพิ่ม |
+| **Terminal** | Alacritty / Ghostty | **Kitty** | ใช้ต่อได้ รองรับ image protocol และ integration ครบ |
+| **Shell & Prompt** | Zsh | **Zsh + Fish + Starship** | ใช้ Starship เป็น prompt กลางได้ดี |
+| **Code Editor** | Neovim / NvChad | **Zed (`zeditor`)** | แก้ `SUPER+C` ให้เรียกคำสั่งที่ติดตั้งจริงแล้ว |
+| **File Manager** | Yazi + GUI file manager | **Thunar + Yazi** | `SUPER+E` เปิด GUI และ `SUPER+SHIFT+E` เปิด Yazi ใน Kitty |
+| **Notification** | Mako | **Mako** | ใช้ตัวเดียวกัน |
+| **System Monitor** | Btop + Bpytop | **Btop** | เพียงพอแล้ว |
+| **Display / Monitor Management** | Hyprland output config | **Hyprland + Kanshi + Nwg-displays** | รองรับหลายจออยู่แล้ว; หมวดนี้ไม่ใช่ Display Manager/Login Manager |
+| **Wallpaper** | AWWW / SWWW | **Waypaper + AWWW backend** | Waypaper เป็น GUI และ AWWW เป็น backend ที่ config ใช้อยู่จริง |
+| **Lock & Idle** | Hyprlock | **Hyprlock + Hypridle** | ใช้ตัวเดียวกัน |
+| **Screenshot & OCR** | Grim + Slurp + Swappy + Tesseract | Grim + Slurp + Swappy พร้อม `ocr-snip` | Script พร้อมแล้ว; ต้องติดตั้ง Tesseract และข้อมูลภาษาไทย/อังกฤษด้วยสิทธิ์ root |
+| **Theming System** | Dynamic scripts | **Dark/Light theme switcher** | มีอยู่แล้ว; Waybar ใช้สีจาก CSS palette และ theme switcher ไม่แก้ `hyprland.lua` อีกต่อไป |
+| **Fonts** | Dogica / Terminess | **Silkscreen + MesloLGS Nerd Font + JetBrains Mono** | ฟอนต์ retro เพิ่มได้ตามรสนิยม ไม่ใช่งานจำเป็น |
 
 ---
 
-## 🎯 รายละเอียดเทคโนโลยีเด่นของ Rumda ที่น่าทดลอง:
+## ✅ สิ่งที่ทำแล้วใน Dotfiles ชุดนี้
 
-### 1. **Quickshell (Qt Quick / QML Desktop Shell)**
-* **คืออะไร**: Framework สร้าง Desktop UI ด้วย QML/JavaScript แทน Waybar
-* **จุดเด่น**:
-  * ทำแอนิเมชันลื่น 60 FPS (เช่น น้องแมววิ่ง/กระโดดแบบเฟรมต่อเฟรม)
-  * ทำ Dashboard แผงควบคุมสไตล์ iOS/macOS พร้อมกราฟ GitHub Commit
-  * ทำ Pop-out Slider ปรับเสียง/แสงแบบโมเดิร์น
-* **คำสั่งติดตั้งบน Arch/CachyOS**:
-  ```bash
-  paru -S quickshell-git  # หรือ yay -S quickshell-git
-  ```
+### 1. Zed และ Yazi keybindings
 
-### 2. **Hyprland Plugin: `borders-plus-plus`**
-* **คืออะไร**: ปลั๊กอินของ Hyprland สำหรับทำ **ขอบหน้าต่างซ้อน 2 ชั้น (Double Border)**
-* **จุดเด่น**: ทำขอบในสีนึง ขอบนอกอีกสีนึงแบบใน Rumda
-* **คำสั่งติดตั้ง**:
-  ```bash
-  hyprpm update
-  hyprpm add https://github.com/hyprwm/hyprland-plugins
-  hyprpm enable borders-plus-plus
-  ```
+- `SUPER + C` เปิด Zed ด้วยคำสั่ง `zeditor`
+- `SUPER + E` เปิด GUI file manager
+- `SUPER + SHIFT + E` เปิด `yazi` ใน Kitty
 
-### 3. **Yazi (Terminal File Manager)**
-* **คืออะไร**: ตัวจัดการไฟล์ใน Terminal ที่เขียนด้วยภาษา Rust (เร็วที่สุดในปัจจุบัน)
-* **จุดเด่น**: มี Preview รูปภาพ วิดีโอ PDF โค้ดใน Terminal ทันที และคุมด้วยคีย์บอร์ดแบบ Vim
-* **คำสั่งติดตั้ง**:
-  ```bash
-  sudo pacman -S yazi
-  ```
+### 2. OCR ภาษาไทยและอังกฤษ
 
-### 4. **Tesseract OCR (Text Extraction from Screenshot)**
-* **คืออะไร**: ดึงข้อความภาษาอังกฤษ/ไทยจากภาพหน้าจอเข้า Clipboard ทันที
-* **คำสั่งลัดที่ Rumda ใช้**:
-  ```bash
-  grim -g "$(slurp)" - | tesseract - - | wl-copy
-  ```
+คีย์ลัด `SUPER + SHIFT + X` เรียก `ocr-snip` ซึ่งจับพื้นที่หน้าจอ อ่านภาษา `tha+eng` และคัดลอกผลลัพธ์เข้า clipboard
 
-### 5. **Retro Fonts (Dogica & Terminess)**
-* **Dogica**: ฟอนต์แนว 8-bit Pixel Art
-* **Terminess Nerd Font**: ฟอนต์ Bitmap สไตล์ Terminal เรโทรยุค 90s
+ติดตั้ง dependency ที่ต้องใช้:
+
+```bash
+sudo pacman -S --needed tesseract tesseract-data-eng tesseract-data-tha
+```
+
+สามารถเปลี่ยนภาษาเฉพาะครั้งได้ เช่น:
+
+```bash
+OCR_LANGUAGES=eng ocr-snip
+```
+
+### 3. Theme switching
+
+- Waybar format ไม่ฝังสีเฉพาะ dark theme ไว้ใน JSON แล้ว
+- สีปกติ, warning และ danger มาจาก CSS palette ของแต่ละ theme
+- Hyprland border เปลี่ยนแบบ live ผ่าน `hyprctl`; script ไม่ใช้ `sed` แก้ config หลัก
+- รันผ่าน `theme dark`, `theme light`, `theme toggle` หรือ `theme-switcher toggle`
+
+---
+
+## 🧪 สิ่งที่ยังเป็นงานทดลอง
+
+### Quickshell Dashboard
+
+Quickshell มี release package ใน Arch/CachyOS แล้ว จึงควรใช้แพ็กเกจ stable ก่อน:
+
+```bash
+sudo pacman -S --needed quickshell
+```
+
+แนวทางที่ปลอดภัยคือสร้าง dashboard แยกและเปิดด้วย keybind โดยคง Waybar ไว้ เมื่อฟีเจอร์นิ่งแล้วจึงค่อยพิจารณาย้าย bar
+
+### borders-plus-plus
+
+Repository ถูกเพิ่มและ plugin ถูก mark ว่า enabled แล้ว แต่ `hyprctl plugins list` ยังพบเฉพาะ GloView จึงยังไม่ควรใส่ plugin options จนกว่า binary จะถูก build/load ให้ตรงกับ Hyprland รุ่นปัจจุบัน
+
+ตรวจสถานะด้วย:
+
+```bash
+hyprpm list
+hyprctl plugins list
+```
+
+### Retro Fonts / NvChad
+
+เป็นการเปลี่ยนด้านหน้าตาและ workflow ไม่ได้แก้ข้อจำกัดของระบบปัจจุบัน ควรทำเมื่ออยากใช้จริงมากกว่าติดตั้งเพียงเพื่อให้เหมือน reference
