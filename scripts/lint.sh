@@ -20,7 +20,7 @@ if ((${#missing_commands[@]} > 0)); then
     exit 127
 fi
 
-bash_files=(install.sh scripts/*.sh scripts/ocr-snip)
+bash_files=(install.sh scripts/*)
 
 printf 'Checking Bash syntax...\n'
 bash -n "${bash_files[@]}"

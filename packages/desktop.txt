@@ -1,7 +1,12 @@
 # Hyprland desktop and utilities represented by this repository
 hyprland
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+polkit-kde-agent
 waybar
 kitty
+thunar
+papirus-icon-theme
 fuzzel
 mako
 hypridle
@@ -21,6 +26,19 @@ nwg-drawer
 btop
 pavucontrol
 playerctl
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+libnotify
+networkmanager
+network-manager-applet
+quickshell
 tesseract
 tesseract-data-eng
 tesseract-data-tha
+ttf-meslo-nerd
+ttf-silkscreen
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji

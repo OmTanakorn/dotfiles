@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Audio Output Switcher script for PipeWire / PulseAudio
+
+SINKS=$(pactl list short sinks | awk '{print $2}')
+CURRENT=$(pactl get-default-sink)
+
+NEXT=$(echo "$SINKS" | grep -A1 "$CURRENT" | tail -n1)
+if [ "$NEXT" = "$CURRENT" ] || [ -z "$NEXT" ]; then
+    NEXT=$(echo "$SINKS" | head -n1)
+fi
+
+pactl set-default-sink "$NEXT"
+SINK_DESC=$(pactl list sinks | grep -A 2 "$NEXT" | grep "Description:" | cut -d ':' -f2 | xargs)
+
+notify-send -r 2593 -u low "Audio Output Switched" "Active: $SINK_DESC"

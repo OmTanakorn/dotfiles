@@ -1,4 +1,29 @@
 {
+  "agent_servers": {
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
+  "agent": {
+    "terminal_init_command": "",
+    "sandbox_permissions": {
+      "allow_unsandboxed": false
+    },
+    "favorite_models": [],
+    "model_parameters": [],
+    "tool_permissions": {
+      "default": "allow",
+      "tools": {
+        "terminal": {
+          "always_deny": [
+            {
+              "pattern": "rm -rf"
+            }
+          ]
+        }
+      }
+    }
+  },
   "session": {
     "trust_all_worktrees": false
   },
@@ -11,8 +36,8 @@
   "ensure_final_newline_on_save": true,
   "theme": {
     "mode": "system",
-    "light": "One Light",
-    "dark": "Dracula"
+    "light": "Gruvbox Light",
+    "dark": "Gruvbox Dark Hard"
   },
   "tasks": {
     "variables": {},

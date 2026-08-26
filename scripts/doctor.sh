@@ -52,23 +52,43 @@ check_link() {
 
 printf 'Dotfiles doctor: %s\n\n' "$REPO_DIR"
 
-for command_name in git jq zsh fish starship hyprctl waybar kitty; do
+printf 'Core Commands:\n'
+for command_name in git jq zsh fish starship hyprctl waybar kitty fuzzel mako grim slurp swappy wl-copy; do
     check_command "$command_name"
 done
 
-for command_name in atuin delta lazygit luac mise pre-commit shellcheck shfmt stylua watchexec yq; do
+printf '\nOptional / Developer Commands:\n'
+for command_name in atuin delta lazygit luac mise pre-commit quickshell shellcheck shfmt stylua tesseract watchexec yq; do
     check_command "$command_name" optional
 done
 
-printf '\nSymlinks\n'
+printf '\nConfiguration Symlinks:\n'
 check_link "$HOME/.config/hypr" "$REPO_DIR/.config/hypr"
 check_link "$HOME/.config/waybar" "$REPO_DIR/.config/waybar"
+check_link "$HOME/.config/kitty" "$REPO_DIR/.config/kitty"
+check_link "$HOME/.config/fuzzel" "$REPO_DIR/.config/fuzzel"
+check_link "$HOME/.config/mako" "$REPO_DIR/.config/mako"
 check_link "$HOME/.config/zed" "$REPO_DIR/.config/zed"
 check_link "$HOME/.config/atuin" "$REPO_DIR/.config/atuin"
+check_link "$HOME/.config/quickshell" "$REPO_DIR/.config/quickshell"
 check_link "$HOME/.zshrc" "$REPO_DIR/shell/.zshrc"
 
-printf '\nConfiguration\n'
-if bash -n "$REPO_DIR/install.sh" "$REPO_DIR"/scripts/*.sh "$REPO_DIR/scripts/ocr-snip"; then
+printf '\nScript Symlinks in ~/.local/bin:\n'
+check_link "$HOME/.local/bin/audio-switch" "$REPO_DIR/scripts/audio-switch"
+check_link "$HOME/.local/bin/dotfiles-doctor" "$REPO_DIR/scripts/doctor.sh"
+check_link "$HOME/.local/bin/hotkey-cheatsheet" "$REPO_DIR/scripts/hotkey-cheatsheet"
+check_link "$HOME/.local/bin/install-dotfiles-packages" "$REPO_DIR/scripts/install-packages.sh"
+check_link "$HOME/.local/bin/network-menu" "$REPO_DIR/scripts/network-menu"
+check_link "$HOME/.local/bin/ocr-snip" "$REPO_DIR/scripts/ocr-snip"
+check_link "$HOME/.local/bin/powermenu" "$REPO_DIR/scripts/powermenu"
+check_link "$HOME/.local/bin/setup-dev-tools" "$REPO_DIR/scripts/setup-dev-tools.sh"
+check_link "$HOME/.local/bin/smart-snip" "$REPO_DIR/scripts/smart-snip"
+check_link "$HOME/.local/bin/theme-switcher" "$REPO_DIR/scripts/theme-switcher.sh"
+check_link "$HOME/.local/bin/waybar" "$REPO_DIR/scripts/waybar"
+check_link "$HOME/.local/bin/waybar-fan" "$REPO_DIR/scripts/waybar-fan"
+
+printf '\nConfiguration Syntax:\n'
+if bash -n "$REPO_DIR/install.sh" "$REPO_DIR"/scripts/*; then
     pass "Bash syntax"
 else
     fail "Bash syntax"
@@ -92,7 +112,7 @@ else
     fail "JSON configuration"
 fi
 
-if command -v hyprctl >/dev/null 2>&1; then
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
     config_errors="$(hyprctl configerrors 2>/dev/null || true)"
     if [ -z "$config_errors" ]; then
         pass "Hyprland runtime config"

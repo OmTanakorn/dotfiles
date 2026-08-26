@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Waybar MSI Fan & Performance Controller for MSI GF63 Thin
+# ==============================================================================
+
+set -euo pipefail
+
+EC_PATH="/sys/devices/platform/msi-ec"
+
+apply_mode() {
+    local target="$1"
+
+    # 1. Direct sysfs write if permissions allow
+    if [ -w "$EC_PATH/cooler_boost" ]; then
+        case "$target" in
+            max | boost)
+                echo "on" >"$EC_PATH/cooler_boost" 2>/dev/null || true
+                echo "turbo" >"$EC_PATH/shift_mode" 2>/dev/null || true
+                powerprofilesctl set performance 2>/dev/null || true
+                notify-send -a "MSI Fan" -i "dialog-information" "MSI Fan: MAX" "Cooler Boost 100% Activated"
+                ;;
+            auto | smart)
+                echo "off" >"$EC_PATH/cooler_boost" 2>/dev/null || true
+                echo "auto" >"$EC_PATH/fan_mode" 2>/dev/null || true
+                echo "turbo" >"$EC_PATH/shift_mode" 2>/dev/null || true
+                powerprofilesctl set performance 2>/dev/null || true
+                notify-send -a "MSI Fan" -i "dialog-information" "MSI Fan: SMART AUTO" "Dynamic Auto Fan & Performance Mode"
+                ;;
+            silent | quiet)
+                echo "off" >"$EC_PATH/cooler_boost" 2>/dev/null || true
+                echo "silent" >"$EC_PATH/fan_mode" 2>/dev/null || true
+                echo "comfort" >"$EC_PATH/shift_mode" 2>/dev/null || true
+                powerprofilesctl set balanced 2>/dev/null || true
+                notify-send -a "MSI Fan" -i "dialog-information" "MSI Fan: SILENT" "Quiet Fan & Balanced Mode"
+                ;;
+        esac
+    # 2. Try sudo without password
+    elif sudo -n /usr/local/bin/msi-fan "$target" 2>/dev/null; then
+        case "$target" in
+            max | boost)
+                powerprofilesctl set performance 2>/dev/null || true
+                notify-send -a "MSI Fan" -i "dialog-information" "MSI Fan: MAX" "Cooler Boost 100% Activated"
+                ;;
+            auto | smart)
+                powerprofilesctl set performance 2>/dev/null || true
+                notify-send -a "MSI Fan" -i "dialog-information" "MSI Fan: SMART AUTO" "Dynamic Auto Fan & Performance Mode"
+                ;;
+            silent | quiet)
+                powerprofilesctl set balanced 2>/dev/null || true
+                notify-send -a "MSI Fan" -i "dialog-information" "MSI Fan: SILENT" "Quiet Fan & Balanced Mode"
+                ;;
+        esac
+    # 3. Fallback to pkexec (GUI auth prompt if needed)
+    else
+        pkexec /usr/local/bin/msi-fan "$target"
+        case "$target" in
+            max | boost | auto | smart)
+                powerprofilesctl set performance 2>/dev/null || true
+                ;;
+            silent | quiet)
+                powerprofilesctl set balanced 2>/dev/null || true
+                ;;
+        esac
+        notify-send -a "MSI Fan" -i "dialog-information" "MSI Fan" "Mode updated to $target"
+    fi
+}
+
+get_status() {
+    local cooler_boost
+    cooler_boost=$(cat "$EC_PATH/cooler_boost" 2>/dev/null || echo "off")
+    local fan_mode
+    fan_mode=$(cat "$EC_PATH/fan_mode" 2>/dev/null || echo "auto")
+    local shift_mode
+    shift_mode=$(cat "$EC_PATH/shift_mode" 2>/dev/null || echo "unknown")
+    local cpu_temp
+    cpu_temp=$(cat "$EC_PATH/cpu/realtime_temperature" 2>/dev/null || echo "0")
+    local fan_speed
+    fan_speed=$(cat "$EC_PATH/cpu/realtime_fan_speed" 2>/dev/null || echo "0")
+    local pwr_profile
+    pwr_profile=$(powerprofilesctl get 2>/dev/null || echo "unknown")
+
+    local text=""
+    local class=""
+    local mode_title=""
+
+    if [ "$cooler_boost" = "on" ]; then
+        text="<span foreground='#f7768e'>󰈐</span> MAX (${fan_speed}%)"
+        class="boost"
+        mode_title="Cooler Boost (100% Max Fan)"
+    elif [ "$fan_mode" = "silent" ]; then
+        text="<span foreground='#73daca'>󰈐</span> Silent (${fan_speed}%)"
+        class="silent"
+        mode_title="Silent Mode (Quiet Fan)"
+    else
+        text="<span foreground='#7aa2f7'>󰈐</span> Auto (${fan_speed}%)"
+        class="auto"
+        mode_title="Smart Auto Fan (Turbo / Dynamic)"
+    fi
+
+    local tooltip="<b>MSI GF63 Power &amp; Fan Control</b>\n"
+    tooltip+="────────────────────────────\n"
+    tooltip+="<b>Mode:</b> ${mode_title}\n"
+    tooltip+="<b>Shift Mode:</b> ${shift_mode}\n"
+    tooltip+="<b>Power Profile:</b> ${pwr_profile}\n"
+    tooltip+="<b>Fan Speed:</b> ${fan_speed}%\n"
+    tooltip+="<b>CPU Temp:</b> ${cpu_temp}°C\n\n"
+    tooltip+="<b>Left-click:</b> Toggle Max / Auto\n"
+    tooltip+="<b>Right-click:</b> Open Fan Menu"
+
+    # Escape JSON
+    local tooltip_json
+    tooltip_json=$(echo -e "$tooltip" | sed ':a;N;$!ba;s/\n/\\n/g' | sed 's/"/\\"/g')
+
+    echo "{\"text\": \"${text}\", \"tooltip\": \"${tooltip_json}\", \"class\": \"${class}\", \"percentage\": ${fan_speed}}"
+}
+
+show_menu() {
+    local choice
+    choice=$(echo -e "󰈐 Max Fan (Cooler Boost 100%)\n󰓅 Smart Auto (Performance)\n󰌪 Silent Fan (Balanced)" | fuzzel --dmenu --prompt="󰈐 Fan Mode: " --lines=3 --width=32)
+    case "$choice" in
+        *"Max Fan"*)
+            apply_mode "max"
+            ;;
+        *"Smart Auto"*)
+            apply_mode "auto"
+            ;;
+        *"Silent Fan"*)
+            apply_mode "silent"
+            ;;
+    esac
+}
+
+toggle_mode() {
+    local cooler_boost
+    cooler_boost=$(cat "$EC_PATH/cooler_boost" 2>/dev/null || echo "off")
+    if [ "$cooler_boost" = "on" ]; then
+        apply_mode "auto"
+    else
+        apply_mode "max"
+    fi
+}
+
+mode="${1:-status}"
+
+case "$mode" in
+    status)
+        get_status
+        ;;
+    toggle)
+        toggle_mode
+        ;;
+    menu)
+        show_menu
+        ;;
+    max | boost)
+        apply_mode "max"
+        ;;
+    auto | smart)
+        apply_mode "auto"
+        ;;
+    silent | quiet)
+        apply_mode "silent"
+        ;;
+    *)
+        echo "Usage: waybar-fan [status|toggle|menu|max|auto|silent]"
+        ;;
+esac

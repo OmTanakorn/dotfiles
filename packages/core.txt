@@ -1,4 +1,5 @@
 # Shell and command-line foundation
+base-devel
 git
 github-cli
 ripgrep
@@ -11,3 +12,5 @@ zoxide
 starship
 zsh
 fish
+curl
+wget

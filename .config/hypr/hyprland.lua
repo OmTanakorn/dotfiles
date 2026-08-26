@@ -360,6 +360,8 @@ hl.device({
 local hyprScripts = "$HOME/.config/hypr/hyprland/scripts"
 
 --##! Launcher & Search
+hl.bind("SUPER + slash", hl.dsp.exec_cmd("hotkey-cheatsheet"), { description = "Helper: Hotkeys Cheat Sheet (Quickshell)" })
+hl.bind("SUPER + question", hl.dsp.exec_cmd("hotkey-cheatsheet"), { description = "Helper: Hotkeys Cheat Sheet (Quickshell)" })
 hl.bind("SUPER + A", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { description = "App: Launcher (Fuzzel)" })
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { release = true, description = "App: Toggle launcher (Fuzzel)" })
 hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { release = true, description = "App: Toggle launcher (Fuzzel)" })

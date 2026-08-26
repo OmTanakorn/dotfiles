@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Waybar watchdog launcher with hyprland-lua IPC fix LD_PRELOAD
+
+if [ -f "$HOME/.config/hypr/waybar-fix.so" ]; then
+    export LD_PRELOAD="$HOME/.config/hypr/waybar-fix.so${LD_PRELOAD:+:$LD_PRELOAD}"
+fi
+
+# Auto-recovery watchdog: Automatically respawn Waybar if it ever crashes (e.g. SIGSEGV from mpris/playerctl)
+trap "exit 0" SIGTERM SIGINT SIGHUP
+
+while true; do
+    /usr/bin/waybar "$@"
+    RET=$?
+
+    # 0 = normal exit, 130 = SIGINT, 143 = SIGTERM (intentional termination)
+    if [ "$RET" -eq 0 ] || [ "$RET" -eq 130 ] || [ "$RET" -eq 143 ]; then
+        break
+    fi
+
+    # If crashed abnormally, wait briefly and auto-restart
+    sleep 0.5
+done
