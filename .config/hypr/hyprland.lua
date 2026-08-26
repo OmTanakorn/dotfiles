@@ -365,7 +365,11 @@ hl.bind("SUPER + question", hl.dsp.exec_cmd("hotkey-cheatsheet"), { description 
 hl.bind("SUPER + A", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { description = "App: Launcher (Fuzzel)" })
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { release = true, description = "App: Toggle launcher (Fuzzel)" })
 hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { release = true, description = "App: Toggle launcher (Fuzzel)" })
-hl.bind("SUPER + Tab", hl.plugin.gloview.toggle, { description = "App: Toggle Workspace Overview (GloView)" })
+hl.bind("SUPER + Tab", function()
+    if hl.plugin and hl.plugin.gloview and hl.plugin.gloview.toggle then
+        hl.dispatch(hl.plugin.gloview.toggle)
+    end
+end, { description = "App: Toggle Workspace Overview (GloView)" })
 
 --##! Brightness & Volume
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl s 5%+"), { locked = true, repeating = true, description = "Brightness: Increase 5%" })
