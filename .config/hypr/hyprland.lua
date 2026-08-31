@@ -134,7 +134,13 @@ local function ensure_desktop_services()
     hl.exec_cmd("pgrep -f 'wl-paste --type image --watch cliphist store' || wl-paste --type image --watch cliphist store")
 end
 
-ensure_desktop_services()
+hl.on("hyprland.start", function()
+    ensure_desktop_services()
+end)
+
+hl.on("config.reloaded", function()
+    ensure_desktop_services()
+end)
 
 
 -------------------------------

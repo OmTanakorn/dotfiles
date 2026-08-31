@@ -8,7 +8,26 @@ fi
 # Auto-recovery watchdog: Automatically respawn Waybar if it ever crashes (e.g. SIGSEGV from mpris/playerctl)
 trap "exit 0" SIGTERM SIGINT SIGHUP
 
+ensure_wayland_display() {
+    if [ -z "$WAYLAND_DISPLAY" ] && [ -n "$XDG_RUNTIME_DIR" ]; then
+        for sock in "$XDG_RUNTIME_DIR"/wayland-*; do
+            if [ -S "$sock" ]; then
+                WAYLAND_DISPLAY="$(basename "$sock")"
+                export WAYLAND_DISPLAY
+                break
+            fi
+        done
+    fi
+}
+
 while true; do
+    ensure_wayland_display
+
+    if [ -z "$WAYLAND_DISPLAY" ]; then
+        sleep 0.5
+        continue
+    fi
+
     /usr/bin/waybar "$@"
     RET=$?
 
