@@ -25,6 +25,8 @@ hyprshot
 nwg-drawer
 btop
 pavucontrol
+easyeffects
+lsp-plugins-lv2
 playerctl
 pipewire
 pipewire-pulse

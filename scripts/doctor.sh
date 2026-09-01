@@ -60,7 +60,7 @@ for command_name in git jq zsh fish starship hyprctl waybar kitty fuzzel mako gr
 done
 
 printf '\nOptional / Developer Commands:\n'
-for command_name in atuin delta lazygit luac mise pre-commit quickshell shellcheck shfmt stylua tesseract watchexec yq; do
+for command_name in atuin delta easyeffects lazygit luac mise pre-commit quickshell shellcheck shfmt stylua tesseract watchexec yq; do
     check_command "$command_name" optional
 done
 
@@ -73,6 +73,7 @@ check_link "$HOME/.config/mako" "$REPO_DIR/.config/mako"
 check_link "$HOME/.config/zed" "$REPO_DIR/.config/zed"
 check_link "$HOME/.config/atuin" "$REPO_DIR/.config/atuin"
 check_link "$HOME/.config/quickshell" "$REPO_DIR/.config/quickshell"
+check_link "$HOME/.config/easyeffects" "$REPO_DIR/.config/easyeffects"
 check_link "$HOME/.zshrc" "$REPO_DIR/shell/.zshrc"
 
 printf '\nHost Layer (%s):\n' "$host_id"

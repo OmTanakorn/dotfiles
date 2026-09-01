@@ -166,7 +166,7 @@ local function ensure_desktop_services()
     hl.exec_cmd("pgrep -f polkit-kde-authentication-agent-1 || /usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd("pgrep -f 'wl-paste --type text --watch cliphist store' || wl-paste --type text --watch cliphist store")
     hl.exec_cmd("pgrep -f 'wl-paste --type image --watch cliphist store' || wl-paste --type image --watch cliphist store")
-    hl.exec_cmd("pgrep -x easyeffects || easyeffects --gapplication-service")
+    hl.exec_cmd("pgrep -x easyeffects || easyeffects --service-mode")
     hl.exec_cmd("for c in 0 1 2 3; do amixer -c $c sset 'Mic Boost' 1 2>/dev/null; done || true")
 end
 

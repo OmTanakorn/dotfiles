@@ -24,6 +24,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   ├── fish/            # Fish shell config
 │   ├── zed/             # Editor settings and global tasks
 │   ├── atuin/           # Local-first searchable shell history
+│   ├── easyeffects/     # Audio effects, microphone noise reduction & EQ
 │   └── starship.toml    # Shell prompt theme
 ├── hosts/               # Per-machine layer -- one directory per laptop (see hosts/README.md)
 │   ├── _template/       # Skeleton to copy when adding a machine
