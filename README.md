@@ -58,6 +58,11 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 └── README.md
 ```
 
+* 🛠️ **คู่มือเครื่องมือและสถาปัตยกรรม (Tooling & Architecture Guide)**: [`TOOLS.md`](TOOLS.md)
+* 🎙️ **บันทึกการแก้ปัญหาไมค์หูฟังเสียงสะท้อน (Audio & Mic Setup Guide)**: [`AUDIO.md`](AUDIO.md)
+* 🖥️ **คู่มือระบบแยกคอนฟิกรายเครื่อง (Multi-Machine Host Layers)**: [`hosts/README.md`](hosts/README.md)
+* 🎨 **ชุดสีและธีม (Rumda Dark ⇄ Light Themes)**: [`THEME.md`](THEME.md) / [`THEME_LIGHT.md`](THEME_LIGHT.md)
+
 ---
 
 ## 🚀 Fresh Machine Setup Guide (ขั้นตอนการลงเครื่องใหม่)
