@@ -27,7 +27,7 @@ print_banner() {
 
 show_help() {
     print_banner
-    echo -e "${BOLD}Usage:${NC} ./install.sh [OPTION]"
+    echo -e "${BOLD}Usage:${NC} ./install.sh [--host ID] [OPTION]"
     echo ""
     echo -e "${BOLD}Options:${NC}"
     echo "  -l, --link             Symlink all configs and helper scripts (Default)"
@@ -36,6 +36,7 @@ show_help() {
     echo "  -d, --dev              Configure dev tools (Git Delta, zdiff3, pre-commit)"
     echo "  -b, --build            Compile Hyprland helper binaries (waybar-fix.so)"
     echo "  -a, --all              Full automated setup (Packages + Zsh + Links + Build + Dev)"
+    echo "  -H, --host ID          Pin this machine's host layer, then run the rest"
     echo "  -h, --help             Show this help message"
     echo ""
 }
@@ -127,6 +128,41 @@ setup_dev() {
     fi
 }
 
+resolve_host() {
+    if [ -n "${HOST_ID_OVERRIDE:-}" ]; then
+        printf '%s' "$HOST_ID_OVERRIDE"
+        return
+    fi
+    "$DOTFILES_DIR/scripts/host-id"
+}
+
+# Link the per-machine layer. Everything tied to one physical laptop -- panel
+# modes, sensor paths, monitor layout -- lives in hosts/<id>/ so that both
+# machines can track the same branch without conflicting. See hosts/README.md.
+link_host_layer() {
+    local host
+    host="$(resolve_host)"
+    local host_dir="$DOTFILES_DIR/hosts/$host"
+
+    echo -e "\n${CYAN}Host layer: ${BOLD}${host}${NC}"
+
+    if [ ! -d "$host_dir" ]; then
+        echo -e "${YELLOW}[Host] No layer at hosts/${host}. Creating one from the template.${NC}"
+        cp -r "$DOTFILES_DIR/hosts/_template" "$host_dir"
+        echo -e "${YELLOW}[Host] Edit hosts/${host}/ before relying on it (see hosts/README.md).${NC}"
+    fi
+
+    # Waybar cannot expand a variable inside "include", so the shared config
+    # points at a fixed path and we aim that path at the right layer here.
+    link_file "$host_dir/waybar.jsonc" "$CONFIG_DIR/waybar/host.jsonc" "Waybar host layer"
+
+    mkdir -p "$CONFIG_DIR/kanshi"
+    link_file "$host_dir/kanshi" "$CONFIG_DIR/kanshi/config" "Kanshi host layer"
+
+    # hosts/<id>/hypr.lua needs no link: .config/hypr/hosts is a relative
+    # symlink into hosts/, and hyprland.lua resolves the id at load time.
+}
+
 sync_links() {
     echo -e "\n${CYAN}Syncing configs to ~/.config and home directory...${NC}\n"
 
@@ -138,7 +174,6 @@ sync_links() {
     link_file "$DOTFILES_DIR/.config/fuzzel" "$CONFIG_DIR/fuzzel" "Fuzzel"
     link_file "$DOTFILES_DIR/.config/mako" "$CONFIG_DIR/mako" "Mako"
     link_file "$DOTFILES_DIR/.config/btop" "$CONFIG_DIR/btop" "Btop"
-    link_file "$DOTFILES_DIR/.config/kanshi" "$CONFIG_DIR/kanshi" "Kanshi"
     link_file "$DOTFILES_DIR/.config/waypaper" "$CONFIG_DIR/waypaper" "Waypaper"
     link_file "$DOTFILES_DIR/.config/nwg-drawer" "$CONFIG_DIR/nwg-drawer" "Nwg-drawer"
     link_file "$DOTFILES_DIR/.config/gtk-3.0" "$CONFIG_DIR/gtk-3.0" "GTK-3.0"
@@ -159,8 +194,10 @@ sync_links() {
     # 3. User scripts
     mkdir -p "$HOME/.local/bin"
     link_file "$DOTFILES_DIR/scripts/audio-switch" "$HOME/.local/bin/audio-switch" "Audio output switcher"
+    link_file "$DOTFILES_DIR/scripts/battery-saver" "$HOME/.local/bin/battery-saver" "Battery saver controller"
     link_file "$DOTFILES_DIR/scripts/doctor.sh" "$HOME/.local/bin/dotfiles-doctor" "Dotfiles doctor"
     link_file "$DOTFILES_DIR/scripts/hotkey-cheatsheet" "$HOME/.local/bin/hotkey-cheatsheet" "Hotkeys cheat sheet"
+    link_file "$DOTFILES_DIR/scripts/host-id" "$HOME/.local/bin/dotfiles-host-id" "Host id resolver"
     link_file "$DOTFILES_DIR/scripts/install-packages.sh" "$HOME/.local/bin/install-dotfiles-packages" "Package installer"
     link_file "$DOTFILES_DIR/scripts/network-menu" "$HOME/.local/bin/network-menu" "Network menu (Fuzzel)"
     link_file "$DOTFILES_DIR/scripts/ocr-snip" "$HOME/.local/bin/ocr-snip" "OCR screenshot helper"
@@ -169,7 +206,10 @@ sync_links() {
     link_file "$DOTFILES_DIR/scripts/smart-snip" "$HOME/.local/bin/smart-snip" "Smart screenshot snip"
     link_file "$DOTFILES_DIR/scripts/theme-switcher.sh" "$HOME/.local/bin/theme-switcher" "Theme switcher"
     link_file "$DOTFILES_DIR/scripts/waybar" "$HOME/.local/bin/waybar" "Waybar watchdog wrapper"
-    link_file "$DOTFILES_DIR/scripts/waybar-fan" "$HOME/.local/bin/waybar-fan" "MSI fan controller"
+    link_file "$DOTFILES_DIR/scripts/waybar-fan" "$HOME/.local/bin/waybar-fan" "Power profile & fan controller"
+
+    # 4. Per-machine layer
+    link_host_layer
 
     # Optional checks
     if [ -d "$BACKUP_DIR" ]; then
@@ -179,6 +219,15 @@ sync_links() {
 
 main() {
     print_banner
+
+    # --host pins the per-machine layer before anything else runs, so a fresh
+    # clone can name itself in the same command that links the configs.
+    if [ "${1:-}" = "--host" ] || [ "${1:-}" = "-H" ]; then
+        [ $# -ge 2 ] || { echo -e "${RED}--host needs an id${NC}"; exit 1; }
+        HOST_ID_OVERRIDE="$2"
+        "$DOTFILES_DIR/scripts/host-id" --pin "$HOST_ID_OVERRIDE"
+        shift 2
+    fi
 
     local action="${1:-link}"
     shift || true

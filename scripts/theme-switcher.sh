@@ -65,13 +65,12 @@ fi
 # 2. Waybar Theme
 if [ -f "$DOTFILES_DIR/.config/waybar/themes/style-$TARGET.css" ]; then
     activate_file "$DOTFILES_DIR/.config/waybar/themes/style-$TARGET.css" "$DOTFILES_DIR/.config/waybar/style.css"
-    # Live reload Waybar
-    if pgrep -f '^/usr/bin/waybar( |$)' >/dev/null 2>&1; then
-        pkill -SIGUSR2 -f '^/usr/bin/waybar( |$)' || true
-    elif hyprctl monitors >/dev/null 2>&1; then
-        hyprctl dispatch 'hl.dsp.exec_cmd("waybar")' </dev/null >/dev/null 2>&1 || true
+    # Live reload Waybar. If it is not up yet, start the watchdog wrapper; its
+    # flock guard makes a redundant start a no-op rather than a second bar.
+    if pgrep -x waybar >/dev/null 2>&1; then
+        pkill -SIGUSR2 -x waybar || true
     else
-        nohup waybar </dev/null >/dev/null 2>&1 &
+        nohup "$HOME/.local/bin/waybar" </dev/null >/dev/null 2>&1 &
     fi
 fi
 

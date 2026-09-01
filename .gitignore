@@ -16,3 +16,7 @@ fish_variables
 .env
 .env.*
 secrets/
+
+# Per-machine pointers created by install.sh (see hosts/README.md)
+.config/waybar/host.jsonc
+.config/kanshi/config

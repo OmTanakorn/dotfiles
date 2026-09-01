@@ -9,7 +9,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ```
 ~/dotfiles/
 ├── .config/
-│   ├── hypr/            # Hyprland (hyprland.lua, monitors, workspaces, hyprlock, hypridle, waybar-fix)
+│   ├── hypr/            # Hyprland (hyprland.lua, hyprlock, hypridle, waybar-fix, hosts -> ../../hosts)
 │   ├── waybar/          # Status bar config (config.jsonc, style.css, dark/light themes)
 │   ├── quickshell/      # Quickshell Hotkeys Cheat Sheet overlay (QML)
 │   ├── kitty/           # Terminal emulator config & theme
@@ -17,7 +17,6 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   ├── rofi/            # App launcher fallback (config.rasi)
 │   ├── mako/            # Notification daemon styling
 │   ├── btop/            # Resource monitor theme & config
-│   ├── kanshi/          # Dynamic display configuration
 │   ├── waypaper/        # GUI Wallpaper picker
 │   ├── nwg-drawer/      # Application drawer menu
 │   ├── gtk-3.0/         # GTK-3.0 theme & font settings
@@ -26,6 +25,10 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   ├── zed/             # Editor settings and global tasks
 │   ├── atuin/           # Local-first searchable shell history
 │   └── starship.toml    # Shell prompt theme
+├── hosts/               # Per-machine layer -- one directory per laptop (see hosts/README.md)
+│   ├── _template/       # Skeleton to copy when adding a machine
+│   ├── home-hp-victus/  # HP Victus 15-fb2xxx: monitors, sensors, kanshi profiles
+│   └── office/          # Office laptop (placeholder, fill in on that machine)
 ├── packages/
 │   ├── core.txt         # Shell and command-line foundation packages
 │   ├── desktop.txt      # Hyprland desktop, waybar, portals, audio, fonts
@@ -34,8 +37,10 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   ├── .zshrc           # Zsh interactive configuration
 │   └── .bashrc          # Bash configuration
 ├── scripts/
-│   ├── audio-switch     # Toggle PipeWire / PulseAudio output sink
+│   ├── audio-switch     # Interactive audio output & input selector (Fuzzel / PipeWire)
+│   ├── battery-saver    # Battery saver policy, toggle and Waybar module
 │   ├── doctor.sh        # System diagnostics & config verification
+│   ├── host-id          # Resolve which hosts/<id> layer this machine uses
 │   ├── hotkey-cheatsheet# Launch Quickshell hotkey overlay
 │   ├── install-packages.sh # Pacman package installer helper
 │   ├── lint.sh          # Code & config quality gate (shellcheck, shfmt, luac, stylua)
@@ -46,7 +51,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   ├── smart-snip       # Screenshot helper (Left-click: copy, Right-click: Swappy editor)
 │   ├── theme-switcher.sh# Rumda Dark ⇄ Light instant theme toggle
 │   ├── waybar           # Waybar watchdog launcher with LD_PRELOAD IPC fix
-│   └── waybar-fan       # MSI GF63 power profile & fan controller
+│   └── waybar-fan       # Power profile & fan controller (HP Victus / MSI / ASUS / Linux)
 ├── templates/           # Starter project configuration
 ├── install.sh           # Automated installer, package sync & symlink manager
 └── README.md
@@ -105,7 +110,59 @@ dotfiles-doctor
 | `./install.sh -z`, `--zsh` | ติดตั้ง Oh-My-Zsh และ Auto-suggestions / Syntax-highlighting |
 | `./install.sh -d`, `--dev` | ตั้งค่า Developer Git diff/merge, Delta, Pre-commit |
 | `./install.sh -b`, `--build` | คอมไพล์ `waybar-fix.so` สำหรับ Hyprland IPC |
+| `./install.sh --host ID [OPTION]` | ปักหมุด Host Layer ของเครื่องนี้ (`hosts/ID`) ก่อนทำงานต่อ |
 | `./install.sh -h`, `--help` | แสดงคู่มือการใช้งาน |
+
+---
+
+## 🖥️ Multi-Machine Setup (Host Layers)
+
+เครื่องที่บ้านกับที่ออฟฟิศเป็นคนละยี่ห้อ คนละรุ่น แต่ใช้ **branch `main` ร่วมกัน** ไม่ต้องแตก branch ต่อเครื่อง
+
+ทุกอย่างที่ผูกกับฮาร์ดแวร์ตัวใดตัวหนึ่ง (โหมดจอ, ตำแหน่งจอ, path ของ sensor, ชื่อ keyboard, จำนวน workspace)
+อยู่ใน `hosts/<id>/` เท่านั้น ส่วน config ใน `.config/` ต้องไม่มีชื่อจอหรือ path `/sys` โผล่มาเลย
+
+| ไฟล์ใน `hosts/<id>/` | ใครอ่าน | อ่านยังไง |
+| :--- | :--- | :--- |
+| `hypr.lua` | `.config/hypr/hyprland.lua` | `require("hosts.<id>.hypr")` ผ่าน symlink `.config/hypr/hosts` |
+| `waybar.jsonc` | `.config/waybar/config.jsonc` | `"include"` ของ `~/.config/waybar/host.jsonc` (install.sh สร้าง symlink ให้) |
+| `kanshi` | kanshi | symlink ไป `~/.config/kanshi/config` |
+
+`hypr.lua` เป็นคนตั้ง global `WORKSPACE_COUNT` ซึ่ง config กลางเอาไปสร้าง workspace rule และ bind ปุ่มตัวเลข
+ต้องตรงกับ `persistent-workspaces` ใน `waybar.jsonc` ของ host เดียวกัน
+
+### Host ID มาจากไหน
+
+`scripts/host-id` ตัดสินใจตามลำดับ เจอตัวแรกใช้เลย
+
+1. `$DOTFILES_HOST` — override ชั่วคราว ใช้ตอนทดสอบ layer เครื่องอื่น
+2. `~/.config/dotfiles-host` — alias ที่ปักหมุดไว้ (เขียนโดย `install.sh --host`)
+3. slug จาก DMI vendor + model — เพื่อให้ clone ใหม่ทำงานได้ก่อนตั้งค่าอะไร
+4. hostname — ทางหนีสุดท้ายถ้าอ่าน DMI ไม่ได้
+
+```bash
+./scripts/host-id            # ตัวที่จะถูกใช้จริง
+./scripts/host-id --detect   # slug จาก DMI อย่างเดียว ไม่สนใจ alias
+```
+
+### เพิ่มเครื่องใหม่
+
+```bash
+git clone <repo> ~/dotfiles && cd ~/dotfiles
+cp -r hosts/_template hosts/office        # ข้ามได้ ถ้ามี hosts/office อยู่แล้ว
+./install.sh --host office                # ปักหมุด id แล้ว symlink ทุกอย่าง
+$EDITOR hosts/office/hypr.lua             # เติมจาก `hyprctl monitors`
+$EDITOR hosts/office/waybar.jsonc         # เติม sensor path และชื่อ keyboard
+$EDITOR hosts/office/kanshi
+hyprctl reload && pkill -x waybar
+```
+
+ถ้ายังไม่มี `hosts/<id>/` ตัว `install.sh` จะ copy จาก `_template` ให้เอง และถ้า Hyprland หา host layer ไม่เจอ
+มันจะ fallback เป็น monitor rule แบบ `preferred/auto` ตัวเดียว — เข้าหน้าจอได้เสมอ ไม่ค้าง
+
+ไฟล์ที่เป็นของเครื่องล้วน ๆ (`~/.config/dotfiles-host`, symlink `host.jsonc` และ `kanshi/config`) ถูก gitignore ไว้
+
+รายละเอียดเต็มอยู่ใน [`hosts/README.md`](hosts/README.md)
 
 ---
 
@@ -122,14 +179,48 @@ dotfiles-doctor
 | `SUPER + SHIFT + E` | File Manager (TUI) | Yazi in Kitty |
 | `SUPER + SHIFT + S` | **Smart Screenshot** (L-Click: Copy, R-Click: Swappy) | `smart-snip` |
 | `SUPER + SHIFT + X` | **OCR Screenshot** (Thai + English to clipboard) | `ocr-snip` |
-| `SUPER + F10` | **Switch Audio Output** (Headphones / Speakers) | `audio-switch` |
+| `SUPER + F10` | **Audio Output Selector** (Interactive Menu / Fuzzel) | `audio-switch` |
 | `SUPER + SHIFT + T` | **Toggle Theme** (Rumda Dark ⇄ Light) | `theme-switcher` |
 | `SUPER + Escape` / `Ctrl+Alt+Del` | Power Menu | `powermenu` |
 | `SUPER + Q` | Close active window | Hyprland |
 | `SUPER + F` | Toggle Fullscreen | Hyprland |
 | `SUPER + V` | Toggle Floating window | Hyprland |
 | `SUPER + J` | Toggle Split (Dwindle) | Hyprland |
+| `CTRL + SUPER + B` | **Toggle Battery Saver** (force on ⇄ automatic) | `battery-saver` |
 | `CTRL + SUPER + R` | Reload Hyprland & Waybar | Hyprland + Waybar |
+
+---
+
+## 🔋 Battery & Power
+
+Waybar แสดง 2 module ทางขวา ติดกัน
+
+| Module | แสดงอะไร | คลิก |
+| :--- | :--- | :--- |
+| `battery` | % แบต + ไอคอนตามระดับ, ขึ้นสีเตือนที่ 30% และแดงที่ 15% | ซ้าย: toggle saver · ขวา: ปักหมุด off |
+| `custom/battery-saver` | สถานะ saver (`saver` / `normal`) และโหมดควบคุม | ซ้าย: toggle · กลาง: กลับเป็น auto · ขวา: ปักหมุด off |
+
+`scripts/battery-saver` มี 3 โหมดควบคุม เก็บ state ไว้ที่ `$XDG_RUNTIME_DIR` (รีเซ็ตทุก login)
+
+```bash
+battery-saver auto      # ปล่อยให้ policy ตัดสิน (ค่าเริ่มต้น)
+battery-saver on        # บังคับเปิด ไม่สนว่าเสียบไฟอยู่ไหม
+battery-saver off       # บังคับปิด
+battery-saver toggle    # สลับระหว่าง on ⇄ auto  (คือปุ่ม CTRL + SUPER + B)
+battery-saver status    # JSON สำหรับ Waybar
+```
+
+**Policy ของโหมด `auto`** — daemon (`battery-saver daemon`, Hyprland autostart, ล็อกด้วย flock) เช็คทุก 20 วินาที
+
+* เสียบไฟอยู่ → profile `balanced`
+* ถอดปลั๊ก → profile `power-saver`
+* ถอดปลั๊กและแบตเหลือ ≤ 20% → แจ้งเตือน 1 ครั้ง
+
+ปรับ threshold และรอบเช็คได้ด้วย `BATTERY_SAVER_LOW` และ `BATTERY_SAVER_POLL`
+
+การสลับ profile ส่งต่อให้ `waybar-fan` เพื่อให้ module `custom/fan` แสดงค่าตรงกันเสมอ
+ส่วน CPU boost (`/sys/devices/system/cpu/cpufreq/boost`) เขียนได้เฉพาะ root — script เขียนแบบ best-effort
+ถ้าไม่มีสิทธิ์ก็ข้ามไปเงียบ ๆ (`power-profiles-daemon` จัดการ EPP ให้อยู่แล้ว)
 
 ---
 

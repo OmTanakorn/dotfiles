@@ -72,6 +72,8 @@ tooltip label {
 #pulseaudio.microphone,
 #network,
 #bluetooth,
+#battery,
+#custom-battery-saver,
 #tray,
 #custom-power {
     background: @surface;
@@ -97,6 +99,8 @@ tooltip label {
 #pulseaudio.microphone:hover,
 #network:hover,
 #bluetooth:hover,
+#battery:hover,
+#custom-battery-saver:hover,
 #tray:hover {
     background: @hover;
     border-color: @purple_base;
@@ -159,8 +163,25 @@ tooltip label {
 #temperature.critical { color: @danger; border-color: @danger; font-weight: bold; }
 
 #custom-fan { color: @fg_sub; }
-#custom-fan.boost { color: @purple_base; border-color: @purple_base; font-weight: bold; }
-#custom-fan.silent { color: @dim; }
+#custom-fan.boost,
+#custom-fan.performance { color: @purple_base; border-color: @purple_base; font-weight: bold; }
+#custom-fan.auto,
+#custom-fan.balanced { color: @blue_base; }
+#custom-fan.silent,
+#custom-fan.power-saver { color: @dim; }
+
+#battery { color: @cyan; }
+#battery.charging,
+#battery.plugged { color: @purple_light; }
+#battery.warning:not(.charging) { color: @warning; }
+#battery.critical:not(.charging) { color: @danger; border-color: @danger; font-weight: bold; }
+
+/* The saver indicator: dim while it is idle, lit while it is holding the
+   machine down, outlined when the automatic policy has been overridden. */
+#custom-battery-saver { color: @dim; }
+#custom-battery-saver.saver { color: @cyan; }
+#custom-battery-saver.on,
+#custom-battery-saver.off { border-color: @purple_light; font-weight: bold; }
 
 #cpu { color: @fg_sub; }
 #cpu.warning { color: @warning; }

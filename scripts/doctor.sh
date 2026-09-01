@@ -50,6 +50,8 @@ check_link() {
     fi
 }
 
+host_id="$("$REPO_DIR/scripts/host-id")"
+
 printf 'Dotfiles doctor: %s\n\n' "$REPO_DIR"
 
 printf 'Core Commands:\n'
@@ -73,10 +75,22 @@ check_link "$HOME/.config/atuin" "$REPO_DIR/.config/atuin"
 check_link "$HOME/.config/quickshell" "$REPO_DIR/.config/quickshell"
 check_link "$HOME/.zshrc" "$REPO_DIR/shell/.zshrc"
 
+printf '\nHost Layer (%s):\n' "$host_id"
+if [ -d "$REPO_DIR/hosts/$host_id" ]; then
+    pass "hosts/$host_id exists"
+else
+    fail "hosts/$host_id missing (cp -r hosts/_template hosts/$host_id)"
+fi
+check_link "$HOME/.config/waybar/host.jsonc" "$REPO_DIR/hosts/$host_id/waybar.jsonc"
+check_link "$HOME/.config/kanshi/config" "$REPO_DIR/hosts/$host_id/kanshi"
+check_link "$REPO_DIR/.config/hypr/hosts" "$REPO_DIR/hosts"
+
 printf '\nScript Symlinks in ~/.local/bin:\n'
 check_link "$HOME/.local/bin/audio-switch" "$REPO_DIR/scripts/audio-switch"
+check_link "$HOME/.local/bin/battery-saver" "$REPO_DIR/scripts/battery-saver"
 check_link "$HOME/.local/bin/dotfiles-doctor" "$REPO_DIR/scripts/doctor.sh"
 check_link "$HOME/.local/bin/hotkey-cheatsheet" "$REPO_DIR/scripts/hotkey-cheatsheet"
+check_link "$HOME/.local/bin/dotfiles-host-id" "$REPO_DIR/scripts/host-id"
 check_link "$HOME/.local/bin/install-dotfiles-packages" "$REPO_DIR/scripts/install-packages.sh"
 check_link "$HOME/.local/bin/network-menu" "$REPO_DIR/scripts/network-menu"
 check_link "$HOME/.local/bin/ocr-snip" "$REPO_DIR/scripts/ocr-snip"
@@ -106,7 +120,13 @@ else
     fail "Fish syntax"
 fi
 
-if jq empty "$REPO_DIR/.config/waybar/config.jsonc" "$REPO_DIR/.config/zed/settings.json" "$REPO_DIR/.config/zed/tasks.json"; then
+# The Waybar configs are JSONC: drop whole-line // comments before handing them
+# to jq, which only speaks strict JSON.
+jsonc_ok=0
+for jsonc_file in "$REPO_DIR/.config/waybar/config.jsonc" "$REPO_DIR"/hosts/*/waybar.jsonc; do
+    sed 's|^[[:space:]]*//.*$||' "$jsonc_file" | jq empty || jsonc_ok=1
+done
+if [ "$jsonc_ok" -eq 0 ] && jq empty "$REPO_DIR/.config/zed/settings.json" "$REPO_DIR/.config/zed/tasks.json"; then
     pass "JSON configuration"
 else
     fail "JSON configuration"

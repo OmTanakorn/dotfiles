@@ -36,11 +36,16 @@ zsh -n shell/.zshrc
 fish -n .config/fish/config.fish
 
 printf 'Checking Lua syntax and maintained modules...\n'
-luac -p .config/hypr/*.lua
-stylua --check .config/hypr
+luac -p .config/hypr/*.lua hosts/*/hypr.lua
+stylua --check .config/hypr hosts
 
 printf 'Checking JSON configuration...\n'
-jq empty .config/waybar/config.jsonc .config/zed/settings.json .config/zed/tasks.json
+# The Waybar configs are JSONC: drop whole-line // comments before handing them
+# to jq, which only speaks strict JSON.
+for jsonc_file in .config/waybar/config.jsonc hosts/*/waybar.jsonc; do
+    sed 's|^[[:space:]]*//.*$||' "$jsonc_file" | jq empty
+done
+jq empty .config/zed/settings.json .config/zed/tasks.json
 
 printf 'Checking TOML and YAML configuration...\n'
 python - <<'PY'

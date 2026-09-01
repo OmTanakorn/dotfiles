@@ -1,4 +1,12 @@
 {
+    // Machine-specific settings -- sensor paths, keyboard name, workspace count
+    // -- live in hosts/<id>/waybar.jsonc and reach us through this symlink,
+    // created by install.sh. See hosts/README.md.
+    //
+    // Waybar resolves duplicate keys in favour of the *including* file, so any
+    // key defined in the host layer must stay out of this file.
+    "include": ["~/.config/waybar/host.jsonc"],
+
     "layer": "top",
     "position": "top",
     "height": 36,
@@ -28,6 +36,8 @@
         "pulseaudio#microphone",
         "network",
         "bluetooth",
+        "battery",
+        "custom/battery-saver",
         "tray",
         "custom/power"
     ],
@@ -99,22 +109,6 @@
         "tooltip-format-deactivated": "Idle Inhibitor: Inactive"
     },
 
-    "hyprland/language": {
-        "format": "󰌌 {}",
-        "format-en": "EN",
-        "format-th": "TH",
-        "keyboard-name": "at-translated-set-2-keyboard",
-        "on-click": "hyprctl switchxkblayout at-translated-set-2-keyboard next"
-    },
-
-    "temperature": {
-        "hwmon-path": "/sys/class/hwmon/hwmon5/temp1_input",
-        "critical-threshold": 80,
-        "format-critical": "󰸁 {temperatureC}°C",
-        "format": "󰔏 {temperatureC}°C",
-        "tooltip": true
-    },
-
     "custom/fan": {
         "format": "{}",
         "return-type": "json",
@@ -141,6 +135,35 @@
         "tooltip-format": "Pending Pacman Updates"
     },
 
+    "battery": {
+        // No "bat" key on purpose: Waybar picks the system battery itself, so
+        // this stays correct on a machine whose battery is not BAT0.
+        "interval": 10,
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "󰚥 {capacity}%",
+        "format-full": "󰁹 {capacity}%",
+        "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "tooltip-format": "{timeTo}\nHealth: {health}%\nDraw: {power:0.1f} W\nCycles: {cycles}",
+        "on-click": "battery-saver toggle",
+        "on-click-right": "battery-saver off"
+    },
+
+    "custom/battery-saver": {
+        "format": "{}",
+        "return-type": "json",
+        "interval": 10,
+        "exec": "battery-saver status",
+        "on-click": "battery-saver toggle",
+        "on-click-right": "battery-saver off",
+        "on-click-middle": "battery-saver auto",
+        "exec-on-event": true
+    },
+
     "bluetooth": {
         "format": "󰂯",
         "format-disabled": "󰂲",
@@ -149,18 +172,6 @@
         "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
         "on-click": "blueman-manager || kitty -e bluetoothctl"
-    },
-
-    "hyprland/workspaces": {
-        "disable-scroll": true,
-        "all-outputs": true,
-        "format": "{name}",
-        "persistent-workspaces": {
-            "HDMI-A-2": [1, 2, 3, 4, 5, 6, 7, 8],
-            "HDMI-A-1": [1, 2, 3, 4, 5, 6, 7, 8],
-            "DP-1": [1, 2, 3, 4, 5, 6, 7, 8],
-            "eDP-1": [9, 10]
-        }
     },
 
     "hyprland/window": {
@@ -202,7 +213,8 @@
             "headset": "󰋋",
             "default": ["󰕿", "󰖀", "󰕾"]
         },
-        "on-click": "pavucontrol"
+        "on-click": "pavucontrol",
+        "on-click-right": "audio-switch"
     },
 
     "pulseaudio#microphone": {

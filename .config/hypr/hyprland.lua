@@ -17,61 +17,90 @@
 -- require("myColors")
 
 
-------------------
----- MONITORS ----
-------------------
+-------------------
+---- HOST LAYER ----
+-------------------
 
--- Profile: Acer VG220Q Monitor (Main Monitor - Left)
-hl.monitor({
-    output   = "desc:Acer Technologies VG220Q TFNST0018534",
-    mode     = "1920x1080@74.97",
-    position = "0x0",
-    scale    = 1,
-})
+-- Everything tied to one physical laptop -- panel modes, monitor descriptions,
+-- WORKSPACE_COUNT -- lives in hosts/<id>/hypr.lua, reached through the
+-- .config/hypr/hosts symlink. See hosts/README.md.
+--
+-- The id comes from ~/.config/dotfiles-host when pinned, otherwise from a slug
+-- of the DMI vendor and model, so a fresh clone works before anything is set up.
 
--- Profile: Sony 4K TV (Presentation / Big Screen - Left)
-hl.monitor({
-    output   = "desc:Sony SONY TV  *00 0x01010101",
-    mode     = "3840x2160@30",
-    position = "0x0",
-    scale    = 1.5,
-})
+local function read_first_line(path)
+    local f = io.open(path, "r")
+    if not f then
+        return nil
+    end
+    local line = f:read("l")
+    f:close()
+    if line == nil or line == "" then
+        return nil
+    end
+    return line
+end
 
--- Laptop Display (144Hz - Secondary Monitor - Right)
-hl.monitor({
-    output   = "eDP-1",
-    mode     = "1920x1080@144",
-    position = "1920x0",
-    scale    = 1,
-})
+local function slugify(value)
+    return (value:lower():gsub("[^a-z0-9]+", "-"):gsub("^%-+", ""):gsub("%-+$", ""))
+end
 
--- Default fallback for any other external monitors / projectors
-hl.monitor({
-    output   = "",
-    mode     = "preferred",
-    position = "auto",
-    scale    = 1,
-})
+local function resolve_host_id()
+    local env = os.getenv("DOTFILES_HOST")
+    if env and env ~= "" then
+        return env
+    end
+
+    local config_home = os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")
+    local pinned = read_first_line(config_home .. "/dotfiles-host")
+    if pinned then
+        return pinned
+    end
+
+    local dmi = "/sys/devices/virtual/dmi/id/"
+    local vendor = read_first_line(dmi .. "sys_vendor")
+    local model = read_first_line(dmi .. "product_name") or read_first_line(dmi .. "board_name")
+    if not model then
+        return nil
+    end
+
+    -- Skip the vendor prefix when the model already names the manufacturer.
+    if vendor and not model:lower():find(vendor:lower(), 1, true) then
+        model = vendor .. " " .. model
+    end
+    return slugify(model)
+end
+
+-- Defaults, so an unconfigured machine still comes up with a usable desktop.
+WORKSPACE_COUNT = 5
+HOST_ID = resolve_host_id()
+
+local host_loaded = false
+if HOST_ID then
+    host_loaded = pcall(require, "hosts." .. HOST_ID .. ".hypr")
+end
+
+if not host_loaded then
+    -- No layer for this machine yet: let every output self-configure.
+    hl.monitor({
+        output   = "",
+        mode     = "preferred",
+        position = "auto",
+        scale    = 1,
+    })
+end
+
 
 --------------------------------------
 ---- WORKSPACE MONITOR ASSIGNMENT ----
 --------------------------------------
 
--- Workspaces 1 to 8: Main External Monitor (Left)
-for i = 1, 8 do
+-- No monitor pinning: the workspaces follow whatever display is connected, so
+-- the same config works on the laptop alone and with an external monitor.
+-- WORKSPACE_COUNT comes from the host layer above.
+for i = 1, WORKSPACE_COUNT do
     hl.workspace_rule({
         workspace = tostring(i),
-        monitor   = "desc:Acer Technologies VG220Q TFNST0018534",
-        default   = (i == 1),
-    })
-end
-
--- Workspaces 9 and 10: Secondary Laptop Screen (Right)
-for i = 9, 10 do
-    hl.workspace_rule({
-        workspace = tostring(i),
-        monitor   = "eDP-1",
-        default   = (i == 9),
     })
 end
 
@@ -123,24 +152,27 @@ local taskManager = "btop"
 -- This runs on both initial config load and reload. Every command is guarded so
 -- reloading Hyprland cannot create duplicate background services.
 local function ensure_desktop_services()
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE; systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
     hl.exec_cmd("hyprctl plugins list | grep -q 'Plugin GloView' || hyprctl plugin load /usr/lib/gloview.so")
-    hl.exec_cmd("pgrep -x waybar || waybar")
+    -- The wrapper takes an flock, so a second call is a no-op instead of a second bar.
+    hl.exec_cmd(HOME .. "/.local/bin/waybar")
     hl.exec_cmd("pgrep -x mako || mako")
     hl.exec_cmd("pgrep -x hypridle || hypridle")
+    -- Watches AC state and the battery level; its own flock makes this a no-op
+    -- when one is already running.
+    hl.exec_cmd(HOME .. "/.local/bin/battery-saver daemon")
     hl.exec_cmd("pgrep -x awww-daemon || awww-daemon")
     hl.exec_cmd("pgrep -x kanshi || kanshi")
     hl.exec_cmd("pgrep -f polkit-kde-authentication-agent-1 || /usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd("pgrep -f 'wl-paste --type text --watch cliphist store' || wl-paste --type text --watch cliphist store")
     hl.exec_cmd("pgrep -f 'wl-paste --type image --watch cliphist store' || wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("pgrep -x easyeffects || easyeffects --gapplication-service")
+    hl.exec_cmd("for c in 0 1 2 3; do amixer -c $c sset 'Mic Boost' 1 2>/dev/null; done || true")
 end
 
-hl.on("hyprland.start", function()
-    ensure_desktop_services()
-end)
-
-hl.on("config.reloaded", function()
-    ensure_desktop_services()
-end)
+ensure_desktop_services()
+pcall(hl.on, "hyprland.start", ensure_desktop_services)
+pcall(hl.on, "config.reloaded", ensure_desktop_services)
 
 
 -------------------------------
@@ -149,6 +181,13 @@ end)
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
+local currentPath = os.getenv("PATH") or "/usr/local/bin:/usr/bin:/bin"
+local localBin = HOME .. "/.local/bin"
+if not string.find(currentPath, localBin, 1, true) then
+    currentPath = localBin .. ":" .. currentPath
+end
+
+hl.env("PATH", currentPath)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
@@ -340,7 +379,9 @@ hl.config({
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
         touchpad = {
-            natural_scroll = false,
+            -- Content follows the fingers, the way a phone or a trackpad on
+            -- macOS scrolls: swipe down to move the page down.
+            natural_scroll = true,
         },
     },
 })
@@ -398,7 +439,9 @@ hl.bind("switch:off:Lid Switch", function() end, { locked = true })
 --##! Wallpaper, Theme & Reload
 hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("waypaper"), { description = "Shell: Open Waypaper GUI wallpaper picker" })
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("theme-switcher toggle"), { description = "Shell: Toggle Dark / Light Theme" })
-hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("hyprctl reload && (killall waybar; waybar &)"), { description = "Shell: Reload Hyprland & Bar" })
+hl.bind("CTRL + SUPER + B", hl.dsp.exec_cmd("battery-saver toggle"), { description = "Shell: Toggle Battery Saver" })
+-- Reload only kills /usr/bin/waybar; the watchdog wrapper respawns it.
+hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("hyprctl reload && pkill -x waybar"), { description = "Shell: Reload Hyprland & Bar" })
 
 --##! Screenshots & Utilities
 local screenshotDir = "$(xdg-user-dir PICTURES)/Screenshots"
@@ -556,12 +599,12 @@ hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "t
 hl.bind("SUPER + ALT + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 3, action = "toggle" }), { description = "Window: Fullscreen spoof" })
 hl.bind("SUPER + P", hl.dsp.window.pin(), { description = "Window: Pin" })
 
-for i = 1, 10 do
+for i = 1, WORKSPACE_COUNT do
     hl.bind("SUPER + ALT + " .. (i % 10), function()
         hl.dispatch(hl.dsp.window.move({ workspace = workspace_in_group(i), follow = false }))
     end, { description = "Window: Send to workspace " .. i })
 end
-for i = 1, 10 do
+for i = 1, WORKSPACE_COUNT do
     local numpadkey = { 87, 88, 89, 83, 84, 85, 79, 80, 81, 90 }
     hl.bind("SUPER + ALT + code:" .. numpadkey[i], function()
         hl.dispatch(hl.dsp.window.move({ workspace = workspace_in_group(i), follow = false }))
@@ -593,18 +636,18 @@ hl.bind("SUPER + ALT + S",
 hl.bind("CTRL + SUPER + S", hl.dsp.workspace.toggle_special("special"))
 
 --##! Workspace Switching
-for i = 1, 10 do
+for i = 1, WORKSPACE_COUNT do
     hl.bind("SUPER + " .. (i % 10), function()
         hl.dispatch(hl.dsp.focus({ workspace = workspace_in_group(i) }))
     end, { description = "Workspace: Focus " .. i })
 end
-for i = 1, 10 do
+for i = 1, WORKSPACE_COUNT do
     local numberkey = { 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 }
     hl.bind("SUPER + code:" .. numberkey[i], function()
         hl.dispatch(hl.dsp.focus({ workspace = workspace_in_group(i) }))
     end)
 end
-for i = 1, 10 do
+for i = 1, WORKSPACE_COUNT do
     local numpadkey = { 87, 88, 89, 83, 84, 85, 79, 80, 81, 90 }
     hl.bind("SUPER + code:" .. numpadkey[i], function()
         hl.dispatch(hl.dsp.focus({ workspace = workspace_in_group(i) }))
@@ -726,81 +769,6 @@ hl.window_rule({
 
     move  = "20 monitor_h-120",
     float = true,
-})
-
----------------------------------------------
----- DEVELOPER PRODUCTIVITY AUTOMATION ------
----------------------------------------------
-
--- Auto-Assign Workspaces for Dev Productivity
-hl.window_rule({
-    name  = "auto-ws-browser",
-    match = { class = "^(Brave-browser|brave-browser|google-chrome|firefox|zen|firefox-esr)$" },
-    workspace = 1,
-})
-
-hl.window_rule({
-    name  = "auto-ws-code",
-    match = { class = "^(code-url-handler|code|Code|VSCodium|dev.zed.Zed|jetbrains-.*)$" },
-    workspace = 2,
-})
-
-hl.window_rule({
-    name  = "auto-ws-devtools",
-    match = { class = "^(Postman|dbeaver|DBeaver|Insomnia|Docker Desktop)$" },
-    workspace = 3,
-})
-
--- Workspace 4: Gaming Platforms & Launchers (Non-Steam)
-hl.window_rule({
-    name  = "auto-ws-gaming-launchers",
-    match = { class = "^(heroic|Heroic|lutris|Lutris|net.lutris.Lutris|bottles|com.usebottles.bottles|goverlay|io.github.benjamimgois.goverlay|net.davidotek.pupgui2)$" },
-    workspace = 4,
-})
-
--- Workspace 5: Actual Game Windows (Steam Games, Wine/Proton, Gamescope, Emulators)
-hl.window_rule({
-    name  = "auto-ws-games",
-    match = {
-        class = "^(steam_app_.*|steam_proton|gamescope|wine|.*\\.exe|Minecraft.*|PrismLauncher|osu!|Ryujinx|yuzu|pcsx2|rpcs3|dolphin-emu)$"
-    },
-    workspace = 5,
-})
-
--- Workspace 9: Communication, Steam & Dota 2 (Secondary Monitor - 144Hz)
-hl.window_rule({
-    name  = "auto-ws-comm",
-    match = { class = "^(Slack|discord|WebCord|TelegramDesktop|Signal|LINE)$" },
-    workspace = 9,
-})
-
-hl.window_rule({
-    name  = "auto-ws-steam",
-    match = { class = "^(steam|Steam)$" },
-    workspace = 9,
-})
-
-hl.window_rule({
-    name  = "auto-ws-dota2",
-    match = {
-        class = "^(dota2|dota_linux64|steam_app_570|dota2\\.exe)$",
-    },
-    workspace = 9,
-})
-
-hl.window_rule({
-    name  = "auto-ws-dota2-title",
-    match = {
-        title = "^(Dota 2)$",
-    },
-    workspace = 9,
-})
-
--- Workspace 10: Media & Music (Secondary Monitor)
-hl.window_rule({
-    name  = "auto-ws-media",
-    match = { class = "^(Spotify|spotify)$" },
-    workspace = 10,
 })
 
 -- Float Steam popups, chat, and subwindows
