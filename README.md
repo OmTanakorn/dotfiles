@@ -225,6 +225,15 @@ battery-saver status    # JSON สำหรับ Waybar
 
 ---
 
+## 🎙️ Audio & Microphone Setup (ตัดเสียงสะท้อนไมค์หูฟัง)
+
+* **บันทึกการแก้ปัญหาไมค์หูฟังเสียงสะท้อน (Echo & Bleed Prevention)**: [`AUDIO.md`](AUDIO.md)
+* **EasyEffects Pipeline**: ทำงานเบื้องหลังตัดเสียงรบกวนด้วย Noise Gate (`-38dB`), RNNoise AI, Equalizer และ Compressor
+* **ALSA Mic Boost**: ถูกคุมไว้ที่ระดับ 1 เสมอ (`hyprland.lua`) เพื่อป้องกันสัญญาณเสียงในหูฟังรั่วข้ามเข้าไมค์ (Crosstalk)
+* **สลับอุปกรณ์เสียง**: กด `SUPER + F10` เพื่อเปิดเมนูเลือกไมโครโฟนและลำโพงผ่าน `audio-switch`
+
+---
+
 ## 🎨 Themes (Rumda Dark ⇄ Light)
 
 * **Dark Theme**: [`THEME.md`](THEME.md) (Matte espresso canvas with cool lavender/cyan accents)
