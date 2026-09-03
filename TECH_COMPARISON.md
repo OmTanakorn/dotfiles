@@ -94,13 +94,11 @@ exec zsh
 
 ### Quickshell Dashboard
 
-Quickshell มี release package ใน Arch/CachyOS แล้ว จึงควรใช้แพ็กเกจ stable ก่อน:
+ทำแล้วเป็นเวอร์ชันแรก (`.config/quickshell/dashboard/shell.qml`, เปิดด้วย `SUPER + N` ผ่านสคริปต์ `dashboard`) แยกจาก Waybar ตามแผนเดิม ใช้ native Quickshell services (`Mpris`, `Pipewire`, `UPower`) แทนการ shell out ไปเรียก `playerctl`/`wpctl` เพื่อให้ค่า reactive และไม่ poll
 
-```bash
-sudo pacman -S --needed quickshell
-```
+มีอยู่: media controls (play/pause/prev/next), volume slider + mute, battery %, ปุ่มลัด theme toggle / network menu / lock / power menu
 
-แนวทางที่ปลอดภัยคือสร้าง dashboard แยกและเปิดด้วย keybind โดยคง Waybar ไว้ เมื่อฟีเจอร์นิ่งแล้วจึงค่อยพิจารณาย้าย bar
+ยังไม่ทำ: power-profile toggle (ตั้งใจไม่ผูกกับ `waybar-fan` เพื่อไม่ให้ conflict), brightness slider (เครื่องนี้ยังไม่พบ `brightnessctl` ติดตั้ง), animation/transition ตอนเปิด-ปิด — ควรลองใช้งานจริงสักพักก่อนค่อยเพิ่ม เมื่อฟีเจอร์นิ่งแล้วจึงค่อยพิจารณาย้าย bar
 
 ### borders-plus-plus
 

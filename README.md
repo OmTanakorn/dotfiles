@@ -11,7 +11,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ├── .config/
 │   ├── hypr/            # Hyprland (hyprland.lua, hyprlock, hypridle, waybar-fix, hosts -> ../../hosts)
 │   ├── waybar/          # Status bar config (config.jsonc, style.css, dark/light themes)
-│   ├── quickshell/      # Quickshell Hotkeys Cheat Sheet overlay (QML)
+│   ├── quickshell/      # Quickshell Hotkeys Cheat Sheet + Quick Settings Dashboard (QML)
 │   ├── kitty/           # Terminal emulator config & theme
 │   ├── fuzzel/          # Wayland lightweight app launcher & menus
 │   ├── rofi/            # App launcher fallback (config.rasi)
@@ -40,6 +40,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ├── scripts/
 │   ├── audio-switch     # Interactive audio output & input selector (Fuzzel / PipeWire)
 │   ├── battery-saver    # Battery saver policy, toggle and Waybar module
+│   ├── dashboard        # Launch Quickshell quick settings dashboard
 │   ├── doctor.sh        # System diagnostics & config verification
 │   ├── host-id          # Resolve which hosts/<id> layer this machine uses
 │   ├── hotkey-cheatsheet# Launch Quickshell hotkey overlay
@@ -177,6 +178,7 @@ hyprctl reload && pkill -x waybar
 | Shortcut | Action | Tool / Helper |
 | :--- | :--- | :--- |
 | `SUPER + /` or `SUPER + ?` | **Hotkeys Cheat Sheet Overlay** | Quickshell |
+| `SUPER + N` | **Quick Settings Dashboard** (media, volume, battery) | Quickshell |
 | `SUPER + Return` | Open Terminal | Kitty |
 | `SUPER + A` or `SUPER + Space` | Application Launcher | Fuzzel |
 | `SUPER + D` | Application Drawer | Nwg-drawer |

@@ -89,6 +89,7 @@ check_link "$REPO_DIR/.config/hypr/hosts" "$REPO_DIR/hosts"
 printf '\nScript Symlinks in ~/.local/bin:\n'
 check_link "$HOME/.local/bin/audio-switch" "$REPO_DIR/scripts/audio-switch"
 check_link "$HOME/.local/bin/battery-saver" "$REPO_DIR/scripts/battery-saver"
+check_link "$HOME/.local/bin/dashboard" "$REPO_DIR/scripts/dashboard"
 check_link "$HOME/.local/bin/dotfiles-doctor" "$REPO_DIR/scripts/doctor.sh"
 check_link "$HOME/.local/bin/hotkey-cheatsheet" "$REPO_DIR/scripts/hotkey-cheatsheet"
 check_link "$HOME/.local/bin/dotfiles-host-id" "$REPO_DIR/scripts/host-id"

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Quick Settings Dashboard Launcher (Quickshell)
+# ==============================================================================
+
+set -euo pipefail
+
+# If the dashboard is already running, toggle it off
+if pgrep -f 'quickshell -p .*/quickshell/dashboard$' >/dev/null 2>&1; then
+    pkill -f 'quickshell -p .*/quickshell/dashboard$' || true
+    exit 0
+fi
+
+# Ensure quickshell command is installed
+if ! command -v quickshell >/dev/null 2>&1; then
+    notify-send "🧭 Dashboard" "Quickshell is not installed.\nRun 'install-dotfiles-packages desktop' or 'sudo pacman -S quickshell'" -u normal -a "Dashboard"
+    exit 1
+fi
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/dashboard"
+
+# Launch quickshell with the dashboard config
+exec quickshell -p "$CONFIG_DIR"

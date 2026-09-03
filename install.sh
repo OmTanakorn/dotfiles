@@ -196,6 +196,7 @@ sync_links() {
     mkdir -p "$HOME/.local/bin"
     link_file "$DOTFILES_DIR/scripts/audio-switch" "$HOME/.local/bin/audio-switch" "Audio output switcher"
     link_file "$DOTFILES_DIR/scripts/battery-saver" "$HOME/.local/bin/battery-saver" "Battery saver controller"
+    link_file "$DOTFILES_DIR/scripts/dashboard" "$HOME/.local/bin/dashboard" "Quick settings dashboard (Quickshell)"
     link_file "$DOTFILES_DIR/scripts/doctor.sh" "$HOME/.local/bin/dotfiles-doctor" "Dotfiles doctor"
     link_file "$DOTFILES_DIR/scripts/hotkey-cheatsheet" "$HOME/.local/bin/hotkey-cheatsheet" "Hotkeys cheat sheet"
     link_file "$DOTFILES_DIR/scripts/host-id" "$HOME/.local/bin/dotfiles-host-id" "Host id resolver"

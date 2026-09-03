@@ -6,8 +6,8 @@
 set -euo pipefail
 
 # If quickshell cheatsheet is already running, toggle it off
-if pgrep -f 'quickshell.*(\.config/quickshell|shell\.qml)' >/dev/null 2>&1; then
-    pkill -f 'quickshell.*(\.config/quickshell|shell\.qml)' || true
+if pgrep -f 'quickshell -p .*/quickshell$' >/dev/null 2>&1; then
+    pkill -f 'quickshell -p .*/quickshell$' || true
     exit 0
 fi
 
