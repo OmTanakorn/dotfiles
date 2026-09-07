@@ -19,7 +19,7 @@
 set -euo pipefail
 
 STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}"
-MODE_FILE="$STATE_DIR/battery-saver.mode"     # auto | on | off
+MODE_FILE="$STATE_DIR/battery-saver.mode"       # auto | on | off
 APPLIED_FILE="$STATE_DIR/battery-saver.applied" # saver | normal
 NOTIFIED_FILE="$STATE_DIR/battery-saver.notified-low"
 
@@ -45,13 +45,19 @@ battery_path() {
 
 battery_capacity() {
     local bat
-    bat="$(battery_path)" || { printf '%s' ""; return 1; }
+    bat="$(battery_path)" || {
+        printf '%s' ""
+        return 1
+    }
     cat "$bat/capacity"
 }
 
 battery_status() {
     local bat
-    bat="$(battery_path)" || { printf '%s' "Unknown"; return 1; }
+    bat="$(battery_path)" || {
+        printf '%s' "Unknown"
+        return 1
+    }
     cat "$bat/status"
 }
 
@@ -187,8 +193,8 @@ cmd_status() {
 
     case "$mode" in
         auto) text="$icon" ;;
-        on) text="$icon 󰐃" ;;   # pinned on
-        off) text="$icon 󰜺" ;;  # pinned off
+        on) text="$icon 󰐃" ;;  # pinned on
+        off) text="$icon 󰜺" ;; # pinned off
     esac
 
     tooltip="<b>Battery Saver</b>"

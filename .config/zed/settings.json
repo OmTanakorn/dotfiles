@@ -1,6 +1,15 @@
 {
+  "terminal": {
+    "shell": {
+      "program": "zsh"
+    }
+  },
+  "diff_view_style": "unified",
   "agent_servers": {
     "claude-acp": {
+      "default_config_options": {
+        "effort": "medium"
+      },
       "type": "registry"
     }
   },

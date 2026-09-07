@@ -257,6 +257,31 @@ theme toggle  # สลับไป-มา
 
 ## 💻 Developer Workflow
 
+กด **Super + /** แล้วเลือกแท็บ **DEV · วิธีใช้งาน** เพื่อดูขั้นตอนเริ่มโปรเจกต์, mise,
+shell shortcuts และคำสั่งตรวจโค้ด ค้นหาได้ทั้งชื่อเครื่องมือและคำสั่ง
+เลือกข้อความคำสั่งแล้วกด **Ctrl+C** เพื่อคัดลอกไปใช้ใน terminal
+
+Kitty ใช้ Zsh เป็น shell หลัก ส่วนการเปิด Bash โดยตรงจะอยู่ใน Bash ตามที่สั่ง
+ทั้ง Zsh, Bash และ Fish ใช้ mise เลือก runtime ตามโปรเจกต์ และมี shortcut `ws`, `wsw`, `wsp`, `wsn`, `wss`, `dt`
+
+ตั้ง runtime เริ่มต้นบนเครื่องใหม่ แล้วเปิด terminal ใหม่:
+
+```bash
+mise use --global node@24
+```
+
+สำหรับเครื่องที่มี Node และ global CLI อยู่ใน fnm แล้ว สามารถนำ installation เดิมมาให้ mise จัดการได้
+โดยใช้ `mise link node@<version> <installation-path>` แล้ว `mise use --global node@<version>`
+วิธีนี้ยังต้องเก็บ installation ต้นทางไว้ เพราะ mise เชื่อมด้วย symlink
+
+แต่ละโปรเจกต์ควรมี `mise.toml` กำหนด tools และ tasks ของตัวเอง โดยเริ่มจาก
+`templates/mise.python-node.toml.example` สำหรับ Python + Node แล้วปรับคำสั่งให้ตรงกับโปรเจกต์
+template นี้มี Python, Node และ uv; ให้ pin เวอร์ชัน tools ก่อนแชร์กับทีม และเพิ่ม `.env.local` ใน `.gitignore` ของโปรเจกต์
+Zed มี tasks เรียก `mise run dev`, `test`, `lint` อยู่แล้ว และใช้ runtime ของโปรเจกต์เดียวกับ terminal
+
+เก็บค่ารายเครื่องใน `~/.zshrc.local`, `~/.bashrc.local` หรือ `~/.config/fish/local.fish`
+ซึ่งจะโหลดท้าย config ของ shell นั้น
+
 ```bash
 install-dotfiles-packages dev
 setup-dev-tools

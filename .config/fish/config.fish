@@ -1,4 +1,8 @@
-source /usr/share/cachyos-fish-config/cachyos-config.fish
+status is-interactive; or return
+
+if test -f /usr/share/cachyos-fish-config/cachyos-config.fish
+    source /usr/share/cachyos-fish-config/cachyos-config.fish
+end
 
 # Dracula Fish Syntax Highlighting
 set -g fish_color_normal f8f8f2
@@ -16,8 +20,16 @@ set -g fish_color_operator 50fa7b
 set -g fish_color_escape ff79c6
 set -g fish_color_autosuggestion 6272a4
 
-# Added by Antigravity CLI installer
-set -gx PATH "/home/tanakorn/.local/bin" $PATH
+fish_add_path --path --move "$HOME/Workspace/bin" "$HOME/.local/bin"
+set -q EDITOR; or set -gx EDITOR 'zed --wait'
+set -q VISUAL; or set -gx VISUAL "$EDITOR"
+
+alias ws 'cd ~/Workspace'
+alias wsw 'cd ~/Workspace/work'
+alias wsp 'cd ~/Workspace/personal'
+alias wsn 'cd ~/Workspace/notes'
+alias wss 'cd ~/Workspace/skills'
+alias dt dev-task
 
 # Theme Switcher (Rumda Dark ⇄ Light)
 function theme
@@ -34,4 +46,8 @@ end
 
 if type -q atuin
     atuin init fish --disable-up-arrow | source
+end
+
+if test -f "$HOME/.config/fish/local.fish"
+    source "$HOME/.config/fish/local.fish"
 end

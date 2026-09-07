@@ -10,7 +10,7 @@ QtObject {
         watchChanges: true
     }
 
-    readonly property string currentTheme: (themeWatcher.text || "dark").trim()
+    readonly property string currentTheme: (themeWatcher.text() || "dark").trim()
     readonly property bool isLight: currentTheme === "light"
 
     // Backgrounds

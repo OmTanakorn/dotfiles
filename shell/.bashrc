@@ -1,66 +1,60 @@
-#
-# ~/.bashrc
-#
-
-# If not running interactively, don't do anything
+# shellcheck shell=bash
 [[ $- != *i* ]] && return
 
-# Auto-start Zsh for interactive terminals immediately
-if [ -t 1 ] && [ -x "$(command -v zsh)" ] && [ -z "$ZSH_VERSION" ]; then
+# Zsh is the interactive shell for this setup. This fallback also covers
+# terminals and tools that still launch the account's login shell (Bash).
+if command -v zsh >/dev/null 2>&1 && [ -z "${ZSH_VERSION:-}" ]; then
     exec zsh
 fi
+
+for dotfiles_bin in "$HOME/.local/bin" "$HOME/Workspace/bin"; do
+    case ":$PATH:" in
+        *":$dotfiles_bin:"*) ;;
+        *) PATH="$dotfiles_bin:$PATH" ;;
+    esac
+done
+unset dotfiles_bin
+export PATH
+export EDITOR="${EDITOR:-zed --wait}"
+export VISUAL="${VISUAL:-$EDITOR}"
 
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 PS1='[\u@\h \W]\$ '
-
-
-# Added by Antigravity CLI installer
-export PATH="/home/tanakorn/.local/bin:$PATH"
+alias ws='cd ~/Workspace'
+alias wsw='cd ~/Workspace/work'
+alias wsp='cd ~/Workspace/personal'
+alias wsn='cd ~/Workspace/notes'
+alias wss='cd ~/Workspace/skills'
+alias dt='dev-task'
 alias agy='agy --dangerously-skip-permissions'
-eval "$(starship init bash)"
-
-# --- Workspace Setup ---
-export PATH="/home/tanakorn/Workspace/bin:$PATH"
-alias ws="cd /home/tanakorn/Workspace"
-alias wsw="cd /home/tanakorn/Workspace/work"
-alias wsp="cd /home/tanakorn/Workspace/personal"
-alias wsn="cd /home/tanakorn/Workspace/notes"
-alias wss="cd /home/tanakorn/Workspace/skills"
-alias dt="dev-task"
-# -----------------------
-
-
-# fnm
-FNM_PATH="/home/tanakorn/.local/share/fnm"
-if [ -d "$FNM_PATH" ]; then
-  export PATH="$FNM_PATH:$PATH"
-  eval "$(fnm env --shell bash)"
-fi
+alias theme='theme-switcher'
 
 if command -v mise >/dev/null 2>&1; then
-  eval "$(mise activate bash)"
+    eval "$(mise activate bash)"
 fi
-
 if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init bash)"
+    eval "$(zoxide init bash)"
 fi
 if command -v atuin >/dev/null 2>&1; then
-  eval "$(atuin init bash --disable-up-arrow)"
+    eval "$(atuin init bash --disable-up-arrow)"
+fi
+if command -v starship >/dev/null 2>&1; then
+    eval "$(starship init bash)"
 fi
 
-# Pi
-export PATH="/home/tanakorn/.local/share/fnm/node-versions/v24.19.0/installation/bin:$PATH"
-
-# Yazi shell wrapper (cd on quit)
-function yy() {
-	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-	yazi "$@" --cwd-file="$tmp"
-	if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-		builtin cd -- "$cwd"
-	fi
-	rm -f -- "$tmp"
+yy() {
+    local tmp cwd result=0
+    tmp="$(mktemp -t yazi-cwd.XXXXXX)" || return
+    yazi "$@" --cwd-file="$tmp"
+    if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+        builtin cd -- "$cwd" || result=$?
+    fi
+    rm -f -- "$tmp"
+    return "$result"
 }
 
-# Theme Switcher (Rumda Dark ⇄ Light)
-alias theme="theme-switcher"
+if [ -f "$HOME/.bashrc.local" ]; then
+    # shellcheck source=/dev/null
+    source "$HOME/.bashrc.local"
+fi

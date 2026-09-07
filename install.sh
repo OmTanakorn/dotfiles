@@ -156,6 +156,9 @@ link_host_layer() {
     # points at a fixed path and we aim that path at the right layer here.
     link_file "$host_dir/waybar.jsonc" "$CONFIG_DIR/waybar/host.jsonc" "Waybar host layer"
 
+    if [ -L "$CONFIG_DIR/kanshi" ] && [ ! -d "$CONFIG_DIR/kanshi" ]; then
+        rm -f "$CONFIG_DIR/kanshi"
+    fi
     mkdir -p "$CONFIG_DIR/kanshi"
     link_file "$host_dir/kanshi" "$CONFIG_DIR/kanshi/config" "Kanshi host layer"
 
@@ -225,7 +228,10 @@ main() {
     # --host pins the per-machine layer before anything else runs, so a fresh
     # clone can name itself in the same command that links the configs.
     if [ "${1:-}" = "--host" ] || [ "${1:-}" = "-H" ]; then
-        [ $# -ge 2 ] || { echo -e "${RED}--host needs an id${NC}"; exit 1; }
+        [ $# -ge 2 ] || {
+            echo -e "${RED}--host needs an id${NC}"
+            exit 1
+        }
         HOST_ID_OVERRIDE="$2"
         "$DOTFILES_DIR/scripts/host-id" --pin "$HOST_ID_OVERRIDE"
         shift 2

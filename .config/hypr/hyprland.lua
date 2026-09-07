@@ -72,7 +72,7 @@ local function resolve_host_id()
 end
 
 -- Defaults, so an unconfigured machine still comes up with a usable desktop.
-WORKSPACE_COUNT = 5
+WORKSPACE_COUNT = 10
 HOST_ID = resolve_host_id()
 
 local host_loaded = false
@@ -95,12 +95,27 @@ end
 ---- WORKSPACE MONITOR ASSIGNMENT ----
 --------------------------------------
 
--- No monitor pinning: the workspaces follow whatever display is connected, so
--- the same config works on the laptop alone and with an external monitor.
--- WORKSPACE_COUNT comes from the host layer above.
-for i = 1, WORKSPACE_COUNT do
+-- Workspaces 1-8 are assigned to the primary external monitor (desk monitor).
+-- Workspaces 9-10 (9 and 0) are assigned to the laptop screen (eDP-1).
+-- If no external display is connected, Hyprland automatically directs all
+-- workspaces to the laptop panel.
+MAIN_MONITOR = MAIN_MONITOR or "HDMI-A-2"
+SECONDARY_MONITOR = SECONDARY_MONITOR or "eDP-1"
+
+local main_limit = math.min(8, WORKSPACE_COUNT)
+for i = 1, main_limit do
     hl.workspace_rule({
         workspace = tostring(i),
+        monitor   = MAIN_MONITOR,
+        default   = (i == 1),
+    })
+end
+
+for i = 9, WORKSPACE_COUNT do
+    hl.workspace_rule({
+        workspace = tostring(i),
+        monitor   = SECONDARY_MONITOR,
+        default   = (i == 10),
     })
 end
 

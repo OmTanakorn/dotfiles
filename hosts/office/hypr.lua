@@ -10,7 +10,9 @@
 
 -- How many workspaces exist and how many number keys are bound.
 -- Must match "persistent-workspaces" in this directory's waybar.jsonc.
-WORKSPACE_COUNT = 5
+WORKSPACE_COUNT = 10
+MAIN_MONITOR = "HDMI-A-1"
+SECONDARY_MONITOR = "eDP-1"
 
 ------------------
 ---- MONITORS ----
@@ -30,16 +32,16 @@ WORKSPACE_COUNT = 5
 -- Built-in panel. "auto-right" keeps it right of any external monitor and
 -- still lands at 0x0 when the laptop runs on its own.
 hl.monitor({
-    output   = "eDP-1",
-    mode     = "preferred",
+    output = "eDP-1",
+    mode = "preferred",
     position = "auto-right",
-    scale    = 1,
+    scale = 1,
 })
 
 -- Fallback for any other external monitor or projector.
 hl.monitor({
-    output   = "",
-    mode     = "preferred",
+    output = "",
+    mode = "preferred",
     position = "auto",
-    scale    = 1,
+    scale = 1,
 })

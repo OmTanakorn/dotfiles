@@ -60,7 +60,7 @@ for command_name in git jq zsh fish starship hyprctl waybar kitty fuzzel mako gr
 done
 
 printf '\nOptional / Developer Commands:\n'
-for command_name in atuin delta easyeffects lazygit luac mise pre-commit quickshell shellcheck shfmt stylua tesseract watchexec yq; do
+for command_name in atuin delta easyeffects lazygit luac mise node pre-commit quickshell shellcheck shfmt stylua tesseract uv watchexec yq; do
     check_command "$command_name" optional
 done
 
@@ -104,7 +104,11 @@ check_link "$HOME/.local/bin/waybar" "$REPO_DIR/scripts/waybar"
 check_link "$HOME/.local/bin/waybar-fan" "$REPO_DIR/scripts/waybar-fan"
 
 printf '\nConfiguration Syntax:\n'
-if bash -n "$REPO_DIR/install.sh" "$REPO_DIR"/scripts/*; then
+bash_ok=0
+for bash_file in "$REPO_DIR/install.sh" "$REPO_DIR"/scripts/* "$REPO_DIR/shell/.bashrc"; do
+    bash -n "$bash_file" || bash_ok=1
+done
+if [ "$bash_ok" -eq 0 ]; then
     pass "Bash syntax"
 else
     fail "Bash syntax"

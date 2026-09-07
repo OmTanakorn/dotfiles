@@ -20,8 +20,8 @@ set -euo pipefail
 ALIAS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles-host"
 
 slugify() {
-    tr '[:upper:]' '[:lower:]' \
-        | sed -e 's/[^a-z0-9]\+/-/g' -e 's/^-\+//' -e 's/-\+$//'
+    tr '[:upper:]' '[:lower:]' |
+        sed -e 's/[^a-z0-9]\+/-/g' -e 's/^-\+//' -e 's/-\+$//'
 }
 
 detect_from_dmi() {
@@ -74,11 +74,17 @@ resolve() {
 
 case "${1:-}" in
     --detect)
-        detect_from_dmi || { echo "host-id: DMI unreadable" >&2; exit 1; }
+        detect_from_dmi || {
+            echo "host-id: DMI unreadable" >&2
+            exit 1
+        }
         echo
         ;;
     --pin)
-        [ $# -eq 2 ] || { echo "usage: host-id --pin ID" >&2; exit 1; }
+        [ $# -eq 2 ] || {
+            echo "usage: host-id --pin ID" >&2
+            exit 1
+        }
         mkdir -p "$(dirname "$ALIAS_FILE")"
         printf '%s\n' "$2" >"$ALIAS_FILE"
         echo "Pinned host id: $2 ($ALIAS_FILE)"

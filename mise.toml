@@ -13,6 +13,6 @@ depends = ["lint"]
 [tasks.format]
 description = "Format maintained shell and Lua files"
 run = [
-  "shfmt -w -i 4 -ci install.sh scripts/*",
-  "stylua .config/hypr/monitors.lua .config/hypr/workspaces.lua",
+  "shfmt -w -i 4 -ci install.sh scripts/* shell/.bashrc",
+  "stylua .config/hypr hosts",
 ]

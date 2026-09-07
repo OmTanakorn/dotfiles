@@ -100,7 +100,7 @@ cycle_sink() {
     local next_sink="${sinks[0]}"
     for i in "${!sinks[@]}"; do
         if [[ "${sinks[$i]}" == "$current_sink" ]]; then
-            local next_idx=$(( (i + 1) % ${#sinks[@]} ))
+            local next_idx=$(((i + 1) % ${#sinks[@]}))
             next_sink="${sinks[$next_idx]}"
             break
         fi
@@ -175,7 +175,7 @@ show_input_menu() {
         elif [[ "$line" =~ device.form_factor[[:space:]]*=[[:space:]]*\"(.*)\" ]]; then
             source_form="${BASH_REMATCH[1]}"
         fi
-    done <<< "$raw_sources"
+    done <<<"$raw_sources"
     process_source
 
     local menu=""
@@ -186,7 +186,7 @@ show_input_menu() {
     menu+="󰌍  Back to Output Devices"$'\n'
     menu+="󰒓  Audio Settings (pavucontrol)"
 
-    local lines_count=$(( ${#menu_items[@]} + 3 ))
+    local lines_count=$((${#menu_items[@]} + 3))
     [[ $lines_count -gt 15 ]] && lines_count=15
 
     local chosen
@@ -274,7 +274,7 @@ show_output_menu() {
         elif [[ "$line" =~ device.form_factor[[:space:]]*=[[:space:]]*\"(.*)\" ]]; then
             sink_form="${BASH_REMATCH[1]}"
         fi
-    done <<< "$raw_sinks"
+    done <<<"$raw_sinks"
     process_sink
 
     local menu=""
@@ -286,7 +286,7 @@ show_output_menu() {
     menu+="󰝟  Toggle Mute"$'\n'
     menu+="󰒓  Audio Settings (pavucontrol)"
 
-    local lines_count=$(( ${#menu_items[@]} + 4 ))
+    local lines_count=$((${#menu_items[@]} + 4))
     [[ $lines_count -gt 15 ]] && lines_count=15
 
     local chosen
@@ -317,16 +317,16 @@ show_output_menu() {
 }
 
 case "${1:-}" in
-    -c|--cycle|--next|-t|--toggle)
+    -c | --cycle | --next | -t | --toggle)
         cycle_sink
         ;;
-    -i|--input|--mic)
+    -i | --input | --mic)
         show_input_menu
         ;;
-    --mute|--toggle-mute)
+    --mute | --toggle-mute)
         pactl set-sink-mute @DEFAULT_SINK@ toggle
         ;;
-    -h|--help)
+    -h | --help)
         echo "Usage: audio-switch [OPTIONS]"
         echo ""
         echo "Options:"

@@ -20,10 +20,12 @@ if ((${#missing_commands[@]} > 0)); then
     exit 127
 fi
 
-bash_files=(install.sh scripts/*)
+bash_files=(install.sh scripts/* shell/.bashrc)
 
 printf 'Checking Bash syntax...\n'
-bash -n "${bash_files[@]}"
+for bash_file in "${bash_files[@]}"; do
+    bash -n "$bash_file"
+done
 
 printf 'Checking shell scripts with ShellCheck...\n'
 shellcheck "${bash_files[@]}"
@@ -51,7 +53,7 @@ printf 'Checking TOML and YAML configuration...\n'
 python - <<'PY'
 import tomllib
 
-for path in ("mise.toml", ".config/atuin/config.toml"):
+for path in ("mise.toml", ".config/atuin/config.toml", "templates/mise.python-node.toml.example"):
     with open(path, "rb") as config_file:
         tomllib.load(config_file)
 PY

@@ -7,6 +7,7 @@ import Quickshell.Wayland
 
 ShellRoot {
     id: root
+    readonly property var guideTheme: theme
 
     Theme {
         id: theme
@@ -83,6 +84,7 @@ ShellRoot {
     ]
 
     property string selectedCategory: "all"
+    property bool devPage: false
     property string searchQuery: ""
 
     // Filtered model calculation
@@ -153,6 +155,15 @@ ShellRoot {
                 border.width: 1.5
                 border.color: theme.borderActive
 
+                Keys.onEscapePressed: {
+                    if (root.searchQuery.length > 0) {
+                        searchInput.text = "";
+                        searchInput.forceActiveFocus();
+                    } else {
+                        Qt.quit();
+                    }
+                }
+
                 // Prevent backdrop clicks from closing inside dialog
                 MouseArea {
                     anchors.fill: parent
@@ -184,7 +195,7 @@ ShellRoot {
                                     spacing: 8
 
                                     Text {
-                                        text: "Hyprland Shortcuts & Cheat Sheet"
+                                        text: "Shortcuts & DEV Guide"
                                         font.family: "Sans-Serif, Inter, sans-serif"
                                         font.pixelSize: 18
                                         font.bold: true
@@ -198,7 +209,7 @@ ShellRoot {
                                 }
 
                                 Text {
-                                    text: "Quick reference cheat sheet for system hotkeys & shortcuts"
+                                    text: root.devPage ? "วิธีใช้เครื่องมือ DEV • เลือกข้อความคำสั่งแล้วกด Ctrl+C เพื่อคัดลอก" : "Quick reference cheat sheet for system hotkeys & shortcuts"
                                     font.family: "Sans-Serif, Inter, sans-serif"
                                     font.pixelSize: 11
                                     color: theme.fgMuted
@@ -235,6 +246,75 @@ ShellRoot {
                                 onClicked: Qt.quit()
                             }
                         }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Rectangle {
+                            implicitWidth: pageTabs.implicitWidth + 10
+                            implicitHeight: pageTabs.implicitHeight + 10
+                            radius: 13
+                            color: theme.bgInput
+                            border.color: theme.borderSubtle
+
+                            RowLayout {
+                                id: pageTabs
+                                anchors.centerIn: parent
+                                spacing: 5
+
+                                Repeater {
+                                    model: ["คีย์ลัดระบบ", "DEV · วิธีใช้งาน"]
+
+                                    Button {
+                                        id: pageButton
+                                        required property int index
+                                        required property string modelData
+                                        readonly property bool selected: root.devPage === (index === 1)
+                                        text: modelData
+                                        hoverEnabled: true
+                                        implicitWidth: 164
+                                        implicitHeight: 40
+                                        padding: 12
+                                        scale: down ? 0.97 : 1
+                                        Accessible.name: text
+                                        Accessible.description: selected ? "หน้าที่เลือกอยู่" : "สลับไปหน้า " + text
+
+                                        Behavior on scale { NumberAnimation { duration: 100 } }
+
+                                        background: Rectangle {
+                                            radius: 9
+                                            color: pageButton.selected
+                                                ? (pageButton.down ? theme.accentPurpleLight : theme.accentPurple)
+                                                : (pageButton.hovered || pageButton.down ? theme.bgHover : "transparent")
+                                            border.width: 1
+                                            border.color: pageButton.visualFocus || pageButton.selected
+                                                ? theme.accentPurpleLight : "transparent"
+                                            Behavior on color { ColorAnimation { duration: 140 } }
+                                            Behavior on border.color { ColorAnimation { duration: 140 } }
+                                        }
+
+                                        contentItem: Text {
+                                            text: pageButton.text
+                                            font.pixelSize: 13
+                                            font.bold: pageButton.selected
+                                            horizontalAlignment: Text.AlignHCenter
+                                            verticalAlignment: Text.AlignVCenter
+                                            color: pageButton.selected ? "#FFFFFF" : theme.fgSecondary
+                                            Behavior on color { ColorAnimation { duration: 140 } }
+                                        }
+
+                                        onClicked: {
+                                            root.devPage = index === 1;
+                                            searchInput.text = "";
+                                            searchInput.forceActiveFocus();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Item { Layout.fillWidth: true }
                     }
 
                     // 2. Search Box
@@ -288,7 +368,7 @@ ShellRoot {
                                 Text {
                                     anchors.fill: parent
                                     visible: !searchInput.text && !searchInput.inputMethodComposing
-                                    text: "Search shortcuts by name, action, or key (e.g. terminal, screenshot, workspace, ocr, audio)..."
+                                    text: root.devPage ? "ค้นหาวิธีใช้ เช่น เริ่มต้น, mise, Node, Python, test, history..." : "Search shortcuts by name, action, or key (e.g. terminal, screenshot, workspace, ocr, audio)..."
                                     font.family: "Sans-Serif, Inter, sans-serif"
                                     font.pixelSize: 13
                                     color: theme.fgMuted
@@ -327,6 +407,7 @@ ShellRoot {
 
                     // 3. Category Filter Chips
                     RowLayout {
+                        visible: !root.devPage
                         Layout.fillWidth: true
                         spacing: 8
 
@@ -383,8 +464,16 @@ ShellRoot {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
+                        DevGuide {
+                            anchors.fill: parent
+                            visible: root.devPage
+                            theme: root.guideTheme
+                            searchQuery: root.searchQuery
+                        }
+
                         ListView {
                             id: listView
+                            visible: !root.devPage
                             anchors.fill: parent
                             clip: true
                             spacing: 6
@@ -411,7 +500,7 @@ ShellRoot {
                         // Empty Search State
                         ColumnLayout {
                             anchors.centerIn: parent
-                            visible: listView.count === 0
+                            visible: !root.devPage && listView.count === 0
                             spacing: 12
 
                             Text {
@@ -520,7 +609,7 @@ ShellRoot {
                             Item { Layout.fillWidth: true }
 
                             Text {
-                                text: "Showing " + listView.count + " of " + root.allHotkeys.length + " shortcuts"
+                                text: root.devPage ? "รันคำสั่งใน terminal ของโปรเจกต์ • Ctrl+C หยุด dev server" : "Showing " + listView.count + " of " + root.allHotkeys.length + " shortcuts"
                                 font.family: "Sans-Serif"
                                 font.pixelSize: 11
                                 color: theme.fgMuted
