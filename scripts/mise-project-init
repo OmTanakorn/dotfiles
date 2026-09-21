@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: mise-project-init <python|typescript|fullstack> [directory]
+
+Create mise.toml in a project without overwriting an existing config.
+The directory defaults to the current working directory.
+EOF
+}
+
+case "${1:-}" in
+    python) template="mise.python.toml.example" ;;
+    typescript | ts) template="mise.typescript.toml.example" ;;
+    fullstack | python-node) template="mise.python-node.toml.example" ;;
+    -h | --help | "")
+        usage
+        exit 0
+        ;;
+    *)
+        printf 'Unknown project type: %s\n\n' "$1" >&2
+        usage >&2
+        exit 2
+        ;;
+esac
+
+target_dir="${2:-$PWD}"
+target_dir="$(realpath -m -- "$target_dir")"
+target_file="$target_dir/mise.toml"
+script_path="$(readlink -f "${BASH_SOURCE[0]}")"
+repo_dir="$(cd "$(dirname "$script_path")/.." && pwd)"
+source_file="$repo_dir/templates/$template"
+
+if [ ! -d "$target_dir" ]; then
+    printf 'Directory does not exist: %s\n' "$target_dir" >&2
+    exit 1
+fi
+
+if [ -e "$target_file" ]; then
+    printf 'Refusing to overwrite existing file: %s\n' "$target_file" >&2
+    exit 1
+fi
+
+cp -- "$source_file" "$target_file"
+printf 'Created %s\n' "$target_file"
+printf 'Next: edit task commands, then run mise install && mise tasks\n'

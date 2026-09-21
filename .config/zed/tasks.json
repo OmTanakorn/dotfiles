@@ -27,6 +27,15 @@
     "reveal": "always"
   },
   {
+    "label": "mise: check",
+    "command": "mise",
+    "args": ["run", "check"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
     "label": "mise: watch tests",
     "command": "watchexec",
     "args": ["--restart", "--", "mise", "run", "test"],

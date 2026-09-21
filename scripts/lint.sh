@@ -53,7 +53,13 @@ printf 'Checking TOML and YAML configuration...\n'
 python - <<'PY'
 import tomllib
 
-for path in ("mise.toml", ".config/atuin/config.toml", "templates/mise.python-node.toml.example"):
+for path in (
+    "mise.toml",
+    ".config/atuin/config.toml",
+    "templates/mise.python.toml.example",
+    "templates/mise.typescript.toml.example",
+    "templates/mise.python-node.toml.example",
+):
     with open(path, "rb") as config_file:
         tomllib.load(config_file)
 PY

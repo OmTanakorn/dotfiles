@@ -204,6 +204,7 @@ sync_links() {
     link_file "$DOTFILES_DIR/scripts/hotkey-cheatsheet" "$HOME/.local/bin/hotkey-cheatsheet" "Hotkeys cheat sheet"
     link_file "$DOTFILES_DIR/scripts/host-id" "$HOME/.local/bin/dotfiles-host-id" "Host id resolver"
     link_file "$DOTFILES_DIR/scripts/install-packages.sh" "$HOME/.local/bin/install-dotfiles-packages" "Package installer"
+    link_file "$DOTFILES_DIR/scripts/mise-project-init" "$HOME/.local/bin/mise-project-init" "Mise project initializer"
     link_file "$DOTFILES_DIR/scripts/network-menu" "$HOME/.local/bin/network-menu" "Network menu (Fuzzel)"
     link_file "$DOTFILES_DIR/scripts/ocr-snip" "$HOME/.local/bin/ocr-snip" "OCR screenshot helper"
     link_file "$DOTFILES_DIR/scripts/powermenu" "$HOME/.local/bin/powermenu" "Power menu (Fuzzel)"

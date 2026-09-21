@@ -1,29 +1,40 @@
-# Copy this file to mise.toml in a Python + Node project and adjust versions.
+# Full-stack Python + TypeScript project. Copy to mise.toml and adjust commands.
 [tools]
 python = "3.13"
 node = "24"
-uv = "latest" # Pin with mise use --pin uv before sharing a project.
+uv = "latest"
 
-# Keep .env.local ignored by Git. Never commit credentials to mise.toml.
-[env]
-_.file = ".env.local"
+# Keep secrets in an ignored .env.local and load them from application code.
+# Pin exact versions before sharing: mise use --pin python@3.13 node@24 uv@latest
+
+[tasks.api]
+description = "Run the Python API"
+run = "uv run python -m app"
+
+[tasks.web]
+description = "Run the TypeScript frontend"
+run = "npm run dev"
 
 [tasks.dev]
-description = "Run the Django development server"
-run = "uv run python manage.py runserver"
-
-[tasks.test]
-description = "Run the Python test suite"
-run = "uv run pytest -q"
+description = "Run API and frontend together"
+depends = ["api", "web"]
 
 [tasks.lint]
-description = "Run Python lint checks"
-run = "uv run ruff check ."
+description = "Lint backend and frontend"
+run = ["uv run ruff check .", "npm run lint"]
+
+[tasks.typecheck]
+description = "Type-check backend and frontend"
+run = ["uv run ty check", "npm exec tsc -- --noEmit"]
+
+[tasks.test]
+description = "Run all tests"
+run = ["uv run pytest -q", "npm test -- --run"]
 
 [tasks.format]
-description = "Format Python code"
-run = "uv run ruff format ."
+description = "Format backend and frontend"
+run = ["uv run ruff format .", "npm run format"]
 
-[tasks.frontend]
-description = "Run the frontend development server"
-run = "npm run dev"
+[tasks.check]
+description = "Run the complete local quality gate"
+depends = ["lint", "typecheck", "test"]

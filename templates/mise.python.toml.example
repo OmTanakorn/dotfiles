@@ -1,0 +1,35 @@
+# Python project managed with uv. Copy to mise.toml and adjust the dev command.
+[tools]
+python = "3.13"
+uv = "latest"
+
+# Expected dev dependencies: pytest, ruff and ty.
+# Pin exact versions before sharing: mise use --pin python@3.13 uv@latest
+
+[tasks.install]
+description = "Install project dependencies"
+run = "uv sync --all-groups"
+
+[tasks.dev]
+description = "Run the application"
+run = "uv run python -m app"
+
+[tasks.test]
+description = "Run tests"
+run = "uv run pytest -q"
+
+[tasks.lint]
+description = "Lint Python code"
+run = "uv run ruff check ."
+
+[tasks.typecheck]
+description = "Type-check Python code"
+run = "uv run ty check"
+
+[tasks.format]
+description = "Format Python code"
+run = "uv run ruff format ."
+
+[tasks.check]
+description = "Run the complete local quality gate"
+depends = ["lint", "typecheck", "test"]

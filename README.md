@@ -288,10 +288,21 @@ mise use --global node@24
 โดยใช้ `mise link node@<version> <installation-path>` แล้ว `mise use --global node@<version>`
 วิธีนี้ยังต้องเก็บ installation ต้นทางไว้ เพราะ mise เชื่อมด้วย symlink
 
-แต่ละโปรเจกต์ควรมี `mise.toml` กำหนด tools และ tasks ของตัวเอง โดยเริ่มจาก
-`templates/mise.python-node.toml.example` สำหรับ Python + Node แล้วปรับคำสั่งให้ตรงกับโปรเจกต์
-template นี้มี Python, Node และ uv; ให้ pin เวอร์ชัน tools ก่อนแชร์กับทีม และเพิ่ม `.env.local` ใน `.gitignore` ของโปรเจกต์
-Zed มี tasks เรียก `mise run dev`, `test`, `lint` อยู่แล้ว และใช้ runtime ของโปรเจกต์เดียวกับ terminal
+แต่ละโปรเจกต์ควรมี `mise.toml` กำหนด tools และ tasks ของตัวเอง สร้างไฟล์เริ่มต้นได้จากทุกโฟลเดอร์:
+
+```bash
+mise-project-init python .       # Python + uv + pytest + Ruff + ty
+mise-project-init typescript .   # Node + TypeScript
+mise-project-init fullstack .    # Python API + TypeScript frontend
+mise install
+mise tasks
+```
+
+คำสั่งมาตรฐานคือ `mise run dev`, `test`, `lint`, `typecheck`, `format` และ `check`
+โดย `check` รัน lint, typecheck และ test เป็น quality gate เดียวกัน ปรับคำสั่งในไฟล์ให้ตรงกับ framework
+และ package scripts ของโปรเจกต์ก่อน commit จากนั้น pin เวอร์ชันด้วย `mise use --pin`
+เก็บ secret ใน `.env.local` ที่ ignore ไว้ อย่าใส่ secret ลง `mise.toml`
+Zed มี task เรียก `dev`, `test`, `lint` และ `check` โดยใช้ runtime ชุดเดียวกับ terminal
 
 เก็บค่ารายเครื่องใน `~/.zshrc.local`, `~/.bashrc.local` หรือ `~/.config/fish/local.fish`
 ซึ่งจะโหลดท้าย config ของ shell นั้น

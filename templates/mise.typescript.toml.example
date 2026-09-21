@@ -1,0 +1,34 @@
+# Node + TypeScript project. Copy to mise.toml and adjust package scripts.
+[tools]
+node = "24"
+
+# Commit the package-manager lockfile and pin Node before sharing:
+# mise use --pin node@24
+
+[tasks.install]
+description = "Install locked dependencies"
+run = "npm ci"
+
+[tasks.dev]
+description = "Run the development server"
+run = "npm run dev"
+
+[tasks.test]
+description = "Run tests once"
+run = "npm test -- --run"
+
+[tasks.lint]
+description = "Lint TypeScript code"
+run = "npm run lint"
+
+[tasks.typecheck]
+description = "Type-check TypeScript code"
+run = "npm exec tsc -- --noEmit"
+
+[tasks.format]
+description = "Format source files"
+run = "npm run format"
+
+[tasks.check]
+description = "Run the complete local quality gate"
+depends = ["lint", "typecheck", "test"]
