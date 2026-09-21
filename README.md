@@ -213,6 +213,28 @@ hyprctl reload && pkill -x waybar
 
 ---
 
+## 🌀 Fan Speed
+
+คลิกโมดูลพัดลมบน Waybar เพื่อเลือก **Auto / 0% / 25% / 50% / 100%** หรือเลือก power profile เดิม
+
+```bash
+waybar-fan fan 25
+waybar-fan fan auto
+```
+
+การตั้งเปอร์เซ็นต์ใช้ **NBFC-Linux** และต้องตั้ง config ที่รองรับเครื่องรุ่นนั้น พร้อมเปิด service ใน write mode ก่อน
+ดู [คู่มือ NBFC-Linux](https://github.com/nbfc-linux/nbfc-linux#getting-started-without-the-gui) เพื่อเตรียม backend
+ถ้าไม่มี backend หรือคำสั่งล้มเหลว เมนูจะแจ้ง error ไม่แสดงว่าเปลี่ยนสำเร็จ
+เปอร์เซ็นต์เป็นค่าเป้าหมาย ไม่ใช่ RPM ที่รับประกัน; 0% ขอหยุดพัดลม แต่ firmware/thermal protection อาจจำกัดไว้
+Auto กลับไปใช้ fan curve ของ NBFC ส่วนค่าบน bar ยังเป็นค่าที่อ่านจากเซนเซอร์
+เมื่อ NBFC ทำงาน การเปลี่ยน power profile จะไม่เขียนโหมดพัดลม MSI ซ้ำทับ
+
+**MSI GF63 Thin 10SC:** ไดรเวอร์ `msi-ec` ที่ตรวจพบอ่านความเร็วได้ แต่ไม่มี interface เขียนเปอร์เซ็นต์
+จึงยังใช้ตัวเลือกเปอร์เซ็นต์ไม่ได้จนกว่าจะมี NBFC config ที่ตรวจสอบว่าตรงรุ่นแล้ว
+การติดตั้ง dotfiles ไม่ติดตั้งหรือเปิด NBFC อัตโนมัติ และไม่เขียน EC register โดยเดาที่อยู่
+
+---
+
 ## 🔋 Battery & Power
 
 Waybar แสดง 2 module ทางขวา ติดกัน

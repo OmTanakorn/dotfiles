@@ -114,7 +114,7 @@
         "return-type": "json",
         "interval": 3,
         "exec": "waybar-fan status",
-        "on-click": "waybar-fan toggle",
+        "on-click": "waybar-fan menu",
         "on-click-right": "waybar-fan menu",
         "exec-on-event": true
     },
