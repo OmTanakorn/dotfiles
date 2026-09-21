@@ -73,6 +73,7 @@ end
 
 -- Defaults, so an unconfigured machine still comes up with a usable desktop.
 WORKSPACE_COUNT = 10
+HOST_AUDIO_SETUP = nil
 HOST_ID = resolve_host_id()
 
 local host_loaded = false
@@ -99,8 +100,8 @@ end
 -- Workspaces 9-10 (9 and 0) are assigned to the laptop screen (eDP-1).
 -- If no external display is connected, Hyprland automatically directs all
 -- workspaces to the laptop panel.
-MAIN_MONITOR = MAIN_MONITOR or "HDMI-A-2"
-SECONDARY_MONITOR = SECONDARY_MONITOR or "eDP-1"
+MAIN_MONITOR = MAIN_MONITOR or ""
+SECONDARY_MONITOR = SECONDARY_MONITOR or ""
 
 local main_limit = math.min(8, WORKSPACE_COUNT)
 for i = 1, main_limit do
@@ -181,8 +182,10 @@ local function ensure_desktop_services()
     hl.exec_cmd("pgrep -f polkit-kde-authentication-agent-1 || /usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd("pgrep -f 'wl-paste --type text --watch cliphist store' || wl-paste --type text --watch cliphist store")
     hl.exec_cmd("pgrep -f 'wl-paste --type image --watch cliphist store' || wl-paste --type image --watch cliphist store")
-    hl.exec_cmd("pgrep -x easyeffects || easyeffects --service-mode")
-    hl.exec_cmd("for c in 0 1 2 3; do amixer -c $c sset 'Mic Boost' 1 2>/dev/null; done || true")
+    hl.exec_cmd("command -v easyeffects >/dev/null && { pgrep -x easyeffects || easyeffects --service-mode; }")
+    if HOST_AUDIO_SETUP then
+        HOST_AUDIO_SETUP()
+    end
 end
 
 ensure_desktop_services()

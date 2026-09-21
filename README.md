@@ -29,7 +29,9 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ├── hosts/               # Per-machine layer -- one directory per laptop (see hosts/README.md)
 │   ├── _template/       # Skeleton to copy when adding a machine
 │   ├── home-hp-victus/  # HP Victus 15-fb2xxx: monitors, sensors, kanshi profiles
-│   └── office/          # Office laptop (placeholder, fill in on that machine)
+│   ├── micro-star-international-co-ltd-gf63-thin-10sc/ # MSI GF63 (work)
+│   ├── victus-by-hp-gaming-laptop-15-fb2xxx/ # DMI alias -> home-hp-victus
+│   └── office/          # Legacy placeholder; not the active work profile
 ├── packages/
 │   ├── core.txt         # Shell and command-line foundation packages
 │   ├── desktop.txt      # Hyprland desktop, waybar, portals, audio, fonts
@@ -152,15 +154,27 @@ dotfiles-doctor
 ./scripts/host-id --detect   # slug จาก DMI อย่างเดียว ไม่สนใจ alias
 ```
 
+### เครื่องที่ใช้อยู่
+
+- **HP ส่วนตัว:** `hosts/home-hp-victus/` — มี DMI alias ให้ตรวจพบอัตโนมัติ
+- **MSI เครื่องทำงาน:** `hosts/micro-star-international-co-ltd-gf63-thin-10sc/` — ตรวจพบจาก DMI โดยตรง
+- `hosts/new-laptop/` ในตัวอย่างด้านล่างคือเครื่องใหม่ ส่วน `hosts/office/` เป็น placeholder เก่า ไม่ใช่ MSI
+
+หากเคยปักหมุด MSI เป็น `office` ให้เปลี่ยนด้วย:
+
+```bash
+./install.sh --host micro-star-international-co-ltd-gf63-thin-10sc --link
+```
+
 ### เพิ่มเครื่องใหม่
 
 ```bash
 git clone <repo> ~/dotfiles && cd ~/dotfiles
-cp -r hosts/_template hosts/office        # ข้ามได้ ถ้ามี hosts/office อยู่แล้ว
-./install.sh --host office                # ปักหมุด id แล้ว symlink ทุกอย่าง
-$EDITOR hosts/office/hypr.lua             # เติมจาก `hyprctl monitors`
-$EDITOR hosts/office/waybar.jsonc         # เติม sensor path และชื่อ keyboard
-$EDITOR hosts/office/kanshi
+cp -r hosts/_template hosts/new-laptop        # ข้ามได้ ถ้ามี hosts/new-laptop อยู่แล้ว
+./install.sh --host new-laptop                # ปักหมุด id แล้ว symlink ทุกอย่าง
+$EDITOR hosts/new-laptop/hypr.lua             # เติมจาก `hyprctl monitors`
+$EDITOR hosts/new-laptop/waybar.jsonc         # เติม sensor path และชื่อ keyboard
+$EDITOR hosts/new-laptop/kanshi
 hyprctl reload && pkill -x waybar
 ```
 
@@ -236,7 +250,7 @@ battery-saver status    # JSON สำหรับ Waybar
 
 * **บันทึกการแก้ปัญหาไมค์หูฟังเสียงสะท้อน (Echo & Bleed Prevention)**: [`AUDIO.md`](AUDIO.md)
 * **EasyEffects Pipeline**: ทำงานเบื้องหลังตัดเสียงรบกวนด้วย Noise Gate (`-38dB`), RNNoise AI, Equalizer และ Compressor
-* **ALSA Mic Boost**: ถูกคุมไว้ที่ระดับ 1 เสมอ (`hyprland.lua`) เพื่อป้องกันสัญญาณเสียงในหูฟังรั่วข้ามเข้าไมค์ (Crosstalk)
+* **ALSA Mic Boost**: ถูกคุมไว้ที่ระดับ 1 เสมอ (`hosts/home-hp-victus/hypr.lua` เฉพาะ HP) เพื่อป้องกันสัญญาณเสียงในหูฟังรั่วข้ามเข้าไมค์ (Crosstalk)
 * **สลับอุปกรณ์เสียง**: กด `SUPER + F10` เพื่อเปิดเมนูเลือกไมโครโฟนและลำโพงผ่าน `audio-switch`
 
 ---

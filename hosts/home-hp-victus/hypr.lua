@@ -45,3 +45,8 @@ hl.monitor({
     position = "auto",
     scale = 1,
 })
+
+-- HP headset crosstalk workaround; do not apply to other laptops.
+HOST_AUDIO_SETUP = function()
+    hl.exec_cmd("for c in 0 1 2 3; do amixer -c $c sset 'Mic Boost' 1 2>/dev/null; done || true")
+end

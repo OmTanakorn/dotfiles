@@ -92,7 +92,7 @@ graph TD
     MainBranch --> Hosts["hosts/ (Per-Machine Hardware Layer)"]
     
     Hosts --> HostA["hosts/home-hp-victus/ (HP Victus: 144Hz, sensors, kanshi)"]
-    Hosts --> HostB["hosts/office/ (Office Laptop: displays, sensors)"]
+    Hosts --> HostB["hosts/micro-star-international-co-ltd-gf63-thin-10sc/ (Work MSI: displays, sensors)"]
     Hosts --> HostT["hosts/_template/ (Template for new machine)"]
     
     HostResolver["scripts/host-id"] --> Detection{"Auto-detect Host ID"}
