@@ -1,4 +1,5 @@
 {
+  "cli_default_open_behavior": "existing_window",
   "terminal": {
     "shell": {
       "program": "zsh"
@@ -6,8 +7,28 @@
   },
   "diff_view_style": "unified",
   "agent_servers": {
-    "claude-acp": {
+    "codex-acp": {
+      "type": "registry"
+    },
+    "antigravity-acp": {
       "default_config_options": {
+        "mode": "yolo",
+        "model": "gemini-3.8-flash-high"
+      },
+      "type": "registry"
+    },
+    "claude-acp": {
+      "favorite_config_option_values": {
+        "effort": [
+          "high",
+          "medium"
+        ],
+        "model": [
+          "opus"
+        ]
+      },
+      "default_config_options": {
+        "mode": "bypassPermissions",
         "effort": "medium"
       },
       "type": "registry"
@@ -46,11 +67,19 @@
   "theme": {
     "mode": "system",
     "light": "Gruvbox Light",
-    "dark": "Gruvbox Dark Hard"
+    "dark": "Carbonfox - blurred"
   },
   "tasks": {
     "variables": {},
     "enabled": true,
     "prefer_lsp": false
-  }
+  },
+  "ui_font_fallbacks": [
+    "IBM Plex Sans Thai",
+    "Noto Sans Thai"
+  ],
+  "buffer_font_fallbacks": [
+    "IBM Plex Sans Thai",
+    "Noto Sans Thai"
+  ]
 }
