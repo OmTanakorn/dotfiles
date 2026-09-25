@@ -5,12 +5,22 @@
 -- reference a panel name, a refresh rate, or a monitor description.
 
 WORKSPACE_COUNT = 10
-MAIN_MONITOR = "HDMI-A-2"
-SECONDARY_MONITOR = "eDP-1"
+-- Laptop panel is the main screen (workspaces 1-8); the external monitor on
+-- the right gets 9-10.
+MAIN_MONITOR = "eDP-1"
+SECONDARY_MONITOR = "desc:AOC 24B2W1 0x000000A8"
 
 ------------------
 ---- MONITORS ----
 ------------------
+
+-- AOC 24B2W1 (office desk monitor, placed right of the laptop)
+hl.monitor({
+    output = "desc:AOC 24B2W1 0x000000A8",
+    mode = "1920x1080@60",
+    position = "1920x0",
+    scale = 1,
+})
 
 -- Acer VG220Q (desk monitor, placed left of the laptop)
 hl.monitor({

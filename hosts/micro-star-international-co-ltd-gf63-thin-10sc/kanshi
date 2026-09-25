@@ -1,7 +1,12 @@
 # Kanshi configuration for MSI GF63 Thin 10SC
 profile home-desk {
-    output "desc:Acer Technologies VG220Q TFNST0018534" mode 1920x1080@74.97Hz position 0,0
+    output "Acer Technologies VG220Q TFNST0018534" mode 1920x1080@74.97Hz position 0,0
     output "eDP-1" mode 1920x1080@144.00Hz position 1920,0
+}
+
+profile office-desk {
+    output "eDP-1" mode 1920x1080@144.00Hz position 0,0
+    output "AOC 24B2W1 0x000000A8" mode 1920x1080@60Hz position 1920,0
 }
 
 profile mobile {

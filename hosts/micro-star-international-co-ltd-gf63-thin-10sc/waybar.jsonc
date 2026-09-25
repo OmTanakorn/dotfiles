@@ -6,15 +6,12 @@
 {
     "hyprland/workspaces": {
         "disable-scroll": true,
-        "all-outputs": false,
+        "all-outputs": true,
         "format": "{name}",
-        // 1-8 on the main external monitor, 9-10 on the laptop panel (eDP-1)
+        // Show 1-10 on every bar; 1-8 live on the laptop panel (eDP-1),
+        // 9-10 on the external monitor.
         "persistent-workspaces": {
-            "HDMI-A-2": [1, 2, 3, 4, 5, 6, 7, 8],
-            "HDMI-A-1": [1, 2, 3, 4, 5, 6, 7, 8],
-            "DP-1": [1, 2, 3, 4, 5, 6, 7, 8],
-            "DP-2": [1, 2, 3, 4, 5, 6, 7, 8],
-            "eDP-1": [9, 10]
+            "*": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         }
     },
 
