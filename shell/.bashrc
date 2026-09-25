@@ -3,7 +3,7 @@
 
 # Zsh is the interactive shell for this setup. This fallback also covers
 # terminals and tools that still launch the account's login shell (Bash).
-if command -v zsh >/dev/null 2>&1 && [ -z "${ZSH_VERSION:-}" ]; then
+if [ -z "${BASH_EXECUTION_STRING:-}" ] && command -v zsh >/dev/null 2>&1 && [ -z "${ZSH_VERSION:-}" ]; then
     exec zsh
 fi
 
