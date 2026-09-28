@@ -160,6 +160,23 @@ local settingsApp = "systemsettings"
 local taskManager = "btop"
 
 
+-------------------------------
+---- ENVIRONMENT VARIABLES ----
+-------------------------------
+
+-- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
+
+local currentPath = os.getenv("PATH") or "/usr/local/bin:/usr/bin:/bin"
+local localBin = HOME .. "/.local/bin"
+if not string.find(currentPath, localBin, 1, true) then
+    currentPath = localBin .. ":" .. currentPath
+end
+
+hl.env("PATH", currentPath)
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+
+
 -------------------
 ---- AUTOSTART ----
 -------------------
@@ -168,7 +185,7 @@ local taskManager = "btop"
 -- This runs on both initial config load and reload. Every command is guarded so
 -- reloading Hyprland cannot create duplicate background services.
 local function ensure_desktop_services()
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE; systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE PATH; systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE PATH")
     hl.exec_cmd("hyprctl plugins list | grep -q 'Plugin GloView' || hyprctl plugin load /usr/lib/gloview.so")
     -- The wrapper takes an flock, so a second call is a no-op instead of a second bar.
     hl.exec_cmd(HOME .. "/.local/bin/waybar")
@@ -191,23 +208,6 @@ end
 ensure_desktop_services()
 pcall(hl.on, "hyprland.start", ensure_desktop_services)
 pcall(hl.on, "config.reloaded", ensure_desktop_services)
-
-
--------------------------------
----- ENVIRONMENT VARIABLES ----
--------------------------------
-
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
-
-local currentPath = os.getenv("PATH") or "/usr/local/bin:/usr/bin:/bin"
-local localBin = HOME .. "/.local/bin"
-if not string.find(currentPath, localBin, 1, true) then
-    currentPath = localBin .. ":" .. currentPath
-end
-
-hl.env("PATH", currentPath)
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
 
 
 -----------------------

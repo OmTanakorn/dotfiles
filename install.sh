@@ -193,6 +193,7 @@ sync_links() {
 
     # 2. Shell RC files
     link_file "$DOTFILES_DIR/shell/.zshrc" "$HOME/.zshrc" "Zsh RC"
+    link_file "$DOTFILES_DIR/shell/.zprofile" "$HOME/.zprofile" "Zsh Profile"
     link_file "$DOTFILES_DIR/shell/.bashrc" "$HOME/.bashrc" "Bash RC"
 
     # 3. User scripts

@@ -75,6 +75,7 @@ check_link "$HOME/.config/atuin" "$REPO_DIR/.config/atuin"
 check_link "$HOME/.config/quickshell" "$REPO_DIR/.config/quickshell"
 check_link "$HOME/.config/easyeffects" "$REPO_DIR/.config/easyeffects"
 check_link "$HOME/.zshrc" "$REPO_DIR/shell/.zshrc"
+check_link "$HOME/.zprofile" "$REPO_DIR/shell/.zprofile"
 
 printf '\nHost Layer (%s):\n' "$host_id"
 if [ -d "$REPO_DIR/hosts/$host_id" ]; then

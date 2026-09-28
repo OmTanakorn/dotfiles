@@ -6,6 +6,14 @@
 # To restart the bar, kill /usr/bin/waybar (`pkill -x waybar`) and this
 # watchdog respawns it; killing this script stops Waybar for good.
 
+# Ensure user binaries and scripts are reachable by Waybar modules
+if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+    export PATH="$HOME/.local/bin:$PATH"
+fi
+if [[ -d "$HOME/Workspace/bin" && ":$PATH:" != *":$HOME/Workspace/bin:"* ]]; then
+    export PATH="$HOME/Workspace/bin:$PATH"
+fi
+
 LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/waybar-watchdog.lock"
 
 exec 9>"$LOCK_FILE"
