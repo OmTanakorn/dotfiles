@@ -1,11 +1,23 @@
 #!/usr/bin/env bash
-# Power menu using fuzzel
+# Power session menu: toggle wlogout if available, fallback to fuzzel
 
-SELECTION=$(echo -e "󰌾 Lock\n󰍃 Logout\n󰜎 Reboot\n󰐥 Power Off" | fuzzel --dmenu --prompt="󰐥 Power Menu: " --lines=4 --width=20)
+# Toggle off if already open
+if pkill -x wlogout 2>/dev/null || pkill -f 'fuzzel.*Power Menu' 2>/dev/null; then
+    exit 0
+fi
+
+# Prefer wlogout if installed (unless --fuzzel is explicitly requested)
+if [ "${1:-}" != "--fuzzel" ] && command -v wlogout >/dev/null 2>&1; then
+    exec wlogout -p layer-shell
+fi
+
+SELECTION=$(echo -e "󰌾 Lock\n󰍃 Logout\n󰒲 Suspend\n󰜎 Reboot\n󰐥 Power Off" | fuzzel --dmenu --prompt="󰐥 Power Menu: " --lines=5 --width=20)
 
 case "$SELECTION" in
     "󰌾 Lock") hyprlock ;;
     "󰍃 Logout") hyprctl dispatch exit ;;
+    "󰒲 Suspend") systemctl suspend ;;
     "󰜎 Reboot") systemctl reboot ;;
     "󰐥 Power Off") systemctl poweroff ;;
 esac
+
