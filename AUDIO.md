@@ -33,6 +33,8 @@ hl.exec_cmd("pactl set-source-volume alsa_input.pci-0000_06_00.6.HiFi__Mic2__sou
 ### 2. EasyEffects Processing Pipeline (`.config/easyeffects/`)
 Dotfiles ได้บันทึกการตั้งค่า Pipeline สำหรับไมโครโฟนไว้ใน `.config/easyeffects/db/` ทำงานใน Service Mode (`easyeffects --service-mode`):
 
+> ค่าของแต่ละปลั๊กอิน (`db/gaterc`, `db/compressorrc` ฯลฯ) ถูกเก็บใน repo ส่วน `db/easyeffectsrc` (อุปกรณ์ที่เลือก, ขนาดหน้าต่าง) ถูก gitignore เพราะ EasyEffects เขียนทับเองและต่างกันในแต่ละเครื่อง
+
 ```mermaid
 graph LR
     MicIn["Microphone Input (Raw)"] --> Gate["1. Noise Gate (-38dB)"]
