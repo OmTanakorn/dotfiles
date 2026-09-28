@@ -221,7 +221,11 @@
         "format": "{format_source}",
         "format-source": "󰍬 {volume}%",
         "format-source-muted": "󰍭 Muted",
-        "on-click": "pavucontrol"
+        "on-click": "audio-switch --mic",
+        "on-click-right": "pavucontrol -t 4",
+        "on-click-middle": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+        "on-scroll-up": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%-"
     },
 
     "network": {

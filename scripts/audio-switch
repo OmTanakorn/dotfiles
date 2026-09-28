@@ -81,6 +81,14 @@ switch_source() {
         [[ -n "$output_id" ]] && pactl move-source-output "$output_id" "$target_source" 2>/dev/null || true
     done
 
+    # HP Victus only (Realtek ALC245 crosstalk workaround, see AUDIO.md):
+    # enforce safe physical mic volume (60%) and Mic Boost level (1 = 10dB).
+    # 60% maintains 100% ALSA Capture without pushing Mic Boost into distortion/echo
+    if [[ "$(dotfiles-host-id 2>/dev/null)" == "home-hp-victus" ]]; then
+        pactl set-source-volume "$target_source" 60% 2>/dev/null || true
+        for c in 0 1 2 3; do amixer -c "$c" sset 'Mic Boost' 1 2>/dev/null || true; done
+    fi
+
     notify "Audio Input" "$NOTIF_SOURCE_ID" "Audio Input Switched" "Active: $target_desc" "$icon"
 }
 

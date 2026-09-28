@@ -199,7 +199,7 @@ local function ensure_desktop_services()
     hl.exec_cmd("pgrep -f polkit-kde-authentication-agent-1 || /usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd("pgrep -f 'wl-paste --type text --watch cliphist store' || wl-paste --type text --watch cliphist store")
     hl.exec_cmd("pgrep -f 'wl-paste --type image --watch cliphist store' || wl-paste --type image --watch cliphist store")
-    hl.exec_cmd("command -v easyeffects >/dev/null && { pgrep -x easyeffects || easyeffects --service-mode; }")
+    hl.exec_cmd("systemctl --user start easyeffects.service 2>/dev/null || (pgrep -x easyeffects || easyeffects --service-mode)")
     if HOST_AUDIO_SETUP then
         HOST_AUDIO_SETUP()
     end
@@ -443,6 +443,7 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 5%-"), { locke
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.5"), { locked = true, repeating = true, description = "Audio: Volume Up" })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"), { locked = true, repeating = true, description = "Audio: Volume Down" })
 hl.bind("SUPER + F10", hl.dsp.exec_cmd("audio-switch"), { description = "Audio: Switch Output Device" })
+hl.bind("SUPER + F9", hl.dsp.exec_cmd("audio-switch --mic"), { description = "Audio: Switch Input (Microphone)" })
 
 --##! Session & Power Menu
 hl.bind("SUPER + Escape", hl.dsp.exec_cmd("pkill wlogout || wlogout -p layer-shell || powermenu"), { description = "Session: Power menu" })

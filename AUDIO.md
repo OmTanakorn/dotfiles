@@ -17,14 +17,16 @@
 
 ## 🛠️ วิธีการแก้ปัญหาที่นำมาใช้ใน Dotfiles
 
-### 1. ควบคุม ALSA Mic Boost อัตโนมัติ (`hyprland.lua`)
-ใน `.config/hypr/hyprland.lua` มีการรันคำสั่งล็อกค่า `Mic Boost` ให้อยู่ในระดับที่เหมาะสม (ระดับ 1) ตอนเปิดเครื่องและ Reload:
+### 1. ควบคุม ALSA Mic Boost และ PipeWire Source Volume อัตโนมัติ (`hosts/home-hp-victus/hypr.lua`)
+เฉพาะเครื่อง HP Victus: ใน `HOST_AUDIO_SETUP` ของ `hosts/home-hp-victus/hypr.lua` (ถูกเรียกจาก `.config/hypr/hyprland.lua`) มีการรันคำสั่งล็อกความดังไมโครโฟนฮาร์ดแวร์ไว้ที่ **60%** และล็อก `Mic Boost` ไว้ที่ **ระดับ 1 (+10dB)** ตอนเปิดเครื่องและ Reload:
 
 ```lua
-hl.exec_cmd("for c in 0 1 2 3; do amixer -c $c sset 'Mic Boost' 1 2>/dev/null; done || true")
+hl.exec_cmd("pactl set-source-volume alsa_input.pci-0000_06_00.6.HiFi__Mic2__source 60% 2>/dev/null; for c in 0 1 2 3; do amixer -c $c sset 'Mic Boost' 1 2>/dev/null; done || true")
 ```
 
-* **ผลลัพธ์:** ลด Noise floor และหยุดการรับสัญญาณ Crosstalk จากช่องหูฟัง แต่ยังคงระดับเสียงพูดที่ชัดเจน
+* **ทำไมต้อง 60%?** ในไดรเวอร์ Realtek ALC245 บน PipeWire การตั้งระดับเสียงไมค์ไว้ที่ 60% จะทำให้ ALSA `Capture` เปิดเต็ม 100% (+30dB) โดยไม่ดัน `Mic Boost` ขึ้นไปที่ระดับ 2 หรือ 3 (+20dB/+30dB) ซึ่งเป็นสาเหตุของ Crosstalk/Bleed จากช่องหูฟัง 3.5mm
+* `scripts/audio-switch --mic` ตั้งค่าเดียวกันนี้ซ้ำหลังสลับไมค์ (เฉพาะเมื่อ `dotfiles-host-id` เป็น `home-hp-victus`)
+* **ผลลัพธ์:** เสียงพูดดังชัดเจน ชัดถ้อยชัดคำ ในขณะที่เสียงเพลง/เกมในหูฟังไม่รั่วเข้าไมค์ (Noise Gate -38dB ปิดสนิท)
 
 ---
 
