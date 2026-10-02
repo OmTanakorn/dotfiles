@@ -7,3 +7,6 @@ border-radius=10
 default-timeout=5000
 layer=overlay
 max-visible=5
+
+[mode=do-not-disturb]
+invisible=1

@@ -176,6 +176,7 @@ end
 hl.env("PATH", currentPath)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
 
 -------------------
@@ -237,8 +238,8 @@ pcall(hl.on, "config.reloaded", ensure_desktop_services)
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
-        gaps_in  = 4,
-        gaps_out = 8,
+        gaps_in  = 2,
+        gaps_out = 4,
 
         border_size = 2,
 
@@ -253,11 +254,11 @@ hl.config({
         -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
         allow_tearing = false,
 
-        layout = "dwindle",
+        layout = "master", -- SUPER + ALT + T toggles dwindle
     },
 
     decoration = {
-        rounding       = 12,
+        rounding       = 6,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
@@ -343,6 +344,7 @@ hl.config({
 hl.config({
     master = {
         new_status = "master",
+        mfact      = 0.6,
     },
 })
 
@@ -429,6 +431,7 @@ local hyprScripts = "$HOME/.config/hypr/hyprland/scripts"
 hl.bind("SUPER + slash", hl.dsp.exec_cmd("hotkey-cheatsheet"), { description = "Helper: Hotkeys Cheat Sheet (Quickshell)" })
 hl.bind("SUPER + question", hl.dsp.exec_cmd("hotkey-cheatsheet"), { description = "Helper: Hotkeys Cheat Sheet (Quickshell)" })
 hl.bind("SUPER + N", hl.dsp.exec_cmd("dashboard"), { description = "Helper: Quick Settings Dashboard (Quickshell)" })
+hl.bind("SUPER + ALT + N", hl.dsp.exec_cmd("makoctl mode -t do-not-disturb"), { description = "Helper: Toggle Do Not Disturb" })
 hl.bind("SUPER + A", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { description = "App: Launcher (Fuzzel)" })
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { release = true, description = "App: Toggle launcher (Fuzzel)" })
 hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { release = true, description = "App: Toggle launcher (Fuzzel)" })
@@ -610,8 +613,27 @@ hl.bind("ALT + F4",
 hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Window: Close" })
 hl.bind("SUPER + SHIFT + ALT + Q", hl.dsp.exec_cmd("hyprctl kill"), { description = "Window: Forcefully zap a window" })
 
-hl.bind("SUPER + Semicolon", hl.dsp.layout("splitratio -0.1"), { repeating = true })
-hl.bind("SUPER + Apostrophe", hl.dsp.layout("splitratio +0.1"), { repeating = true })
+local function current_layout()
+    local layout = hl.get_config("general:layout")
+    if type(layout) == "table" then layout = layout.value end
+    return layout
+end
+
+-- Master resizes the master area (mfact); dwindle resizes the current split.
+local function resize_split(sign)
+    if current_layout() == "master" then
+        hl.dispatch(hl.dsp.layout("mfact " .. sign .. "0.05"))
+    else
+        hl.dispatch(hl.dsp.layout("splitratio " .. sign .. "0.1"))
+    end
+end
+hl.bind("SUPER + Semicolon", function() resize_split("-") end, { repeating = true })
+hl.bind("SUPER + Apostrophe", function() resize_split("+") end, { repeating = true })
+hl.bind("SUPER + ALT + T", function()
+    local next_layout = current_layout() == "master" and "dwindle" or "master"
+    hl.config({ general = { layout = next_layout } })
+    hl.dispatch(hl.dsp.exec_cmd("notify-send 'Layout' '" .. next_layout .. "' -u low -a Hyprland"))
+end, { description = "Window: Toggle master / dwindle layout" })
 hl.bind("SUPER + ALT + Space", hl.dsp.window.float({ action = "toggle" }), { description = "Window: Float/Tile" })
 hl.bind("SUPER + D", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), { description = "Window: Maximize" })
 hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Window: Fullscreen" })
@@ -813,6 +835,27 @@ hl.window_rule({
     no_initial_focus = true,
     -- Stick to the bottom edge; adjust to the game's height
     -- move = "0 monitor_h-150",
+})
+
+-- Dev workspaces: editor on 1, browser on 2, chat quietly on the laptop panel
+hl.window_rule({
+    name  = "ws-editor",
+    match = { class = "^dev.zed.Zed$" },
+    workspace = "1",
+})
+
+hl.window_rule({
+    name  = "ws-browser",
+    match = { class = "^firefox$" },
+    workspace = "2",
+    -- Keep docs readable while typing in another window
+    no_dim    = true,
+})
+
+hl.window_rule({
+    name  = "ws-chat",
+    match = { class = "^teams-for-linux$" },
+    workspace = "10 silent",
 })
 
 -- Auto-Float Utility Dialogs & System Popups
