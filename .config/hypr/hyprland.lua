@@ -470,8 +470,6 @@ local screenshotDir = "$(xdg-user-dir PICTURES)/Screenshots"
 --# Screenshots
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("pidof slurp || smart-snip"),
     { description = "Utilities: Left-Click >> Copy Clipboard, Right-Click >> Swappy Editor" })
-hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("pidof slurp || hyprshot -m region --clipboard-only"),
-    { description = "Utilities: Quick region snip >> clipboard" })
 hl.bind("ALT + Print", hl.dsp.exec_cmd("hyprshot -m window --clipboard-only"),
     { description = "Utilities: Active window >> clipboard" })
 
