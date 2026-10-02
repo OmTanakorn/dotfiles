@@ -365,6 +365,12 @@ hl.config({
         disable_hyprland_logo   = true, -- Disable Hyprland logo & mascot background
         disable_splash_rendering = true,
         focus_on_activate       = false,
+        vrr                     = 2,    -- Adaptive sync only for fullscreen windows (games)
+    },
+    xwayland = {
+        -- XWayland apps render at native pixels instead of being upscaled and
+        -- blurry on scaled monitors.
+        force_zero_scaling = true,
     },
 })
 
