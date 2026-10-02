@@ -5,10 +5,11 @@
 -- reference a panel name, a refresh rate, or a monitor description.
 
 WORKSPACE_COUNT = 10
--- Laptop panel is the main screen (workspaces 1-8); the external monitor on
--- the right gets 9-10.
-MAIN_MONITOR = "eDP-1"
-SECONDARY_MONITOR = "desc:AOC 24B2W1 0x000000A8"
+-- External monitor on HDMI-A-2 is the main screen (workspaces 1-9);
+-- built-in laptop panel (eDP-1) is the secondary screen (workspace 10).
+MAIN_WORKSPACE_LIMIT = 9
+MAIN_MONITOR = "HDMI-A-2"
+SECONDARY_MONITOR = "eDP-1"
 
 ------------------
 ---- MONITORS ----

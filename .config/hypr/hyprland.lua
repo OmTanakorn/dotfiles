@@ -96,14 +96,15 @@ end
 ---- WORKSPACE MONITOR ASSIGNMENT ----
 --------------------------------------
 
--- Workspaces 1-8 are assigned to the primary external monitor (desk monitor).
--- Workspaces 9-10 (9 and 0) are assigned to the laptop screen (eDP-1).
+-- Workspaces 1 to MAIN_WORKSPACE_LIMIT (default 1-9) are assigned to the primary external monitor (desk monitor).
+-- Workspaces from MAIN_WORKSPACE_LIMIT + 1 to WORKSPACE_COUNT (default 10) are assigned to the laptop screen (eDP-1).
 -- If no external display is connected, Hyprland automatically directs all
 -- workspaces to the laptop panel.
 MAIN_MONITOR = MAIN_MONITOR or ""
 SECONDARY_MONITOR = SECONDARY_MONITOR or ""
+MAIN_WORKSPACE_LIMIT = MAIN_WORKSPACE_LIMIT or 9
 
-local main_limit = math.min(8, WORKSPACE_COUNT)
+local main_limit = math.min(MAIN_WORKSPACE_LIMIT, WORKSPACE_COUNT)
 for i = 1, main_limit do
     hl.workspace_rule({
         workspace = tostring(i),
@@ -112,11 +113,11 @@ for i = 1, main_limit do
     })
 end
 
-for i = 9, WORKSPACE_COUNT do
+for i = main_limit + 1, WORKSPACE_COUNT do
     hl.workspace_rule({
         workspace = tostring(i),
         monitor   = SECONDARY_MONITOR,
-        default   = (i == 10),
+        default   = (i == WORKSPACE_COUNT),
     })
 end
 
