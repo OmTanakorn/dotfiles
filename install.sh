@@ -186,6 +186,7 @@ sync_links() {
     link_file "$DOTFILES_DIR/.config/atuin" "$CONFIG_DIR/atuin" "Atuin"
     link_file "$DOTFILES_DIR/.config/quickshell" "$CONFIG_DIR/quickshell" "Quickshell"
     link_file "$DOTFILES_DIR/.config/easyeffects" "$CONFIG_DIR/easyeffects" "EasyEffects"
+    link_file "$DOTFILES_DIR/.config/fontconfig" "$CONFIG_DIR/fontconfig" "Fontconfig"
 
     if [ -f "$DOTFILES_DIR/.config/starship.toml" ]; then
         link_file "$DOTFILES_DIR/.config/starship.toml" "$CONFIG_DIR/starship.toml" "Starship"
