@@ -15,11 +15,15 @@ SECONDARY_MONITOR = "eDP-1"
 ---- MONITORS ----
 ------------------
 
+-- Hyprland owns how each panel runs (mode, scale); kanshi owns where panels sit
+-- for each desk (hosts/<id>/kanshi). Positions here are only relative fallbacks
+-- for setups kanshi has no profile for.
+
 -- AOC 24B2W1 (office desk monitor, placed right of the laptop)
 hl.monitor({
     output = "desc:AOC 24B2W1 0x000000A8",
     mode = "1920x1080@60",
-    position = "1920x0",
+    position = "auto-right",
     scale = 1,
 })
 
@@ -27,7 +31,7 @@ hl.monitor({
 hl.monitor({
     output = "desc:Acer Technologies VG220Q TFNST0018534",
     mode = "1920x1080@74.97",
-    position = "0x0",
+    position = "auto-left",
     scale = 1,
 })
 
@@ -35,7 +39,7 @@ hl.monitor({
 hl.monitor({
     output = "desc:Sony SONY TV  *00 0x01010101",
     mode = "3840x2160@30",
-    position = "0x0",
+    position = "auto-left",
     scale = 1.5,
 })
 
