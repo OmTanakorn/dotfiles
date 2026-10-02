@@ -48,5 +48,7 @@ hl.monitor({
 
 -- HP headset crosstalk workaround; do not apply to other laptops.
 HOST_AUDIO_SETUP = function()
-    hl.exec_cmd("pactl set-source-volume alsa_input.pci-0000_06_00.6.HiFi__Mic2__source 60% 2>/dev/null; for c in 0 1 2 3; do amixer -c $c sset 'Mic Boost' 1 2>/dev/null; done || true")
+    hl.exec_cmd(
+        "pactl set-source-volume alsa_input.pci-0000_06_00.6.HiFi__Mic2__source 60% 2>/dev/null; for c in 0 1 2 3; do amixer -c $c sset 'Mic Boost' 1 2>/dev/null; done || true"
+    )
 end

@@ -20,4 +20,3 @@ case "$SELECTION" in
     "󰜎 Reboot") systemctl reboot ;;
     "󰐥 Power Off") systemctl poweroff ;;
 esac
-
