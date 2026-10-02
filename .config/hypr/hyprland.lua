@@ -802,6 +802,21 @@ hl.window_rule({
     float = true,
 })
 
+-- Steam game 4623570 (Wine/Proton): open silently in the scratchpad, no decorations
+-- Toggle it with CTRL + SUPER + S
+hl.window_rule({
+    name  = "steam-app-4623570",
+    match = { class = "^steam_app_4623570$" },
+    workspace        = "special:special silent",
+    float            = true,
+    border_size      = 0,
+    no_shadow        = true,
+    no_dim           = true,
+    no_initial_focus = true,
+    -- Stick to the bottom edge; adjust to the game's height
+    -- move = "0 monitor_h-150",
+})
+
 -- Auto-Float Utility Dialogs & System Popups
 hl.window_rule({
     name  = "auto-float-utilities",
