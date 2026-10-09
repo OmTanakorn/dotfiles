@@ -6,8 +6,9 @@
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_DIR="$HOME/.config"
-BACKUP_DIR="$HOME/.config_backup_$(date +%Y%m%d_%H%M%S)"
+# shellcheck source=lib/dotfiles.sh
+source "$DOTFILES_DIR/lib/dotfiles.sh"
+BACKUP_DIR="$HOME/.config_backup_$(date +%Y%m%d_%H%M%S)_$$"
 
 # Colors
 GREEN="\033[0;32m"
@@ -56,14 +57,16 @@ link_file() {
 
     # If dest exists and is not already the right symlink, back it up
     if [ -e "$dest" ] || [ -L "$dest" ]; then
-        if [ "$(readlink -f "$dest" 2>/dev/null)" = "$src" ]; then
+        if [ "$(readlink -f "$dest" 2>/dev/null)" = "$(readlink -f "$src")" ]; then
             echo -e "${GREEN}[OK] Already linked: ${name}${NC}"
             return 0
         fi
 
         mkdir -p "$BACKUP_DIR"
         echo -e "${YELLOW}[Backup] Moving existing $dest to $BACKUP_DIR/${NC}"
-        mv "$dest" "$BACKUP_DIR/"
+        local backup="$BACKUP_DIR/files/${dest#"$HOME"/}"
+        mkdir -p "$(dirname "$backup")"
+        mv "$dest" "$backup"
     fi
 
     ln -sfn "$src" "$dest"
@@ -73,11 +76,14 @@ link_file() {
 build_helpers() {
     echo -e "\n${CYAN}Building Hyprland helpers...${NC}"
     local waybar_c="$DOTFILES_DIR/.config/hypr/waybar-fix.c"
-    local waybar_so="$DOTFILES_DIR/.config/hypr/waybar-fix.so"
+    local build_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/build"
+    local waybar_so="$build_dir/waybar-fix.so"
+    mkdir -p "$build_dir"
 
     if [ -f "$waybar_c" ]; then
         if command -v gcc >/dev/null 2>&1; then
-            gcc -shared -fPIC -o "$waybar_so" "$waybar_c" -ldl
+            gcc -shared -fPIC -o "$waybar_so.tmp" "$waybar_c" -ldl
+            mv -f "$waybar_so.tmp" "$waybar_so"
             echo -e "${GREEN}[Build] Compiled waybar-fix.so successfully.${NC}"
         elif [ ! -f "$waybar_so" ]; then
             echo -e "${YELLOW}[Warn] gcc not found; cannot compile waybar-fix.so.${NC}"
@@ -169,52 +175,29 @@ link_host_layer() {
 sync_links() {
     echo -e "\n${CYAN}Syncing configs to ~/.config and home directory...${NC}\n"
 
-    # 1. Config directories
-    link_file "$DOTFILES_DIR/.config/hypr" "$CONFIG_DIR/hypr" "Hyprland"
-    link_file "$DOTFILES_DIR/.config/waybar" "$CONFIG_DIR/waybar" "Waybar"
-    link_file "$DOTFILES_DIR/.config/kitty" "$CONFIG_DIR/kitty" "Kitty"
-    link_file "$DOTFILES_DIR/.config/rofi" "$CONFIG_DIR/rofi" "Rofi"
-    link_file "$DOTFILES_DIR/.config/fuzzel" "$CONFIG_DIR/fuzzel" "Fuzzel"
-    link_file "$DOTFILES_DIR/.config/mako" "$CONFIG_DIR/mako" "Mako"
-    link_file "$DOTFILES_DIR/.config/btop" "$CONFIG_DIR/btop" "Btop"
-    link_file "$DOTFILES_DIR/.config/waypaper" "$CONFIG_DIR/waypaper" "Waypaper"
-    link_file "$DOTFILES_DIR/.config/nwg-drawer" "$CONFIG_DIR/nwg-drawer" "Nwg-drawer"
-    link_file "$DOTFILES_DIR/.config/gtk-3.0" "$CONFIG_DIR/gtk-3.0" "GTK-3.0"
-    link_file "$DOTFILES_DIR/.config/gtk-4.0" "$CONFIG_DIR/gtk-4.0" "GTK-4.0"
-    link_file "$DOTFILES_DIR/.config/fish" "$CONFIG_DIR/fish" "Fish"
-    link_file "$DOTFILES_DIR/.config/zed" "$CONFIG_DIR/zed" "Zed"
-    link_file "$DOTFILES_DIR/.config/atuin" "$CONFIG_DIR/atuin" "Atuin"
-    link_file "$DOTFILES_DIR/.config/quickshell" "$CONFIG_DIR/quickshell" "Quickshell"
-    link_file "$DOTFILES_DIR/.config/easyeffects" "$CONFIG_DIR/easyeffects" "EasyEffects"
-    link_file "$DOTFILES_DIR/.config/fontconfig" "$CONFIG_DIR/fontconfig" "Fontconfig"
+    # Replace old whole-directory links before creating file links. Keeping
+    # real directories lets applications write local state outside this repo.
+    local kind source destination directory backup
+    while IFS='|' read -r kind source destination; do
+        [ "$kind" = config ] || continue
+        [ -d "$DOTFILES_DIR/$source" ] || continue
+        directory="$CONFIG_DIR/$destination"
+        if [ -L "$directory" ]; then
+            backup="$BACKUP_DIR/directory-links/${directory#"$HOME"/}"
+            mkdir -p "$(dirname "$backup")"
+            mv "$directory" "$backup"
+            mkdir -p "$directory"
+            # Preserve ignored local overrides and application state from the
+            # old directory. Managed files are replaced by links below.
+            [ ! -d "$backup" ] || cp -a "$backup/." "$directory/"
+        fi
+        mkdir -p "$directory"
+    done <"$DOTFILES_DIR/links.manifest"
 
-    if [ -f "$DOTFILES_DIR/.config/starship.toml" ]; then
-        link_file "$DOTFILES_DIR/.config/starship.toml" "$CONFIG_DIR/starship.toml" "Starship"
-    fi
-
-    # 2. Shell RC files
-    link_file "$DOTFILES_DIR/shell/.zshrc" "$HOME/.zshrc" "Zsh RC"
-    link_file "$DOTFILES_DIR/shell/.zprofile" "$HOME/.zprofile" "Zsh Profile"
-    link_file "$DOTFILES_DIR/shell/.bashrc" "$HOME/.bashrc" "Bash RC"
-
-    # 3. User scripts
-    mkdir -p "$HOME/.local/bin"
-    link_file "$DOTFILES_DIR/scripts/audio-switch" "$HOME/.local/bin/audio-switch" "Audio output switcher"
-    link_file "$DOTFILES_DIR/scripts/battery-saver" "$HOME/.local/bin/battery-saver" "Battery saver controller"
-    link_file "$DOTFILES_DIR/scripts/dashboard" "$HOME/.local/bin/dashboard" "Quick settings dashboard (Quickshell)"
-    link_file "$DOTFILES_DIR/scripts/doctor.sh" "$HOME/.local/bin/dotfiles-doctor" "Dotfiles doctor"
-    link_file "$DOTFILES_DIR/scripts/hotkey-cheatsheet" "$HOME/.local/bin/hotkey-cheatsheet" "Hotkeys cheat sheet"
-    link_file "$DOTFILES_DIR/scripts/host-id" "$HOME/.local/bin/dotfiles-host-id" "Host id resolver"
-    link_file "$DOTFILES_DIR/scripts/install-packages.sh" "$HOME/.local/bin/install-dotfiles-packages" "Package installer"
-    link_file "$DOTFILES_DIR/scripts/mise-project-init" "$HOME/.local/bin/mise-project-init" "Mise project initializer"
-    link_file "$DOTFILES_DIR/scripts/network-menu" "$HOME/.local/bin/network-menu" "Network menu (Fuzzel)"
-    link_file "$DOTFILES_DIR/scripts/ocr-snip" "$HOME/.local/bin/ocr-snip" "OCR screenshot helper"
-    link_file "$DOTFILES_DIR/scripts/powermenu" "$HOME/.local/bin/powermenu" "Power menu (Fuzzel)"
-    link_file "$DOTFILES_DIR/scripts/setup-dev-tools.sh" "$HOME/.local/bin/setup-dev-tools" "Developer tool setup"
-    link_file "$DOTFILES_DIR/scripts/smart-snip" "$HOME/.local/bin/smart-snip" "Smart screenshot snip"
-    link_file "$DOTFILES_DIR/scripts/theme-switcher.sh" "$HOME/.local/bin/theme-switcher" "Theme switcher"
-    link_file "$DOTFILES_DIR/scripts/waybar" "$HOME/.local/bin/waybar" "Waybar watchdog wrapper"
-    link_file "$DOTFILES_DIR/scripts/waybar-fan" "$HOME/.local/bin/waybar-fan" "Power profile & fan controller"
+    "$DOTFILES_DIR/scripts/theme-switcher.sh" restore --no-reload
+    while IFS='|' read -r source destination; do
+        link_file "$source" "$destination" "${destination#"$HOME"/}"
+    done < <(dotfiles_links)
 
     # 4. Per-machine layer
     link_host_layer
@@ -249,8 +232,8 @@ main() {
             exit 0
             ;;
         -a | --all | all)
-            build_helpers
             install_packages "$@"
+            build_helpers
             setup_zsh_plugins
             sync_links
             setup_dev

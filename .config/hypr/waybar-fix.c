@@ -18,7 +18,7 @@ static int transform_cmd(const char *buf, size_t len, char *out, size_t out_max)
         char ws[64] = {0};
         size_t i = 0;
         const char *p = buf + 19;
-        while (*p && *p != '\n' && *p != '\r' && i < 60) {
+        while (p < buf + len && i < 60 && *p && *p != '\n' && *p != '\r') {
             ws[i++] = *p++;
         }
         snprintf(out, out_max, "eval hl.dispatch(hl.dsp.focus({ workspace = \"%s\" }))\n", ws);
@@ -28,7 +28,7 @@ static int transform_cmd(const char *buf, size_t len, char *out, size_t out_max)
         char ws[64] = {0};
         size_t i = 0;
         const char *p = buf + 40;
-        while (*p && *p != '\n' && *p != '\r' && i < 60) {
+        while (p < buf + len && i < 60 && *p && *p != '\n' && *p != '\r') {
             ws[i++] = *p++;
         }
         snprintf(out, out_max, "eval hl.dispatch(hl.dsp.focus({ workspace = \"%s\" }))\n", ws);

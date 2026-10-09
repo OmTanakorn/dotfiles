@@ -7,12 +7,13 @@ description = "Validate shell, Lua and JSON configuration"
 run = "./scripts/lint.sh"
 
 [tasks.test]
-description = "Run the repository quality gate"
+description = "Run installation and power regression tests"
 depends = ["lint"]
+run = "python -m unittest discover -s tests -v"
 
 [tasks.format]
 description = "Format maintained shell and Lua files"
 run = [
-  "shfmt -w -i 4 -ci install.sh scripts/* shell/.bashrc",
+  "shfmt -w -i 4 -ci install.sh scripts/* lib/*.sh shell/.bashrc",
   "stylua .config/hypr hosts",
 ]

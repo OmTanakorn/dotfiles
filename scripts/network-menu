@@ -9,13 +9,35 @@ notify() {
     notify-send -a "Network Menu" "$1" "$2" -i "$3" 2>/dev/null || true
 }
 
+# nmcli terse output escapes both colons and backslashes.
+# Parse that format before interpreting fields or displaying names.
+split_nmcli() {
+    fields=()
+    local value="" char escaped=0 i
+    for ((i = 0; i < ${#1}; i++)); do
+        char="${1:i:1}"
+        if ((escaped)); then
+            value+="$char"
+            escaped=0
+        elif [[ "$char" == "\\" ]]; then
+            escaped=1
+        elif [[ "$char" == : ]]; then
+            fields+=("$value")
+            value=""
+        else
+            value+="$char"
+        fi
+    done
+    fields+=("$value")
+}
+
 connect_wifi() {
     notify "Scanning Wi-Fi..." "Scanning available networks..." "network-wireless"
 
     # Get scanned wifi list (unique SSIDs, sorted by signal)
-    # Format: IN-USE:SSID:SIGNAL:SECURITY
+    # Format: IN-USE:SSID:SIGNAL:SECURITY:DEVICE
     local raw_list
-    raw_list=$(nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list --rescan yes 2>/dev/null)
+    raw_list=$(nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY,DEVICE device wifi list --rescan yes 2>/dev/null)
 
     if [[ -z "$raw_list" ]]; then
         notify "Wi-Fi" "No networks found" "network-wireless-offline"
@@ -25,7 +47,12 @@ connect_wifi() {
     # Format list for fuzzel
     local entries=""
     local seen=""
-    while IFS=: read -r in_use ssid signal security; do
+    local line in_use ssid signal security
+    local -a fields wifi_rows wifi_ssids wifi_devices wifi_security
+    while IFS= read -r line; do
+        split_nmcli "$line"
+        in_use="${fields[0]}" ssid="${fields[1]}" signal="${fields[2]}" security="${fields[3]}"
+        local row
         [[ -z "$ssid" ]] && continue
 
         # Avoid duplicate SSIDs
@@ -40,30 +67,45 @@ connect_wifi() {
         fi
 
         if [[ "$in_use" == "*" ]]; then
-            entries+="󰄲 [Connected] ${ssid} (${signal}% ${sec_icon})"$'\n'
+            row="󰄲 [Connected] ${ssid} (${signal}% ${sec_icon})"
         else
-            entries+="󰤨 ${ssid} (${signal}% ${sec_icon})"$'\n'
+            row="󰤨 ${ssid} (${signal}% ${sec_icon})"
         fi
+        entries+="$row"$'\n'
+        wifi_rows+=("$row")
+        wifi_ssids+=("$ssid")
+        wifi_devices+=("${fields[4]}")
+        wifi_security+=("$security")
     done <<<"$raw_list"
 
     entries+="󰌍 Back to Main Menu"
 
     local chosen
-    chosen=$(echo -e "$entries" | fuzzel --dmenu --prompt="󰤨 Wi-Fi: " --lines=12 --width=42)
+    chosen=$(printf '%s\n' "$entries" | fuzzel --dmenu --prompt="󰤨 Wi-Fi: " --lines=12 --width=42)
 
     [[ -z "$chosen" || "$chosen" == "󰌍 Back to Main Menu" ]] && return
 
-    local selected_ssid
-    selected_ssid=$(echo "$chosen" | sed -E 's/^[󰄲󰤨] (\[Connected\] )?//; s/ \([0-9]+%.*\)$//')
+    local selected_ssid device index
+    for index in "${!wifi_rows[@]}"; do
+        [[ "${wifi_rows[index]}" == "$chosen" ]] || continue
+        selected_ssid="${wifi_ssids[index]}"
+        device="${wifi_devices[index]}"
+        security="${wifi_security[index]}"
+        break
+    done
+    [[ -n "$selected_ssid" ]] || return
 
-    if [[ "$chosen" =~ \[Connected\] ]]; then
-        nmcli connection down "$selected_ssid" 2>/dev/null || nmcli device disconnect wlan0
-        notify "Wi-Fi Disconnected" "Disconnected from $selected_ssid" "network-wireless-offline"
+    if [[ "$chosen" == '󰄲 [Connected] '* ]]; then
+        if nmcli device disconnect "$device"; then
+            notify "Wi-Fi Disconnected" "Disconnected from $selected_ssid" "network-wireless-offline"
+        else
+            notify "Disconnection Failed" "Could not disconnect $selected_ssid" "network-error"
+        fi
         return
     fi
 
     # If connection profile already saved
-    if nmcli -t -f NAME connection show | grep -Fxq "$selected_ssid"; then
+    if nmcli -t --escape no -f NAME connection show | grep -Fxq "$selected_ssid"; then
         if nmcli connection up "$selected_ssid"; then
             notify "Wi-Fi Connected" "Connected to $selected_ssid" "network-wireless"
         else
@@ -71,7 +113,7 @@ connect_wifi() {
         fi
     else
         # If security is enabled, ask for password
-        if echo "$chosen" | grep -q "󰌾"; then
+        if [[ -n "$security" && "$security" != "--" ]]; then
             local pass
             pass=$(echo "" | fuzzel --dmenu --password --prompt="󰌾 Password for ${selected_ssid}: " --lines=0 --width=35)
             [[ -z "$pass" ]] && return
@@ -95,7 +137,15 @@ main_menu() {
     local wifi_status
     wifi_status=$(nmcli -t -f WIFI g | head -n1)
     local active_wifi
-    active_wifi=$(nmcli -t -f NAME,TYPE,DEVICE connection show --active 2>/dev/null | grep ':802-11-wireless:' | cut -d':' -f1 | head -n1)
+    local line
+    local -a fields vpn_rows vpn_names vpn_active
+    while IFS= read -r line; do
+        split_nmcli "$line"
+        if [[ "${fields[1]}" == 802-11-wireless ]]; then
+            active_wifi="${fields[0]}"
+            break
+        fi
+    done < <(nmcli -t -f NAME,TYPE,DEVICE connection show --active 2>/dev/null)
 
     local menu=""
 
@@ -103,12 +153,19 @@ main_menu() {
     local vpn_conns
     vpn_conns=$(nmcli -t -f NAME,TYPE,ACTIVE connection show | grep -E ":(wireguard|vpn):" || true)
     if [[ -n "$vpn_conns" ]]; then
-        while IFS=: read -r name _ active; do
+        local name active row
+        while IFS= read -r line; do
+            split_nmcli "$line"
+            name="${fields[0]}" active="${fields[2]}"
             if [[ "$active" == "yes" ]]; then
-                menu+="󰖂 VPN: ${name} [Connected - Click to disconnect]"$'\n'
+                row="󰖂 VPN: ${name} [Connected - Click to disconnect]"
             else
-                menu+="󰖂 VPN: ${name} [Disconnected - Click to connect]"$'\n'
+                row="󰖂 VPN: ${name} [Disconnected - Click to connect]"
             fi
+            menu+="$row"$'\n'
+            vpn_rows+=("$row")
+            vpn_names+=("$name")
+            vpn_active+=("$active")
         done <<<"$vpn_conns"
     fi
 
@@ -130,21 +187,25 @@ main_menu() {
     menu+="󰞋 Network Manager (TUI)"
 
     local choice
-    choice=$(echo -e "$menu" | fuzzel --dmenu --prompt="󰛳 Network: " --lines=10 --width=45)
+    choice=$(printf '%s\n' "$menu" | fuzzel --dmenu --prompt="󰛳 Network: " --lines=10 --width=45)
 
     [[ -z "$choice" ]] && exit 0
 
     case "$choice" in
         *"VPN:"*)
-            local vpn_name
-            vpn_name=$(echo "$choice" | sed -E 's/.*VPN: ([^ ]+).*/\1/')
-            if echo "$choice" | grep -q "Connected - Click to disconnect"; then
-                nmcli connection down "$vpn_name"
-                notify "VPN Disconnected" "$vpn_name is now inactive" "network-vpn"
-            else
-                nmcli connection up "$vpn_name"
-                notify "VPN Connected" "$vpn_name is now active" "network-vpn"
-            fi
+            local vpn_name index action
+            for index in "${!vpn_rows[@]}"; do
+                [[ "${vpn_rows[index]}" == "$choice" ]] || continue
+                vpn_name="${vpn_names[index]}"
+                action=up
+                [[ "${vpn_active[index]}" != yes ]] || action=down
+                if nmcli connection "$action" "$vpn_name"; then
+                    notify "VPN Updated" "$vpn_name: $action" "network-vpn"
+                else
+                    notify "VPN Failed" "Could not change $vpn_name" "network-error"
+                fi
+                break
+            done
             ;;
         *"Scan & Connect to Wi-Fi"*)
             connect_wifi

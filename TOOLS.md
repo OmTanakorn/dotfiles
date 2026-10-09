@@ -33,8 +33,6 @@
 | **Waybar** | Status Bar | ปรับแต่ง Layout ได้ละเอียดผ่าน JSONC และตกแต่งความสวยงามด้วย CSS พร้อม Dark/Light theme palette |
 | **Waybar Watchdog** (`scripts/waybar`) | ตัวคุมความเสถียรของ Bar | เสริม `flock` ป้องกันเปิด Waybar ซ้อน และมีระบบ Crash recovery สปอว์นบาร์ใหม่ทันทีหาก mpris/playerctl ทำบาร์แครช |
 | **Fuzzel** | Application Launcher & Menu | เมนูคำสั่งแบบ dmenu สำหรับ Wayland โดยเฉพาะ เร็วมาก สตาร์ตทันที ใช้เป็นแกนกลางสร้างเมนูเลือกเน็ตเวิร์ก, เสียง, และ Power menu |
-| **Quickshell** (`shell.qml`) | Hotkeys Cheat Sheet Overlay | เมนู QML แสดงรายการคีย์ลัดของทั้งระบบ (`SUPER + ?`) สวยงาม ทันสมัย และช่วยเตือนความจำคีย์ลัด |
-| **Nwg-drawer** | Application Grid Drawer | เมนูเปิดแอปพลิเคชันแบบเต็มหน้าจอ สำหรับเวลาที่ต้องการค้นหาแบบไอคอน |
 
 ---
 
@@ -54,7 +52,7 @@
 | เครื่องมือ | หน้าที่ (Role) | ทำไมถึงเลือกใช้ / เหตุผล (Why & Rationale) |
 | :--- | :--- | :--- |
 | **`battery-saver`** | Battery Policy Daemon | ตรวจจับการเสียบปลั๊กไฟอัตโนมัติ: เสียบปลั๊กใช้ Profile `balanced`, ถอดปลั๊กสลับเป็น `power-saver`, แบต ≤ 20% แจ้งเตือน และมีคีย์ลัด `CTRL + SUPER + B` |
-| **`waybar-fan`** | Power Profile & Fan Controller | รองรับเซนเซอร์หลากหลาย (HP Victus, Generic hwmon, MSI EC) แสดงรอบ RPM/อุณหภูมิ และคลิกสลับโปรไฟล์ความแรงพัดลมได้ |
+| **`waybar-fan`** | Waybar adapter for Power & Fan | รองรับเซนเซอร์หลากหลาย (HP Victus, Generic hwmon, MSI EC) แสดงรอบ RPM/อุณหภูมิ และเรียก powerctl เพื่อเปลี่ยน profile; เปอร์เซ็นต์พัดลมใช้ NBFC |
 | **power-profiles-daemon** | Kernel CPU Scaling Interface | ตัวกลางปรับ Energy Performance Preference (EPP) ให้เคอร์เนลจัดการ CPU TDP ตามโหมดที่เลือก |
 
 ---
@@ -64,7 +62,7 @@
 | เครื่องมือ | หน้าที่ (Role) | ทำไมถึงเลือกใช้ / เหตุผล (Why & Rationale) |
 | :--- | :--- | :--- |
 | **Kitty** | GPU-Accelerated Terminal | รองรับ TrueColor, Font Ligatures, และ Kitty Graphics Protocol เปิดรูปภาพในเทอร์มินัลได้ทันที |
-| **Zsh + Oh-My-Zsh / Fish** | Interactive Shells | มี Plugin ซิงค์ประวัติ, เติมคำสั่งอัตโนมัติ (Autosuggestions) และไฮไลต์ไวยากรณ์ (Syntax Highlighting) |
+| **Zsh + Oh-My-Zsh** | Interactive Shells | มี Plugin ซิงค์ประวัติ, เติมคำสั่งอัตโนมัติ (Autosuggestions) และไฮไลต์ไวยากรณ์ (Syntax Highlighting) |
 | **Starship** | Fast Shell Prompt (Rust) | เร็ว โหลดข้อมูล Git branch, สถานะ repo, และเวอร์ชันภาษา (Node, Python, Go, Rust) โดยไม่ทำให้เทอร์มินัลช้า |
 | **Atuin** | Encrypted Shell History (SQLite) | ค้นหาคำสั่งเก่าที่เคยพิมพ์ด้วย Fuzzy search แบบเต็มหน้าจอ (กด `Ctrl + R` หรือ `Up`) |
 
@@ -108,7 +106,7 @@ graph TD
 ## 🩺 การตรวจสอบและบำรุงรักษา (Self-Healing)
 
 ```bash
-dotfiles-doctor    # ตรวจเช็คคำสั่ง, Symlinks และ Syntax ทั้งระบบ (54 checks)
+dotfiles-doctor    # ตรวจเช็คคำสั่ง, Symlinks และ Syntax ทั้งระบบ (อ่านรายการ links จาก links.manifest)
 ./scripts/lint.sh  # ตรวจสอบโค้ด Shell, Lua, JSONC, YAML, Python
 ./install.sh link  # ซิงค์และกู้คืน Symlinks ที่ขาดหายไปอัตโนมัติ
 ```

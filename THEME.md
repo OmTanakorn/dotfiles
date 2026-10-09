@@ -8,7 +8,7 @@ Extracted using **HSV Masking + K-Means** and mapped to Rumda's matte dark aesth
 
 | Token | Hex | Element Role |
 | :--- | :--- | :--- |
-| `bg.canvas` | `#1C1612` | Main matte dark background (Hyprland, Kitty, Rofi window) |
+| `bg.canvas` | `#1C1612` | Main matte dark background (Hyprland, Kitty, Fuzzel window) |
 | `bg.surface` | `#28201A` | Card / Module surface (Waybar pills, Mako notification cards, Drawer input) |
 | `bg.hover` | `#382C24` | Active selection, hovered modules & buttons |
 | `border.subtle`| `#4A3C32` | Inactive dividers and subtle borders |

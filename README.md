@@ -9,24 +9,20 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ```
 ~/dotfiles/
 ├── .config/
-│   ├── hypr/            # Hyprland (hyprland.lua, hyprlock, hypridle, waybar-fix, hosts -> ../../hosts)
-│   ├── waybar/          # Status bar config (config.jsonc, style.css, dark/light themes)
-│   ├── quickshell/      # Quickshell Hotkeys Cheat Sheet + Quick Settings Dashboard (QML)
+│   ├── hypr/            # Hyprland (hyprland.lua, hyprlock, hypridle, waybar-fix source, hosts -> ../../hosts)
+│   ├── waybar/          # Status bar config (config.jsonc, dark/light theme sources)
 │   ├── kitty/           # Terminal emulator config & theme
 │   ├── fuzzel/          # Wayland lightweight app launcher & menus
-│   ├── rofi/            # App launcher fallback (config.rasi)
 │   ├── mako/            # Notification daemon styling
 │   ├── btop/            # Resource monitor theme & config
 │   ├── waypaper/        # GUI Wallpaper picker
-│   ├── nwg-drawer/      # Application drawer menu
 │   ├── gtk-3.0/         # GTK-3.0 theme & font settings
 │   ├── gtk-4.0/         # GTK-4.0 theme & font settings
-│   ├── fish/            # Fish shell config
 │   ├── zed/             # Editor settings and global tasks
 │   ├── atuin/           # Local-first searchable shell history
 │   ├── easyeffects/     # Audio effects, microphone noise reduction & EQ
 │   ├── fontconfig/      # Subpixel antialiasing + light hinting for 1080p text
-│   └── starship.toml    # Shell prompt theme
+│   └── starship-themes/ # Shell prompt theme sources
 ├── hosts/               # Per-machine layer -- one directory per laptop (see hosts/README.md)
 │   ├── _template/       # Skeleton to copy when adding a machine
 │   ├── home-hp-victus/  # HP Victus 15-fb2xxx: monitors, sensors, kanshi profiles
@@ -43,10 +39,8 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ├── scripts/
 │   ├── audio-switch     # Interactive audio output & input selector (Fuzzel / PipeWire)
 │   ├── battery-saver    # Battery saver policy, toggle and Waybar module
-│   ├── dashboard        # Launch Quickshell quick settings dashboard
 │   ├── doctor.sh        # System diagnostics & config verification
 │   ├── host-id          # Resolve which hosts/<id> layer this machine uses
-│   ├── hotkey-cheatsheet# Launch Quickshell hotkey overlay
 │   ├── install-packages.sh # Pacman package installer helper
 │   ├── lint.sh          # Code & config quality gate (shellcheck, shfmt, luac, stylua)
 │   ├── network-menu     # Interactive Wi-Fi & VPN manager (Fuzzel + nmcli)
@@ -58,6 +52,9 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   ├── waybar           # Waybar watchdog launcher with LD_PRELOAD IPC fix
 │   └── waybar-fan       # Power profile & fan controller (HP Victus / MSI / ASUS / Linux)
 ├── templates/           # Starter project configuration
+├── lib/                 # Shared link inventory, power implementation, config validation
+├── tests/               # Isolated installation and power regression tests
+├── links.manifest       # Shared install / doctor link inventory
 ├── install.sh           # Automated installer, package sync & symlink manager
 └── README.md
 ```
@@ -190,27 +187,39 @@ hyprctl reload && pkill -x waybar
 
 ## ⌨️ Keybindings & Shortcuts
 
-| Shortcut | Action | Tool / Helper |
-| :--- | :--- | :--- |
-| `SUPER + /` or `SUPER + ?` | **Hotkeys Cheat Sheet Overlay** | Quickshell |
-| `SUPER + N` | **Quick Settings Dashboard** (media, volume, battery) | Quickshell |
-| `SUPER + Return` | Open Terminal | Kitty |
-| `SUPER + A` or `SUPER + Space` | Application Launcher | Fuzzel |
-| `SUPER + D` | Application Drawer | Nwg-drawer |
-| `SUPER + C` | Code Editor | Zed |
-| `SUPER + E` | File Manager (GUI) | Thunar |
-| `SUPER + SHIFT + E` | File Manager (TUI) | Yazi in Kitty |
-| `SUPER + SHIFT + S` | **Smart Screenshot** (L-Click: Copy, R-Click: Swappy) | `smart-snip` |
-| `SUPER + SHIFT + X` | **OCR Screenshot** (Thai + English to clipboard) | `ocr-snip` |
-| `SUPER + F10` | **Audio Output Selector** (Interactive Menu / Fuzzel) | `audio-switch` |
-| `SUPER + SHIFT + T` | **Toggle Theme** (Rumda Dark ⇄ Light) | `theme-switcher` |
-| `SUPER + Escape` / `Ctrl+Alt+Del` | Power Menu | `powermenu` |
-| `SUPER + Q` | Close active window | Hyprland |
-| `SUPER + F` | Toggle Fullscreen | Hyprland |
-| `SUPER + V` | Toggle Floating window | Hyprland |
-| `SUPER + J` | Toggle Split (Dwindle) | Hyprland |
-| `CTRL + SUPER + B` | **Toggle Battery Saver** (force on ⇄ automatic) | `battery-saver` |
-| `CTRL + SUPER + R` | Reload Hyprland & Waybar | Hyprland + Waybar |
+คีย์ลัดหลักสำหรับทำงาน:
+
+| ปุ่ม | งาน |
+| :--- | :--- |
+| `SUPER + Return` หรือ `SUPER + T` | Kitty / AI Terminal |
+| `SUPER + C` / `SUPER + W` / `SUPER + E` | Zed / Browser / Thunar |
+| `SUPER + A` | ค้นหาและเปิดแอปด้วย Fuzzel |
+| `SUPER + 1..9, 0` | Workspace 1..10 ใช้ได้ทั้งคีย์บอร์ดภาษาไทยและอังกฤษ |
+| `SUPER + ALT + 1..9, 0` | ส่งหน้าต่างไป workspace |
+| `SUPER + ลูกศร` / `SUPER + SHIFT + ลูกศร` | Focus / ย้ายหน้าต่าง |
+| `SUPER + คลิกซ้ายลาก` / `SUPER + คลิกขวาลาก` | ลาก / resize หน้าต่าง |
+| `SUPER + Q` หรือ `ALT + F4` | ปิดหน้าต่าง |
+| `SUPER + D` / `SUPER + F` / `SUPER + ALT + Space` | Maximize / Fullscreen / Float |
+| `SUPER + SHIFT + S` / `SUPER + V` | Screenshot / Clipboard history |
+| `SUPER + L` / `SUPER + Escape` | Lock / Power menu |
+| `SUPER + S` / `SUPER + ALT + S` | เปิด scratchpad / ส่งหน้าต่างเข้า scratchpad |
+| `SUPER + Grave` (ปุ่ม backtick) | Dropdown terminal |
+
+คีย์ลัดอยู่ใน `.config/hypr/hyprland.lua` พร้อม description ของแต่ละคำสั่ง
+ดูรายการที่ Hyprland โหลดอยู่จริงได้ด้วย:
+
+```bash
+hyprctl -j binds | jq '.[] | select(.description != "") | {modmask, key, description}'
+```
+
+เมนู session ใช้ `powermenu` ส่วน emoji, search snip และ AI query
+ที่อ้างถึง scripts นอก repo ถูกถอดออก Screen recording ใช้ `screen-record` ของ repo นี้
+กดคีย์ recording ซ้ำเพื่อหยุดและบันทึกไฟล์ในโฟลเดอร์ Videos/Recordings
+คีย์ brightness, color picker และ recording เปิดเมื่อมี `brightnessctl`, `hyprpicker` และ
+`wf-recorder` ตามลำดับ doctor จะเตือนเมื่อยังไม่มีเครื่องมือเหล่านี้
+ติดตั้งเพิ่มด้วย `sudo pacman -S --needed brightnessctl hyprpicker wf-recorder` แล้ว reload Hyprland
+
+GloView เป็น optional: โหลดเมื่อมี `/usr/lib/gloview.so` เท่านั้น
 
 ---
 
@@ -228,7 +237,8 @@ waybar-fan fan auto
 ถ้าไม่มี backend หรือคำสั่งล้มเหลว เมนูจะแจ้ง error ไม่แสดงว่าเปลี่ยนสำเร็จ
 เปอร์เซ็นต์เป็นค่าเป้าหมาย ไม่ใช่ RPM ที่รับประกัน; 0% ขอหยุดพัดลม แต่ firmware/thermal protection อาจจำกัดไว้
 Auto กลับไปใช้ fan curve ของ NBFC ส่วนค่าบน bar ยังเป็นค่าที่อ่านจากเซนเซอร์
-เมื่อ NBFC ทำงาน การเปลี่ยน power profile จะไม่เขียนโหมดพัดลม MSI ซ้ำทับ
+การเปลี่ยน power profile ใช้ power-profiles-daemon หรือ platform_profile เพียงตัวเดียว
+ส่วนเปอร์เซ็นต์พัดลมใช้ NBFC แยกต่างหาก ไม่มีการเขียนโหมด MSI EC หรือ ASUS เพิ่มซ้ำ
 
 **MSI GF63 Thin 10SC:** ไดรเวอร์ `msi-ec` ที่ตรวจพบอ่านความเร็วได้ แต่ไม่มี interface เขียนเปอร์เซ็นต์
 จึงยังใช้ตัวเลือกเปอร์เซ็นต์ไม่ได้จนกว่าจะมี NBFC config ที่ตรวจสอบว่าตรงรุ่นแล้ว
@@ -263,7 +273,21 @@ battery-saver status    # JSON สำหรับ Waybar
 
 ปรับ threshold และรอบเช็คได้ด้วย `BATTERY_SAVER_LOW` และ `BATTERY_SAVER_POLL`
 
-การสลับ profile ส่งต่อให้ `waybar-fan` เพื่อให้ module `custom/fan` แสดงค่าตรงกันเสมอ
+`battery-saver` เป็นเจ้าของทั้ง automatic policy และ manual profile:
+
+```bash
+powerctl status         # อ่าน profile จริงจาก backend
+powerctl performance    # ปักหมุด performance จนเลือก auto
+powerctl balanced
+powerctl power-saver
+powerctl auto           # กลับไปตามการเสียบปลั๊ก
+```
+
+Waybar เรียก interface เดียวกัน สถานะอ่านจาก backend ทุกครั้ง ไม่มี applied cache
+ที่อาจรายงานสำเร็จทั้งที่เปลี่ยนไม่ได้ ถ้าคำสั่งล้มเหลวหรืออ่านค่ากลับมาไม่ตรง
+จะคืน error และกลับไปใช้ policy ก่อนหน้า daemon จะลองใหม่ในรอบถัดไป
+เครื่องใหม่ต้องเปิด `power-profiles-daemon` ด้วย `sudo systemctl enable --now power-profiles-daemon`
+หากไม่มี backend นี้จะใช้ writable platform_profile แทน
 ส่วน CPU boost (`/sys/devices/system/cpu/cpufreq/boost`) เขียนได้เฉพาะ root — script เขียนแบบ best-effort
 ถ้าไม่มีสิทธิ์ก็ข้ามไปเงียบ ๆ (`power-profiles-daemon` จัดการ EPP ให้อยู่แล้ว)
 
@@ -290,16 +314,22 @@ theme dark    # สลับเป็น Dark Mode
 theme toggle  # สลับไป-มา
 ```
 
+ไฟล์ต้นฉบับของธีมอยู่ใน Git ส่วนไฟล์ active และสถานะอยู่ที่
+`${XDG_STATE_HOME:-~/.local/state}/dotfiles/theme/` การสลับธีมไม่เขียน tracked files
+`theme-switcher restore` ใช้ค่าที่เลือกไว้ และ `--no-reload` ใช้สำหรับ installer / tests
+Btop เก็บ preferences ที่เขียนเองไว้ใน state directory ด้วย
+
+`./install.sh --link` ย้าย symlink แบบทั้ง directory รุ่นเดิมเป็น directory จริงและ link รายไฟล์
+ของเดิมถูกสำรองไว้ใน `~/.config_backup_<timestamp>/` ตาม path เดิม
+ใช้ `${XDG_CONFIG_HOME:-~/.config}` สำหรับ config และ `links.manifest` เป็นรายการร่วมกับ doctor
+ไฟล์ build `waybar-fix.so` อยู่ใน state directory ใต้ `dotfiles/build/`
+
 ---
 
 ## 💻 Developer Workflow
 
-กด **Super + /** แล้วเลือกแท็บ **DEV · วิธีใช้งาน** เพื่อดูขั้นตอนเริ่มโปรเจกต์, mise,
-shell shortcuts และคำสั่งตรวจโค้ด ค้นหาได้ทั้งชื่อเครื่องมือและคำสั่ง
-เลือกข้อความคำสั่งแล้วกด **Ctrl+C** เพื่อคัดลอกไปใช้ใน terminal
-
 Kitty ใช้ Zsh เป็น shell หลัก ส่วนการเปิด Bash โดยตรงจะอยู่ใน Bash ตามที่สั่ง
-ทั้ง Zsh, Bash และ Fish ใช้ mise เลือก runtime ตามโปรเจกต์ และมี shortcut `ws`, `wsw`, `wsp`, `wsn`, `wss`, `dt`
+Zsh และ Bash ใช้ mise เลือก runtime ตามโปรเจกต์ และมี shortcut `ws`, `wsw`, `wsp`, `wsn`, `wss`, `dt`
 
 ตั้ง runtime เริ่มต้นบนเครื่องใหม่ แล้วเปิด terminal ใหม่:
 
@@ -327,7 +357,7 @@ mise tasks
 เก็บ secret ใน `.env.local` ที่ ignore ไว้ อย่าใส่ secret ลง `mise.toml`
 Zed มี task เรียก `dev`, `test`, `lint` และ `check` โดยใช้ runtime ชุดเดียวกับ terminal
 
-เก็บค่ารายเครื่องใน `~/.zshrc.local`, `~/.bashrc.local` หรือ `~/.config/fish/local.fish`
+เก็บค่ารายเครื่องใน `~/.zshrc.local` หรือ `~/.bashrc.local`
 ซึ่งจะโหลดท้าย config ของ shell นั้น
 
 ```bash
@@ -344,7 +374,8 @@ exec zsh
 * **doctor & lint**:
   ```bash
   dotfiles-doctor   # ตรวจสอบ symlink, command, daemon และ syntax
-  mise run lint     # ตรวจสอบ syntax, shellcheck, stylua, json/toml/yaml
+  mise run lint     # ตรวจสอบ syntax, shellcheck, stylua, JSONC/TOML/YAML
+  mise run test     # lint + installation/power regression tests ในพื้นที่ชั่วคราว
   mise run format   # จัด format โค้ด shell และ lua
   ```
 
@@ -352,10 +383,20 @@ exec zsh
 
 ## 🛠️ การแก้ไขและ Customize
 
-เนื่องจากไฟล์ทั้งหมดเชื่อมโยงผ่าน Symlink ไปยัง `~/.config/` จึงสามารถแก้ไขไฟล์ในโฟลเดอร์ `~/dotfiles` ได้โดยตรง และการตั้งค่าจะทำงานทันที:
+เนื่องจาก config ต้นฉบับเชื่อมโยงรายไฟล์ไปยัง `~/.config/` จึงสามารถแก้ไขไฟล์ในโฟลเดอร์ `~/dotfiles` ได้โดยตรง และการตั้งค่าจะทำงานทันที:
 
 * **Hyprland**: `~/dotfiles/.config/hypr/hyprland.lua`
-* **Waybar**: `~/dotfiles/.config/waybar/config.jsonc` และ `style.css`
+* **Waybar**: `~/dotfiles/.config/waybar/config.jsonc` และ `themes/style-{dark,light}.css`
 * **Kitty**: `~/dotfiles/.config/kitty/kitty.conf`
 * **Zsh & Aliases**: `~/dotfiles/shell/.zshrc`
 * **Private Secrets / Environment**: บันทึกใน `~/.zshrc.local` (ไฟล์นี้จะถูกเรียกใช้อัตโนมัติและไม่เข้า Git)
+
+## กติกาการเพิ่มเครื่องมือ
+
+- ระบุว่าเพิ่มความสามารถอะไรหรือแทนเครื่องมือเดิมตัวไหน
+- เพิ่ม dependency ใน `packages/` และ link ใน `links.manifest` เมื่อจำเป็น
+- ให้สถานะตอนใช้งานอยู่ใน XDG state/runtime directory; ให้ hardware-specific settings อยู่ใน `hosts/`
+- ให้ UI และ doctor อ่านผ่าน interface เดียวกับผู้เรียกอื่น
+
+ใช้ Zsh เป็น shell หลัก Fuzzel เป็น launcher และ Thunar เป็น file manager GUI
+การเพิ่มเครื่องมือไม่จำเป็นต้องเพิ่ม abstraction หรือ module ใหม่ทุกครั้ง

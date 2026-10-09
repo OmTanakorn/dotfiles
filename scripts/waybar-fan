@@ -4,6 +4,10 @@
 # ==============================================================================
 
 set -euo pipefail
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
+# shellcheck source=lib/power.sh
+source "$REPO_DIR/lib/power.sh"
 
 get_device_model() {
     local model=""
@@ -18,28 +22,7 @@ get_device_model() {
     [ -n "$model" ] && echo "$model" || echo "Linux System"
 }
 
-get_power_profile() {
-    if command -v powerprofilesctl >/dev/null 2>&1; then
-        local p
-        p="$(powerprofilesctl get 2>/dev/null || echo "")"
-        if [ -n "$p" ]; then
-            echo "$p"
-            return
-        fi
-    fi
-    if [ -f "/sys/firmware/acpi/platform_profile" ]; then
-        local p
-        p="$(cat /sys/firmware/acpi/platform_profile 2>/dev/null || echo "")"
-        case "$p" in
-            performance) echo "performance" ;;
-            balanced) echo "balanced" ;;
-            low-power | quiet) echo "power-saver" ;;
-            *) [ -n "$p" ] && echo "$p" || echo "balanced" ;;
-        esac
-        return
-    fi
-    echo "balanced"
-}
+get_power_profile() { power_get; }
 
 get_cpu_governor_info() {
     local gov="" epp=""
@@ -193,93 +176,7 @@ set_fan_speed() {
 }
 
 apply_mode() {
-    local target="$1"
-    local notify_title=""
-    local notify_body=""
-    local external_fan_control=false
-    nbfc_active && external_fan_control=true
-
-    case "$target" in
-        max | boost | performance | perf)
-            # 1. power-profiles-daemon
-            if command -v powerprofilesctl >/dev/null 2>&1; then
-                powerprofilesctl set performance 2>/dev/null || true
-            fi
-            # 2. direct platform_profile if accessible
-            if [ -w "/sys/firmware/acpi/platform_profile" ]; then
-                echo "performance" >/sys/firmware/acpi/platform_profile 2>/dev/null || true
-            fi
-            # 3. MSI EC sysfs if available
-            if [ "$external_fan_control" = false ] && [ -w "/sys/devices/platform/msi-ec/cooler_boost" ]; then
-                echo "on" >"/sys/devices/platform/msi-ec/cooler_boost" 2>/dev/null || true
-                echo "turbo" >"/sys/devices/platform/msi-ec/shift_mode" 2>/dev/null || true
-            fi
-            # 4. ASUS ROG if available
-            if command -v asusctl >/dev/null 2>&1; then
-                asusctl profile -P Performance 2>/dev/null || true
-            fi
-
-            notify_title="Performance Mode"
-            notify_body="High performance TDP & aggressive cooling activated"
-            ;;
-
-        balanced | auto | normal | default)
-            # 1. power-profiles-daemon
-            if command -v powerprofilesctl >/dev/null 2>&1; then
-                powerprofilesctl set balanced 2>/dev/null || true
-            fi
-            # 2. direct platform_profile if accessible
-            if [ -w "/sys/firmware/acpi/platform_profile" ]; then
-                echo "balanced" >/sys/firmware/acpi/platform_profile 2>/dev/null || true
-            fi
-            # 3. MSI EC sysfs if available
-            if [ "$external_fan_control" = false ] && [ -w "/sys/devices/platform/msi-ec/cooler_boost" ]; then
-                echo "off" >"/sys/devices/platform/msi-ec/cooler_boost" 2>/dev/null || true
-                echo "auto" >"/sys/devices/platform/msi-ec/fan_mode" 2>/dev/null || true
-                echo "comfort" >"/sys/devices/platform/msi-ec/shift_mode" 2>/dev/null || true
-            fi
-            # 4. ASUS ROG if available
-            if command -v asusctl >/dev/null 2>&1; then
-                asusctl profile -P Balanced 2>/dev/null || true
-            fi
-
-            notify_title="Balanced Mode"
-            notify_body="Standard power profile & dynamic auto fan activated"
-            ;;
-
-        silent | quiet | saver | power-saver | eco | low-power)
-            # 1. power-profiles-daemon
-            if command -v powerprofilesctl >/dev/null 2>&1; then
-                powerprofilesctl set power-saver 2>/dev/null || true
-            fi
-            # 2. direct platform_profile if accessible
-            if [ -w "/sys/firmware/acpi/platform_profile" ]; then
-                echo "low-power" >/sys/firmware/acpi/platform_profile 2>/dev/null || true
-            fi
-            # 3. MSI EC sysfs if available
-            if [ "$external_fan_control" = false ] && [ -w "/sys/devices/platform/msi-ec/cooler_boost" ]; then
-                echo "off" >"/sys/devices/platform/msi-ec/cooler_boost" 2>/dev/null || true
-                echo "silent" >"/sys/devices/platform/msi-ec/fan_mode" 2>/dev/null || true
-                echo "eco" >"/sys/devices/platform/msi-ec/shift_mode" 2>/dev/null || true
-            fi
-            # 4. ASUS ROG if available
-            if command -v asusctl >/dev/null 2>&1; then
-                asusctl profile -P Quiet 2>/dev/null || true
-            fi
-
-            notify_title="Power-Saver Mode"
-            notify_body="Quiet cooling & energy saving profile activated"
-            ;;
-
-        *)
-            echo "Unknown mode: $target" >&2
-            return 1
-            ;;
-    esac
-
-    if command -v notify-send >/dev/null 2>&1 && [ -n "$notify_title" ]; then
-        notify-send -a "Power & Fan" -i "preferences-system-power" "$notify_title" "$notify_body"
-    fi
+    "$REPO_DIR/scripts/powerctl" "$1"
 }
 
 get_status() {

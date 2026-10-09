@@ -14,7 +14,9 @@ if [[ -d "$HOME/Workspace/bin" && ":$PATH:" != *":$HOME/Workspace/bin:"* ]]; the
     export PATH="$HOME/Workspace/bin:$PATH"
 fi
 
-LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/waybar-watchdog.lock"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/dotfiles-$UID}"
+mkdir -p "$RUNTIME_DIR"
+LOCK_FILE="$RUNTIME_DIR/waybar-watchdog.lock"
 
 exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
@@ -22,8 +24,9 @@ if ! flock -n 9; then
     exit 0
 fi
 
-if [ -f "$HOME/.config/hypr/waybar-fix.so" ]; then
-    export LD_PRELOAD="$HOME/.config/hypr/waybar-fix.so${LD_PRELOAD:+:$LD_PRELOAD}"
+WAYBAR_FIX="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/build/waybar-fix.so"
+if [ -f "$WAYBAR_FIX" ]; then
+    export LD_PRELOAD="$WAYBAR_FIX${LD_PRELOAD:+:$LD_PRELOAD}"
 fi
 
 stopping=0

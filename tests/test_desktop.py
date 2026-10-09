@@ -1,0 +1,106 @@
+"""Regression checks for desktop helpers using isolated command adapters."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+class DesktopTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.env = dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ['PATH'],
+                        XDG_RUNTIME_DIR=str(self.root), TEST_ROOT=str(self.root))
+        self.mock('notify-send', 'printf "%s\\n" "$*" >> "$TEST_ROOT/notifications"')
+
+    def mock(self, name, body):
+        path = self.root / name
+        path.write_text('#!/usr/bin/env bash\n' + body + '\n')
+        path.chmod(0o755)
+
+    def run_script(self, name, *args):
+        return subprocess.run([str(REPO / 'scripts' / name), *args],
+                              env=self.env, capture_output=True, text=True)
+
+    def test_failed_recording_does_not_report_saved(self):
+        self.mock('xdg-user-dir', 'printf "%s\\n" "$TEST_ROOT"')
+        self.mock('wf-recorder', 'exit 1')
+        result = self.run_script('screen-record', 'fullscreen')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn('recording saved', (self.root / 'notifications').read_text())
+        self.assertFalse((self.root / 'screen-record.pid').exists())
+
+    def test_successful_recording_reports_existing_file(self):
+        self.mock('xdg-user-dir', 'printf "%s\\n" "$TEST_ROOT"')
+        self.mock('wf-recorder', 'while [[ "$1" != -f ]]; do shift; done; printf video > "$2"')
+        self.assertEqual(self.run_script('screen-record', 'fullscreen').returncode, 0)
+        self.assertIn('recording saved', (self.root / 'notifications').read_text())
+        self.assertEqual(len(list((self.root / 'Recordings').glob('*.mkv'))), 1)
+
+    def test_failed_vpn_does_not_report_success(self):
+        self.mock('nmcli', """
+case "$*" in
+  *NAME,TYPE,ACTIVE*) echo 'Work VPN:vpn:no' ;;
+  *WIFI*) echo disabled ;;
+  'connection up '*) exit 1 ;;
+esac""")
+        self.mock('fuzzel', 'head -n 1')
+        self.run_script('network-menu')
+        notices = (self.root / 'notifications').read_text()
+        self.assertIn('VPN Failed', notices)
+        self.assertNotIn('VPN Updated', notices)
+
+    def test_vpn_name_with_spaces_and_colon(self):
+        self.mock('nmcli', '''
+case "$*" in
+  *NAME,TYPE,ACTIVE*) printf 'Work VPN\\\\: EU:vpn:no\\n' ;;
+  *WIFI*) echo disabled ;;
+  'connection up '*) printf '%s' "$3" > "$TEST_ROOT/selected" ;;
+esac''')
+        self.mock('fuzzel', 'head -n 1')
+        self.assertEqual(self.run_script('network-menu').returncode, 0)
+        self.assertEqual((self.root / 'selected').read_text(), 'Work VPN: EU')
+
+    def test_wifi_ssid_with_colon_and_backslash(self):
+        self.mock('nmcli', '''
+case "$*" in
+  *WIFI*) echo enabled ;;
+  *IN-USE,SSID,SIGNAL,SECURITY*) printf ':Office\\\\:Lab\\\\\\\\Guest:80:--\\n' ;;
+  'device wifi connect '*) printf '%s' "$4" > "$TEST_ROOT/selected" ;;
+esac''')
+        self.mock('fuzzel', '''
+if [[ "$*" == *'Wi-Fi:'* ]]; then head -n 1; else
+    cat >/dev/null; echo 'Scan & Connect to Wi-Fi'
+fi''')
+        self.assertEqual(self.run_script('network-menu').returncode, 0)
+        self.assertEqual((self.root / 'selected').read_text(), 'Office:Lab\\Guest')
+
+    def test_waybar_command_buffer_has_no_terminator(self):
+        source = self.root / 'probe.c'
+        source.write_text('''#define write probe_write
+#define send probe_send
+#include "''' + str(REPO / '.config/hypr/waybar-fix.c') + '''"
+#include <stdlib.h>
+int main(void) {
+    const char *commands[] = {"dispatch workspace 1",
+        "dispatch focusworkspaceoncurrentmonitor 2"};
+    for (int i = 0; i < 2; ++i) {
+        size_t n = strlen(commands[i]);
+        char *p = malloc(n), out[512];
+        memcpy(p, commands[i], n);
+        int result = transform_cmd(p, n, out, sizeof(out));
+        free(p);
+        if (result <= 0 || !strstr(out, i == 0 ? "\\\"1\\\"" : "\\\"2\\\"")) return 1;
+    }
+    return 0;
+}
+''')
+        binary = self.root / 'probe'
+        subprocess.run(['gcc', '-fsanitize=address', '-g', str(source), '-ldl',
+                        '-o', str(binary)], check=True)
+        result = subprocess.run([str(binary)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)

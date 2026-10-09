@@ -9,6 +9,8 @@ readonly REPO_DIR
 
 if (($# == 0)); then
     categories=(core dev desktop)
+elif [ "$#" -eq 1 ] && [ "$1" = all ]; then
+    categories=(core dev desktop)
 else
     categories=("$@")
 fi

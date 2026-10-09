@@ -11,13 +11,11 @@
 | **OS / Base Distro** | Fedora Linux | **CachyOS (Arch Linux)** | ใช้ต่อได้ ประสิทธิภาพควรวัดกับ workload จริง ไม่ควรสรุปจากชื่อ distro/kernel อย่างเดียว |
 | **Compositor / WM** | Hyprland | **Hyprland 0.56 + Lua config** | Lua เป็นรูปแบบ config หลักของ Hyprland รุ่นใหม่แล้ว |
 | **Hyprland Plugins** | `borders-plus-plus` | **GloView ทำงานอยู่**; `borders-plus-plus` ถูก enable ใน hyprpm แต่ยังไม่ถูก load | รอ/ตรวจ plugin build ที่ตรงกับ Hyprland 0.56 ก่อนใช้งานจริง |
-| **Status Bar & Widgets** | **Quickshell** | **Waybar** | Waybar ใช้งานครบแล้ว; ทดลอง Quickshell เป็น dashboard แยกก่อน ไม่ต้องรีบแทน bar |
-| **Control Dashboard** | Quickshell Dashboard | ไม่มี dashboard รวม | เป็นงานทดลองลำดับถัดไป ถ้าต้องการ media/sliders/animation ในแผงเดียว |
-| **App Launcher** | Rofi | **Fuzzel + Rofi + Nwg-drawer** | มีหลายแบบอยู่แล้ว ไม่จำเป็นต้องเพิ่ม |
+| **App Launcher** | Rofi | **Fuzzel** | ใช้ launcher เดียวสำหรับแอปและเมนู |
 | **Terminal** | Alacritty / Ghostty | **Kitty** | ใช้ต่อได้ รองรับ image protocol และ integration ครบ |
-| **Shell & Prompt** | Zsh | **Zsh + Fish + Starship** | ใช้ Starship เป็น prompt กลางได้ดี |
+| **Shell & Prompt** | Zsh | **Zsh + Starship** | ใช้ Starship เป็น prompt กลางได้ดี |
 | **Code Editor** | Neovim / NvChad | **Zed (`zeditor`)** | แก้ `SUPER+C` ให้เรียกคำสั่งที่ติดตั้งจริงแล้ว |
-| **File Manager** | Yazi + GUI file manager | **Thunar + Yazi** | `SUPER+E` เปิด GUI และ `SUPER+SHIFT+E` เปิด Yazi ใน Kitty |
+| **File Manager** | Yazi + GUI file manager | **Thunar + Yazi** | `SUPER+E` เปิด Thunar; ใช้ `yy` เมื่อต้องการ Yazi |
 | **Notification** | Mako | **Mako** | ใช้ตัวเดียวกัน |
 | **System Monitor** | Btop + Bpytop | **Btop** | เพียงพอแล้ว |
 | **Display / Monitor Management** | Hyprland output config | **Hyprland + Kanshi + Nwg-displays** | รองรับหลายจออยู่แล้ว; หมวดนี้ไม่ใช่ Display Manager/Login Manager |
@@ -35,11 +33,11 @@
 
 ## ✅ สิ่งที่ทำแล้วใน Dotfiles ชุดนี้
 
-### 1. Zed และ Yazi keybindings
+### 1. Zed และ File Manager
 
 - `SUPER + C` เปิด Zed ด้วยคำสั่ง `zeditor`
 - `SUPER + E` เปิด GUI file manager
-- `SUPER + SHIFT + E` เปิด `yazi` ใน Kitty
+- `SUPER + E` เปิด Thunar; `yy` เปิด Yazi จาก shell เมื่อต้องการ
 
 ### 2. OCR ภาษาไทยและอังกฤษ
 
@@ -91,14 +89,6 @@ exec zsh
 ---
 
 ## 🧪 สิ่งที่ยังเป็นงานทดลอง
-
-### Quickshell Dashboard
-
-ทำแล้วเป็นเวอร์ชันแรก (`.config/quickshell/dashboard/shell.qml`, เปิดด้วย `SUPER + N` ผ่านสคริปต์ `dashboard`) แยกจาก Waybar ตามแผนเดิม ใช้ native Quickshell services (`Mpris`, `Pipewire`, `UPower`) แทนการ shell out ไปเรียก `playerctl`/`wpctl` เพื่อให้ค่า reactive และไม่ poll
-
-มีอยู่: media controls (play/pause/prev/next), volume slider + mute, battery %, ปุ่มลัด theme toggle / network menu / lock / power menu
-
-ยังไม่ทำ: power-profile toggle (ตั้งใจไม่ผูกกับ `waybar-fan` เพื่อไม่ให้ conflict), brightness slider (เครื่องนี้ยังไม่พบ `brightnessctl` ติดตั้ง), animation/transition ตอนเปิด-ปิด — ควรลองใช้งานจริงสักพักก่อนค่อยเพิ่ม เมื่อฟีเจอร์นิ่งแล้วจึงค่อยพิจารณาย้าย bar
 
 ### borders-plus-plus
 

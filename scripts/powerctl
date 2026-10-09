@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Public power interface. battery-saver owns both manual and automatic policy.
+set -euo pipefail
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
+# shellcheck source=lib/power.sh
+source "$REPO_DIR/lib/power.sh"
+case "${1:-status}" in
+    status) power_get ;;
+    auto) exec "$REPO_DIR/scripts/battery-saver" auto ;;
+    performance | balanced | power-saver) exec "$REPO_DIR/scripts/battery-saver" profile "$1" ;;
+    *)
+        echo 'Usage: powerctl {status|auto|performance|balanced|power-saver}' >&2
+        exit 2
+        ;;
+esac

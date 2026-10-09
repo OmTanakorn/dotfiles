@@ -48,8 +48,16 @@ detect_from_dmi() {
     printf '%s' "$combined" | slugify
 }
 
+validate_id() {
+    [[ "$1" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || {
+        echo "host-id: invalid id: $1 (use lowercase letters, numbers, hyphens or underscores)" >&2
+        return 2
+    }
+}
+
 resolve() {
     if [ -n "${DOTFILES_HOST:-}" ]; then
+        validate_id "$DOTFILES_HOST" || return
         printf '%s\n' "$DOTFILES_HOST"
         return
     fi
@@ -58,6 +66,7 @@ resolve() {
         local pinned
         pinned="$(tr -d '\n\r' <"$ALIAS_FILE")"
         if [ -n "$pinned" ]; then
+            validate_id "$pinned" || return
             printf '%s\n' "$pinned"
             return
         fi
@@ -85,6 +94,7 @@ case "${1:-}" in
             echo "usage: host-id --pin ID" >&2
             exit 1
         }
+        validate_id "$2"
         mkdir -p "$(dirname "$ALIAS_FILE")"
         printf '%s\n' "$2" >"$ALIAS_FILE"
         echo "Pinned host id: $2 ($ALIAS_FILE)"

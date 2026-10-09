@@ -50,32 +50,28 @@ check_link() {
     fi
 }
 
+DOTFILES_DIR="$REPO_DIR"
+# shellcheck source=lib/dotfiles.sh
+source "$REPO_DIR/lib/dotfiles.sh"
+
 host_id="$("$REPO_DIR/scripts/host-id")"
 
 printf 'Dotfiles doctor: %s\n\n' "$REPO_DIR"
 
 printf 'Core Commands:\n'
-for command_name in git jq zsh fish starship hyprctl waybar kitty fuzzel mako grim slurp swappy wl-copy; do
+for command_name in git jq zsh starship hyprctl waybar kitty fuzzel mako grim slurp swappy wl-copy powerprofilesctl checkupdates xdg-user-dir; do
     check_command "$command_name"
 done
 
 printf '\nOptional / Developer Commands:\n'
-for command_name in atuin delta easyeffects lazygit luac mise node pre-commit quickshell shellcheck shfmt stylua tesseract uv watchexec yq; do
+for command_name in brightnessctl hyprpicker wf-recorder atuin delta easyeffects lazygit luac mise node pre-commit shellcheck shfmt stylua tesseract uv watchexec yq; do
     check_command "$command_name" optional
 done
 
 printf '\nConfiguration Symlinks:\n'
-check_link "$HOME/.config/hypr" "$REPO_DIR/.config/hypr"
-check_link "$HOME/.config/waybar" "$REPO_DIR/.config/waybar"
-check_link "$HOME/.config/kitty" "$REPO_DIR/.config/kitty"
-check_link "$HOME/.config/fuzzel" "$REPO_DIR/.config/fuzzel"
-check_link "$HOME/.config/mako" "$REPO_DIR/.config/mako"
-check_link "$HOME/.config/zed" "$REPO_DIR/.config/zed"
-check_link "$HOME/.config/atuin" "$REPO_DIR/.config/atuin"
-check_link "$HOME/.config/quickshell" "$REPO_DIR/.config/quickshell"
-check_link "$HOME/.config/easyeffects" "$REPO_DIR/.config/easyeffects"
-check_link "$HOME/.zshrc" "$REPO_DIR/shell/.zshrc"
-check_link "$HOME/.zprofile" "$REPO_DIR/shell/.zprofile"
+while IFS='|' read -r source destination; do
+    check_link "$destination" "$(readlink -f "$source")"
+done < <(dotfiles_links)
 
 printf '\nHost Layer (%s):\n' "$host_id"
 if [ -d "$REPO_DIR/hosts/$host_id" ]; then
@@ -83,31 +79,13 @@ if [ -d "$REPO_DIR/hosts/$host_id" ]; then
 else
     fail "hosts/$host_id missing (cp -r hosts/_template hosts/$host_id)"
 fi
-check_link "$HOME/.config/waybar/host.jsonc" "$REPO_DIR/hosts/$host_id/waybar.jsonc"
-check_link "$HOME/.config/kanshi/config" "$REPO_DIR/hosts/$host_id/kanshi"
-check_link "$REPO_DIR/.config/hypr/hosts" "$REPO_DIR/hosts"
-
-printf '\nScript Symlinks in ~/.local/bin:\n'
-check_link "$HOME/.local/bin/audio-switch" "$REPO_DIR/scripts/audio-switch"
-check_link "$HOME/.local/bin/battery-saver" "$REPO_DIR/scripts/battery-saver"
-check_link "$HOME/.local/bin/dashboard" "$REPO_DIR/scripts/dashboard"
-check_link "$HOME/.local/bin/dotfiles-doctor" "$REPO_DIR/scripts/doctor.sh"
-check_link "$HOME/.local/bin/hotkey-cheatsheet" "$REPO_DIR/scripts/hotkey-cheatsheet"
-check_link "$HOME/.local/bin/dotfiles-host-id" "$REPO_DIR/scripts/host-id"
-check_link "$HOME/.local/bin/install-dotfiles-packages" "$REPO_DIR/scripts/install-packages.sh"
-check_link "$HOME/.local/bin/mise-project-init" "$REPO_DIR/scripts/mise-project-init"
-check_link "$HOME/.local/bin/network-menu" "$REPO_DIR/scripts/network-menu"
-check_link "$HOME/.local/bin/ocr-snip" "$REPO_DIR/scripts/ocr-snip"
-check_link "$HOME/.local/bin/powermenu" "$REPO_DIR/scripts/powermenu"
-check_link "$HOME/.local/bin/setup-dev-tools" "$REPO_DIR/scripts/setup-dev-tools.sh"
-check_link "$HOME/.local/bin/smart-snip" "$REPO_DIR/scripts/smart-snip"
-check_link "$HOME/.local/bin/theme-switcher" "$REPO_DIR/scripts/theme-switcher.sh"
-check_link "$HOME/.local/bin/waybar" "$REPO_DIR/scripts/waybar"
-check_link "$HOME/.local/bin/waybar-fan" "$REPO_DIR/scripts/waybar-fan"
+check_link "$CONFIG_DIR/waybar/host.jsonc" "$REPO_DIR/hosts/$host_id/waybar.jsonc"
+check_link "$CONFIG_DIR/kanshi/config" "$REPO_DIR/hosts/$host_id/kanshi"
+check_link "$CONFIG_DIR/hypr/hosts" "$REPO_DIR/hosts"
 
 printf '\nConfiguration Syntax:\n'
 bash_ok=0
-for bash_file in "$REPO_DIR/install.sh" "$REPO_DIR"/scripts/* "$REPO_DIR/shell/.bashrc"; do
+for bash_file in "$REPO_DIR/install.sh" "$REPO_DIR"/scripts/* "$REPO_DIR"/lib/*.sh "$REPO_DIR/shell/.bashrc"; do
     bash -n "$bash_file" || bash_ok=1
 done
 if [ "$bash_ok" -eq 0 ]; then
@@ -122,22 +100,10 @@ else
     fail "Zsh syntax"
 fi
 
-if fish -n "$REPO_DIR/.config/fish/config.fish"; then
-    pass "Fish syntax"
+if python "$REPO_DIR/lib/config_check.py"; then
+    pass "JSONC configuration and host workspace agreement"
 else
-    fail "Fish syntax"
-fi
-
-# The Waybar configs are JSONC: drop whole-line // comments before handing them
-# to jq, which only speaks strict JSON.
-jsonc_ok=0
-for jsonc_file in "$REPO_DIR/.config/waybar/config.jsonc" "$REPO_DIR"/hosts/*/waybar.jsonc; do
-    sed 's|^[[:space:]]*//.*$||' "$jsonc_file" | jq empty || jsonc_ok=1
-done
-if [ "$jsonc_ok" -eq 0 ] && jq empty "$REPO_DIR/.config/zed/settings.json" "$REPO_DIR/.config/zed/tasks.json"; then
-    pass "JSON configuration"
-else
-    fail "JSON configuration"
+    fail "JSONC configuration or host workspace agreement"
 fi
 
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
@@ -162,6 +128,15 @@ if command -v delta >/dev/null 2>&1; then
         pass "Git Delta pager"
     else
         warn "Delta is installed but Git is not configured; run setup-dev-tools"
+    fi
+fi
+
+# These portals provide screen sharing to browsers and desktop applications.
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v systemctl >/dev/null 2>&1; then
+    if systemctl --user is-active --quiet xdg-desktop-portal-hyprland.service; then
+        pass "Hyprland screen-sharing portal"
+    else
+        warn "Hyprland screen-sharing portal is inactive or failed"
     fi
 fi
 

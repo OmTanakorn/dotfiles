@@ -8,7 +8,7 @@ A warm, non-glare, eye-friendly light aesthetic inspired by **Rumda Light** (War
 
 | Token | Hex | Element Role | Visual Reference |
 | :--- | :--- | :--- | :--- |
-| `bg.canvas` | `#F4EFEA` | Main window background (Kitty, Hyprland canvas, Rofi window) | Rumda Warm Sand Paper Base |
+| `bg.canvas` | `#F4EFEA` | Main window background (Kitty, Hyprland canvas, Fuzzel window) | Rumda Warm Sand Paper Base |
 | `bg.surface` | `#E8DFD7` | Card / Module surface (Waybar pills, Mako notification cards, Drawer input) | Warm Cream Parchment |
 | `bg.hover` | `#D8CBC0` | Active selection, hovered modules & buttons | Warm Taupe Selection |
 | `border.subtle`| `#C8B9AC` | Inactive dividers and subtle borders | Warm Muted Border |

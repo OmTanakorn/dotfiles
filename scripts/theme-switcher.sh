@@ -1,148 +1,82 @@
 #!/usr/bin/env bash
-# ==============================================================================
-# Tanakorn's Dynamic Theme Switcher: Rumda Dark ⇄ Rumda Light (Rainy Palette)
-# ==============================================================================
-
-set -e
-
+# Render active themes outside the checkout; only theme sources live in Git.
+set -euo pipefail
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 DOTFILES_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
-STATE_FILE="$HOME/.config/current_theme"
+# shellcheck source=lib/dotfiles.sh
+source "$DOTFILES_DIR/lib/dotfiles.sh"
+STATE_FILE="$THEME_DIR/current"
+LEGACY_STATE="$CONFIG_DIR/current_theme"
+mkdir -p "$THEME_DIR"
+exec 9>"$THEME_DIR/lock"
+flock 9
 
-activate_file() {
-    local source_file="$1"
-    local active_file="$2"
-
-    if ! cmp -s "$source_file" "$active_file"; then
-        cp "$source_file" "$active_file"
-    fi
-}
-
-# Current state or default to dark
-CURRENT_THEME="dark"
-if [ -f "$STATE_FILE" ]; then
-    CURRENT_THEME="$(tr -d '[:space:]' <"$STATE_FILE")"
+CURRENT_THEME=dark
+if [ -r "$STATE_FILE" ]; then
+    CURRENT_THEME="$(cat "$STATE_FILE")"
+elif [ -r "$LEGACY_STATE" ]; then
+    CURRENT_THEME="$(tr -d '[:space:]' <"$LEGACY_STATE")"
 fi
-if [ "$CURRENT_THEME" != "dark" ] && [ "$CURRENT_THEME" != "light" ]; then
-    CURRENT_THEME="dark"
-fi
-
-ACTION="${1:-toggle}"
-
-case "$ACTION" in
-    light)
-        TARGET="light"
-        ;;
-    dark)
-        TARGET="dark"
-        ;;
-    toggle)
-        if [ "$CURRENT_THEME" = "light" ]; then
-            TARGET="dark"
-        else
-            TARGET="light"
-        fi
-        ;;
+case "$CURRENT_THEME" in dark | light) ;; *) CURRENT_THEME=dark ;; esac
+case "${1:-toggle}" in
+    dark | light) TARGET="$1" ;;
+    toggle) [ "$CURRENT_THEME" = light ] && TARGET=dark || TARGET=light ;;
+    restore) TARGET="$CURRENT_THEME" ;;
     status)
-        echo "Current theme: $CURRENT_THEME"
+        printf 'Current theme: %s\n' "$CURRENT_THEME"
         exit 0
         ;;
     *)
-        echo "Usage: $0 {dark|light|toggle|status}"
-        exit 1
+        echo "Usage: theme-switcher {dark|light|toggle|restore|status} [--no-reload]" >&2
+        exit 2
         ;;
 esac
-
-echo "Applying $TARGET theme..."
-
-# 1. Kitty Terminal Theme
-if [ -f "$DOTFILES_DIR/.config/kitty/themes/rumda-$TARGET.conf" ]; then
-    activate_file "$DOTFILES_DIR/.config/kitty/themes/rumda-$TARGET.conf" "$DOTFILES_DIR/.config/kitty/current-theme.conf"
-    # Live reload Kitty
-    pkill -SIGUSR1 kitty 2>/dev/null || true
+[ $# -le 2 ] && { [ $# -lt 2 ] || [ "$2" = --no-reload ]; } || exit 2
+# Atomic replacement keeps readers from seeing partial config files.
+activate_file() {
+    local source="$1" destination="$THEME_DIR/$2"
+    mkdir -p "$(dirname "$destination")"
+    cp "$source" "$destination.tmp"
+    mv -f "$destination.tmp" "$destination"
+}
+activate_file "$DOTFILES_DIR/.config/kitty/themes/rumda-$TARGET.conf" kitty/current-theme.conf
+activate_file "$DOTFILES_DIR/.config/waybar/themes/style-$TARGET.css" waybar/style.css
+activate_file "$DOTFILES_DIR/.config/fuzzel/themes/fuzzel-$TARGET.ini" fuzzel/fuzzel.ini
+activate_file "$DOTFILES_DIR/.config/mako/themes/config-$TARGET" mako/config
+activate_file "$DOTFILES_DIR/.config/starship-themes/starship-$TARGET.toml" starship.toml
+# Btop writes preferences on exit. Preserve them while changing only its theme.
+if [ ! -f "$THEME_DIR/btop/btop.conf" ]; then
+    btop_seed="$DOTFILES_DIR/.config/btop/btop.conf"
+    [ ! -f "$CONFIG_DIR/btop/btop.conf" ] || btop_seed="$CONFIG_DIR/btop/btop.conf"
+    activate_file "$btop_seed" btop/btop.conf
 fi
+sed "s/color_theme = .*/color_theme = \"rainy-$TARGET\"/" "$THEME_DIR/btop/btop.conf" >"$THEME_DIR/btop/btop.conf.tmp"
+mv -f "$THEME_DIR/btop/btop.conf.tmp" "$THEME_DIR/btop/btop.conf"
+for gtk in gtk-3.0 gtk-4.0; do
+    mkdir -p "$THEME_DIR/$gtk"
+    printf '@import url("%s");\n' "$CONFIG_DIR/gtk-3.0/themes/gtk-$TARGET.css" >"$THEME_DIR/$gtk/gtk.css.tmp"
+    mv -f "$THEME_DIR/$gtk/gtk.css.tmp" "$THEME_DIR/$gtk/gtk.css"
+done
+printf '%s\n' "$TARGET" >"$STATE_FILE.tmp"
+mv -f "$STATE_FILE.tmp" "$STATE_FILE"
 
-# 2. Waybar Theme
-if [ -f "$DOTFILES_DIR/.config/waybar/themes/style-$TARGET.css" ]; then
-    activate_file "$DOTFILES_DIR/.config/waybar/themes/style-$TARGET.css" "$DOTFILES_DIR/.config/waybar/style.css"
-    # Live reload Waybar. If it is not up yet, start the watchdog wrapper; its
-    # flock guard makes a redundant start a no-op rather than a second bar.
-    if pgrep -x waybar >/dev/null 2>&1; then
-        pkill -SIGUSR2 -x waybar || true
+if [ "${2:-}" != --no-reload ]; then
+    pkill -SIGUSR1 -x kitty 2>/dev/null || true
+    pkill -SIGUSR2 -x waybar 2>/dev/null || true
+    makoctl reload >/dev/null 2>&1 || true
+    if [ "$TARGET" = light ]; then
+        active="rgba(8E86C6ff) rgba(6E64A6ff) 45deg"
+        inactive="rgba(C8B9ACff)"
+        gtk_theme=Adwaita
     else
-        nohup "$HOME/.local/bin/waybar" </dev/null >/dev/null 2>&1 &
+        active="rgba(9890D0ff) rgba(817BBEff) 45deg"
+        inactive="rgba(423E63ff)"
+        gtk_theme=Adwaita-dark
     fi
+    hyprctl keyword general:col.active_border "$active" >/dev/null 2>&1 || true
+    hyprctl keyword general:col.inactive_border "$inactive" >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface color-scheme "prefer-$TARGET" >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface gtk-theme "$gtk_theme" >/dev/null 2>&1 || true
+    notify-send "Theme" "Switched to $TARGET" -u low >/dev/null 2>&1 || true
 fi
-
-# 3. Rofi Theme
-if [ -f "$DOTFILES_DIR/.config/rofi/themes/rumda-$TARGET.rasi" ]; then
-    ln -sfn "themes/rumda-$TARGET.rasi" "$DOTFILES_DIR/.config/rofi/colors.rasi"
-fi
-
-# 4. Fuzzel Launcher Theme
-if [ -f "$DOTFILES_DIR/.config/fuzzel/themes/fuzzel-$TARGET.ini" ]; then
-    activate_file "$DOTFILES_DIR/.config/fuzzel/themes/fuzzel-$TARGET.ini" "$DOTFILES_DIR/.config/fuzzel/fuzzel.ini"
-fi
-
-# 5. Mako Notification Daemon Theme
-if [ -f "$DOTFILES_DIR/.config/mako/themes/config-$TARGET" ]; then
-    activate_file "$DOTFILES_DIR/.config/mako/themes/config-$TARGET" "$DOTFILES_DIR/.config/mako/config"
-    makoctl reload </dev/null >/dev/null 2>&1 || true
-fi
-
-# 6. Btop Resource Monitor Theme
-if [ -f "$DOTFILES_DIR/.config/btop/btop.conf" ]; then
-    sed -i "s/color_theme = .*/color_theme = \"rainy-$TARGET\"/" "$DOTFILES_DIR/.config/btop/btop.conf"
-fi
-
-# 7. Nwg-drawer Theme
-if [ -f "$DOTFILES_DIR/.config/nwg-drawer/themes/drawer-$TARGET.css" ]; then
-    activate_file "$DOTFILES_DIR/.config/nwg-drawer/themes/drawer-$TARGET.css" "$DOTFILES_DIR/.config/nwg-drawer/drawer.css"
-fi
-
-# 8. Starship Shell Prompt Theme
-if [ -f "$DOTFILES_DIR/.config/starship-themes/starship-$TARGET.toml" ]; then
-    activate_file "$DOTFILES_DIR/.config/starship-themes/starship-$TARGET.toml" "$DOTFILES_DIR/.config/starship.toml"
-fi
-
-# 9. Hyprland Border Colors (live only; the source config stays untouched)
-if [ "$TARGET" = "light" ]; then
-    hyprctl keyword general:col.active_border "rgba(8E86C6ff) rgba(6E64A6ff) 45deg" </dev/null >/dev/null 2>&1 || true
-    hyprctl keyword general:col.inactive_border "rgba(C8B9ACff)" </dev/null >/dev/null 2>&1 || true
-else
-    hyprctl keyword general:col.active_border "rgba(9890D0ff) rgba(817BBEff) 45deg" </dev/null >/dev/null 2>&1 || true
-    hyprctl keyword general:col.inactive_border "rgba(423E63ff)" </dev/null >/dev/null 2>&1 || true
-fi
-
-# 10. System-Wide Color Scheme (XDG Portal, GTK 3/4, Browsers, VSCode, Electron)
-if [ "$TARGET" = "light" ]; then
-    # FreeDesktop & GNOME Portal (Broadcasts to Firefox, Chrome, Brave, VSCode, Discord, etc.)
-    gsettings set org.gnome.desktop.interface color-scheme 'prefer-light' </dev/null >/dev/null 2>&1 || true
-    dconf write /org/gnome/desktop/interface/color-scheme "'prefer-light'" </dev/null >/dev/null 2>&1 || true
-    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita' </dev/null >/dev/null 2>&1 || true
-
-    # GTK 3 & GTK 4 Palettes & Settings
-    if [ -f "$DOTFILES_DIR/.config/gtk-3.0/themes/gtk-light.css" ]; then
-        echo '@import "themes/gtk-light.css";' >"$DOTFILES_DIR/.config/gtk-3.0/gtk.css"
-        echo '@import "../gtk-3.0/themes/gtk-light.css";' >"$DOTFILES_DIR/.config/gtk-4.0/gtk.css"
-    fi
-else
-    # FreeDesktop & GNOME Portal
-    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' </dev/null >/dev/null 2>&1 || true
-    dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'" </dev/null >/dev/null 2>&1 || true
-    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' </dev/null >/dev/null 2>&1 || true
-
-    # GTK 3 & GTK 4 Palettes & Settings
-    if [ -f "$DOTFILES_DIR/.config/gtk-3.0/themes/gtk-dark.css" ]; then
-        echo '@import "themes/gtk-dark.css";' >"$DOTFILES_DIR/.config/gtk-3.0/gtk.css"
-        echo '@import "../gtk-3.0/themes/gtk-dark.css";' >"$DOTFILES_DIR/.config/gtk-4.0/gtk.css"
-    fi
-fi
-
-# 11. Save current state
-echo "$TARGET" >"$STATE_FILE"
-
-# 12. Send notification
-notify-send "🎨 Theme Switcher" "Switched to ${TARGET^^} Theme (System & Apps updated)" -u low -a "Theme Switcher" </dev/null >/dev/null 2>&1 || true
-
-echo "✓ Theme switched to $TARGET successfully!"
+printf 'Theme: %s\n' "$TARGET"

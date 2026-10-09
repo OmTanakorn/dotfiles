@@ -22,7 +22,6 @@ swappy
 wl-clipboard
 cliphist
 hyprshot
-nwg-drawer
 btop
 pavucontrol
 easyeffects
@@ -35,7 +34,6 @@ wireplumber
 libnotify
 networkmanager
 network-manager-applet
-quickshell
 tesseract
 tesseract-data-eng
 tesseract-data-tha
@@ -44,3 +42,13 @@ ttf-silkscreen
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
+
+# Commands used by enabled desktop features
+brightnessctl
+hyprpicker
+wf-recorder
+power-profiles-daemon
+pacman-contrib
+xdg-user-dirs
+firefox
+blueman

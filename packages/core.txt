@@ -11,6 +11,5 @@ jq
 zoxide
 starship
 zsh
-fish
 curl
 wget

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Toggle recording. A single owned process receives SIGINT to finish its file.
+set -euo pipefail
+if ! command -v wf-recorder >/dev/null 2>&1; then
+    echo 'Screen recording requires wf-recorder.' >&2
+    notify-send 'Screen recording unavailable' 'Install wf-recorder first.' || true
+    exit 1
+fi
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/dotfiles-$UID}"
+mkdir -p "$RUNTIME_DIR"
+exec 9>"$RUNTIME_DIR/screen-record.lock"
+if ! flock -n 9; then
+    if [ -r "$RUNTIME_DIR/screen-record.pid" ]; then
+        pid="$(cat "$RUNTIME_DIR/screen-record.pid")"
+        if [[ "$pid" =~ ^[0-9]+$ ]] && [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = wf-recorder ]; then
+            kill -INT "$pid"
+        fi
+    fi
+    exit 0
+fi
+case "${1:-region}" in
+    region)
+        geometry="$(slurp)" || exit 0
+        args=(-g "$geometry")
+        ;;
+    fullscreen) args=() ;;
+    audio) args=(-a) ;;
+    *)
+        echo 'Usage: screen-record {region|fullscreen|audio}' >&2
+        exit 2
+        ;;
+esac
+video_dir="$(xdg-user-dir VIDEOS)/Recordings"
+mkdir -p "$video_dir"
+recording="$video_dir/$(date +%Y%m%d-%H%M%S).mkv"
+wf-recorder "${args[@]}" -f "$recording" &
+pid=$!
+printf '%s\n' "$pid" >"$RUNTIME_DIR/screen-record.pid"
+stop() { kill -INT "$pid" 2>/dev/null || true; }
+trap stop INT TERM HUP
+trap 'rm -f "$RUNTIME_DIR/screen-record.pid"' EXIT
+status=0
+wait "$pid" || status=$?
+# A signal can interrupt wait before the recorder has finished writing.
+if kill -0 "$pid" 2>/dev/null; then
+    status=0
+    wait "$pid" || status=$?
+fi
+if [ "$status" -ne 0 ] || [ ! -s "$recording" ]; then
+    notify-send 'Screen recording failed' 'The recorder did not finish successfully.' || true
+    exit 1
+fi
+notify-send 'Screen recording saved' "$recording" || true
