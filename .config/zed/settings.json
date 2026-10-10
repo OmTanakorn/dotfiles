@@ -1,43 +1,48 @@
 {
+  "git_panel": {
+    "tree_view": true
+  },
+  "proxy": "",
+  "language_models": {
+    "opencode": {
+      "show_zen_models": true,
+    },
+  },
   "cli_default_open_behavior": "existing_window",
   "terminal": {
     "shell": {
-      "program": "zsh"
-    }
+      "program": "zsh",
+    },
   },
   "diff_view_style": "unified",
   "agent_servers": {
     "codex-acp": {
-      "type": "registry"
+      "type": "registry",
     },
     "antigravity-acp": {
       "default_config_options": {
         "mode": "yolo",
-        "model": "gemini-3.8-flash-high"
+        "model": "gemini-3.8-flash-high",
       },
-      "type": "registry"
+      "type": "registry",
     },
     "claude-acp": {
       "favorite_config_option_values": {
-        "effort": [
-          "high",
-          "medium"
-        ],
-        "model": [
-          "opus"
-        ]
+        "effort": ["high", "medium"],
+        "model": ["opus"],
       },
       "default_config_options": {
+        "model": "opus",
         "mode": "bypassPermissions",
-        "effort": "medium"
+        "effort": "high",
       },
-      "type": "registry"
-    }
+      "type": "registry",
+    },
   },
   "agent": {
     "terminal_init_command": "",
     "sandbox_permissions": {
-      "allow_unsandboxed": false
+      "allow_unsandboxed": true,
     },
     "favorite_models": [],
     "model_parameters": [],
@@ -47,15 +52,15 @@
         "terminal": {
           "always_deny": [
             {
-              "pattern": "rm -rf"
-            }
-          ]
-        }
-      }
-    }
+              "pattern": "rm -rf",
+            },
+          ],
+        },
+      },
+    },
   },
   "session": {
-    "trust_all_worktrees": false
+    "trust_all_worktrees": false,
   },
   "icon_theme": "Zed (Default)",
   "base_keymap": "VSCode",
@@ -67,19 +72,13 @@
   "theme": {
     "mode": "system",
     "light": "Gruvbox Light",
-    "dark": "Carbonfox - blurred"
+    "dark": "Carbonfox - blurred",
   },
   "tasks": {
     "variables": {},
     "enabled": true,
-    "prefer_lsp": false
+    "prefer_lsp": false,
   },
-  "ui_font_fallbacks": [
-    "IBM Plex Sans Thai",
-    "Noto Sans Thai"
-  ],
-  "buffer_font_fallbacks": [
-    "IBM Plex Sans Thai",
-    "Noto Sans Thai"
-  ]
+  "ui_font_fallbacks": ["IBM Plex Sans Thai", "Noto Sans Thai"],
+  "buffer_font_fallbacks": ["IBM Plex Sans Thai", "Noto Sans Thai"],
 }
