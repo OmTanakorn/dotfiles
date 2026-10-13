@@ -1,0 +1,9 @@
+# Additional applications installed through an AUR helper (yay or paru)
+# Nautilus context menu for opening Kitty or another terminal
+nautilus-open-any-terminal
+# Primary coding-agent workspace
+orca-ide-bin
+# Native design application
+open-design-desktop
+# ArtCraft application launcher
+artcraft-launcher

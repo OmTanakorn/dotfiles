@@ -15,12 +15,13 @@ else
     categories=("$@")
 fi
 packages=()
+aur_packages=()
 
 for category in "${categories[@]}"; do
     package_file="$REPO_DIR/packages/$category.txt"
     if [ ! -f "$package_file" ]; then
         printf 'Unknown package category: %s\n' "$category" >&2
-        printf 'Available categories: core dev desktop\n' >&2
+        printf 'Available categories: core dev desktop aur\n' >&2
         exit 2
     fi
 
@@ -28,14 +29,36 @@ for category in "${categories[@]}"; do
         case "$package_name" in
             "" | \#*) continue ;;
         esac
-        packages+=("$package_name")
+        if [ "$category" = aur ]; then
+            aur_packages+=("$package_name")
+        else
+            packages+=("$package_name")
+        fi
     done <"$package_file"
 done
 
-if ((${#packages[@]} == 0)); then
+if ((${#packages[@]} == 0 && ${#aur_packages[@]} == 0)); then
     printf 'No packages selected.\n' >&2
     exit 2
 fi
 
-printf 'Installing %d packages from: %s\n' "${#packages[@]}" "${categories[*]}"
-sudo pacman -S --needed "${packages[@]}"
+if ((${#aur_packages[@]} > 0)); then
+    if command -v yay >/dev/null 2>&1; then
+        aur_helper=yay
+    elif command -v paru >/dev/null 2>&1; then
+        aur_helper=paru
+    else
+        printf 'The aur category requires yay or paru. Install an AUR helper first.\n' >&2
+        exit 127
+    fi
+fi
+
+if ((${#packages[@]} > 0)); then
+    printf 'Installing %d repository packages from: %s\n' "${#packages[@]}" "${categories[*]}"
+    sudo pacman -S --needed "${packages[@]}"
+fi
+
+if ((${#aur_packages[@]} > 0)); then
+    printf 'Installing %d AUR packages with %s\n' "${#aur_packages[@]}" "$aur_helper"
+    "$aur_helper" -S --needed "${aur_packages[@]}"
+fi

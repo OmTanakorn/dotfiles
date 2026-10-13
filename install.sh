@@ -32,7 +32,7 @@ show_help() {
     echo ""
     echo -e "${BOLD}Options:${NC}"
     echo "  -l, --link             Symlink all configs and helper scripts (Default)"
-    echo "  -p, --packages [CAT..] Install packages (Categories: core desktop dev, or all)"
+    echo "  -p, --packages [CAT..] Install packages (core desktop dev aur; all = core desktop dev)"
     echo "  -z, --zsh              Install Oh-My-Zsh and custom plugins"
     echo "  -d, --dev              Configure dev tools (Git Delta, zdiff3, pre-commit)"
     echo "  -b, --build            Compile Hyprland helper binaries (waybar-fix.so)"
@@ -201,6 +201,16 @@ sync_links() {
 
     # 4. Per-machine layer
     link_host_layer
+
+    # Keep file associations aligned with the desktop package selection.
+    if command -v xdg-mime >/dev/null 2>&1; then
+        if command -v nautilus >/dev/null 2>&1; then
+            xdg-mime default org.gnome.Nautilus.desktop inode/directory
+        fi
+        if command -v papers >/dev/null 2>&1; then
+            xdg-mime default org.gnome.Papers.desktop application/pdf
+        fi
+    fi
 
     # Optional checks
     if [ -d "$BACKUP_DIR" ]; then

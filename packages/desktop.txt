@@ -5,7 +5,9 @@ xdg-desktop-portal-gtk
 polkit-kde-agent
 waybar
 kitty
-thunar
+nautilus
+sushi
+papers
 papirus-icon-theme
 fuzzel
 mako

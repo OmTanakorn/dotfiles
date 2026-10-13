@@ -73,6 +73,12 @@
 | เครื่องมือ | หน้าที่ (Role) | ทำไมถึงเลือกใช้ / เหตุผล (Why & Rationale) |
 | :--- | :--- | :--- |
 | **Zed** | Next-Gen Code Editor (Rust) | Editor ความเร็วสูง โหลดไฟล์ใหญ่ได้ทันที พร้อม Global tasks สำหรับรัน dev/test |
+| **Nautilus + Sushi** | GUI File Manager และ File Preview | Nautilus เปิดด้วย `SUPER + E`; Sushi ดูตัวอย่างไฟล์ด้วย Space และส่วนขยาย `nautilus-open-any-terminal` เปิด Kitty ในโฟลเดอร์ |
+| **Orca** (`orca-ide-bin`) | Coding Agent Workspace | Workspace หลักสำหรับทำงานกับ coding agents ติดตั้งจากหมวด `aur` |
+| **Em Dash / Multica** | Alternative Agent Workspaces | ตัวเลือกทดลอง ติดตั้งแยกด้วย `yay -S --needed emdash-bin multica-desktop-bin` |
+| **Papers** | PDF / Document Viewer | ตัวเปิด PDF เริ่มต้นของ Desktop |
+| **Open Design** (`open-design-desktop`) | Design Application | ใช้ชุด Native Desktop จากหมวด `aur` |
+| **ArtCraft Launcher** (`artcraft-launcher`) | ArtCraft Application Launcher | ติดตั้งและเปิดแอป ArtCraft จากหมวด `aur` |
 | **Yazi** | TUI File Manager (Rust) | จัดการไฟล์ผ่านคีย์บอร์ดอย่างรวดเร็ว รองรับการ Preview รูปภาพและโค้ด |
 | **Btop** | System Resource Monitor | หน้าต่างแสดงกราฟการใช้งาน CPU, GPU, RAM, Disk และ Process แบบ Realtime |
 | **`smart-snip`** | Smart Screenshot | คลิกซ้ายครอปลง Clipboard ทันที / คลิกขวาเปิด Swappy เพื่อวาด ปากกา เน้นข้อความ |

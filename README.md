@@ -32,7 +32,8 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ├── packages/
 │   ├── core.txt         # Shell and command-line foundation packages
 │   ├── desktop.txt      # Hyprland desktop, waybar, portals, audio, fonts
-│   └── dev.txt          # Developer tools (mise, delta, linters, docker)
+│   ├── dev.txt          # Developer tools (mise, delta, linters, docker)
+│   └── aur.txt          # Additional apps (Nautilus terminal extension, Orca, Open Design, ArtCraft)
 ├── shell/
 │   ├── .zshrc           # Zsh interactive configuration
 │   └── .bashrc          # Bash configuration
@@ -60,6 +61,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ```
 
 * 🛠️ **คู่มือเครื่องมือและสถาปัตยกรรม (Tooling & Architecture Guide)**: [`TOOLS.md`](TOOLS.md)
+* 📋 **โปรแกรม ตัวหลัก/ตัวเลือก และสถานะการจัดระเบียบเครื่อง**: [`PROGRAMS.md`](PROGRAMS.md)
 * 🎙️ **บันทึกการแก้ปัญหาไมค์หูฟังเสียงสะท้อน (Audio & Mic Setup Guide)**: [`AUDIO.md`](AUDIO.md)
 * 🖥️ **คู่มือระบบแยกคอนฟิกรายเครื่อง (Multi-Machine Host Layers)**: [`hosts/README.md`](hosts/README.md)
 * 🎨 **ชุดสีและธีม (Rumda Dark ⇄ Light Themes)**: [`THEME.md`](THEME.md) / [`THEME_LIGHT.md`](THEME_LIGHT.md)
@@ -100,6 +102,37 @@ cd ~/dotfiles
 ./install.sh --dev
 ```
 
+โปรแกรมเสริมจาก AUR อยู่ใน `packages/aur.txt`: `nautilus-open-any-terminal`,
+`orca-ide-bin`, `open-design-desktop` และ `artcraft-launcher` ติดตั้งด้วยคำสั่งต่อไปนี้เมื่อมี `yay` หรือ `paru` แล้ว:
+
+```bash
+./install.sh --packages aur
+# หรือติดตั้ง Desktop และโปรแกรม AUR พร้อมกัน
+./install.sh --packages desktop aur
+```
+
+`--all` และ `--packages all` ติดตั้ง `core`, `desktop`, `dev`; หมวด `aur` ต้องเลือกเพิ่มเอง
+ตัวติดตั้งใช้ `sudo pacman` สำหรับแพ็กเกจปกติ และเรียก `yay` หรือ `paru` ด้วยผู้ใช้ปัจจุบันสำหรับ AUR
+
+Desktop ใช้ **Nautilus** เป็น File Manager และ **Sushi** ดูตัวอย่างไฟล์ด้วยปุ่ม Space
+ส่วนขยาย `nautilus-open-any-terminal` เพิ่มเมนูเปิด Terminal ในโฟลเดอร์
+ตั้งค่าเครื่องใหม่ให้เปิด Nautilus และ Kitty เหมือนเครื่องปัจจุบันด้วย:
+
+```bash
+xdg-mime default org.gnome.Nautilus.desktop inode/directory
+xdg-mime default org.gnome.Papers.desktop application/pdf
+gsettings set com.github.stunkymonkey.nautilus-open-any-terminal terminal kitty
+```
+
+หลังติดตั้งส่วนขยายให้ปิด Nautilus ทุกหน้าต่างด้วย `nautilus -q` แล้วเปิดใหม่
+
+`./install.sh --link` ตั้ง Nautilus เป็นตัวเปิดโฟลเดอร์ และ Papers เป็นตัวเปิด PDF
+เมื่อมีโปรแกรมนั้นติดตั้งแล้ว ค่าเริ่มต้นของเครื่องนี้คือ Kitty, Nautilus, Firefox, Zed,
+Mako และ Yay ส่วน Orca เป็น workspace หลักสำหรับ coding agents
+Em Dash และ Multica เป็นตัวเลือกทดลอง ติดตั้งแยกได้ด้วย `yay -S --needed emdash-bin multica-desktop-bin`
+Ghostty และ Yazi เป็นตัวเลือกสำหรับ Terminal และการจัดการไฟล์ใน Terminal
+Open Design ใช้แพ็กเกจ `open-design-desktop`; launcher ที่ชี้ไป source checkout เก่าต้องตรวจว่า path ยังมีอยู่
+
 ### Step 4: ตรวจสอบความสมบูรณ์ของระบบ
 ```bash
 dotfiles-doctor
@@ -113,7 +146,7 @@ dotfiles-doctor
 | :--- | :--- |
 | `./install.sh -a`, `--all` | ติดตั้งทุกอย่างแบบอัตโนมัติ (Packages + Zsh + Links + Build + Dev) |
 | `./install.sh -l`, `--link` | เชื่อมโยง Symlink Configs และ Scripts (Default) |
-| `./install.sh -p`, `--packages [CAT...]` | ติดตั้ง Pacman Packages (`core`, `desktop`, `dev`) |
+| `./install.sh -p`, `--packages [CAT...]` | ติดตั้ง Packages (`core`, `desktop`, `dev` ผ่าน Pacman; `aur` ผ่าน yay/paru) |
 | `./install.sh -z`, `--zsh` | ติดตั้ง Oh-My-Zsh และ Auto-suggestions / Syntax-highlighting |
 | `./install.sh -d`, `--dev` | ตั้งค่า Developer Git diff/merge, Delta, Pre-commit |
 | `./install.sh -b`, `--build` | คอมไพล์ `waybar-fix.so` สำหรับ Hyprland IPC |
@@ -192,7 +225,7 @@ hyprctl reload && pkill -x waybar
 | ปุ่ม | งาน |
 | :--- | :--- |
 | `SUPER + Return` หรือ `SUPER + T` | Kitty / AI Terminal |
-| `SUPER + C` / `SUPER + W` / `SUPER + E` | Zed / Browser / Thunar |
+| `SUPER + C` / `SUPER + W` / `SUPER + E` | Zed / Browser / Nautilus |
 | `SUPER + A` | ค้นหาและเปิดแอปด้วย Fuzzel |
 | `SUPER + 1..9, 0` | Workspace 1..10 ใช้ได้ทั้งคีย์บอร์ดภาษาไทยและอังกฤษ |
 | `SUPER + ALT + 1..9, 0` | ส่งหน้าต่างไป workspace |
@@ -398,5 +431,6 @@ exec zsh
 - ให้สถานะตอนใช้งานอยู่ใน XDG state/runtime directory; ให้ hardware-specific settings อยู่ใน `hosts/`
 - ให้ UI และ doctor อ่านผ่าน interface เดียวกับผู้เรียกอื่น
 
-ใช้ Zsh เป็น shell หลัก Fuzzel เป็น launcher และ Thunar เป็น file manager GUI
+ใช้ Zsh เป็น shell หลัก Fuzzel เป็น launcher และ Nautilus เป็น file manager GUI
+กำหนด `FILEMANAGER` เพื่อเลือก File Manager อื่นได้
 การเพิ่มเครื่องมือไม่จำเป็นต้องเพิ่ม abstraction หรือ module ใหม่ทุกครั้ง

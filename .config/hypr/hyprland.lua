@@ -42,8 +42,10 @@ local function resolve_host_id()
         return nil
     end
     local id = pipe:read("l")
-    local ok = pipe:close()
-    if not ok or not id or not id:match("^[a-z0-9][a-z0-9_-]*$") then
+    local ok, close_error = pipe:close()
+    -- Hyprland can reap the resolver before pclose does. In that case the
+    -- output is still usable; keep rejecting ordinary command failures.
+    if (not ok and close_error ~= "No child processes") or not id or not id:match("^[a-z0-9][a-z0-9_-]*$") then
         return nil
     end
     return id
@@ -129,7 +131,7 @@ if is_file_exists(HOME .. "/.config/hypr/custom/variables.lua") then
 end
 
 local terminal = "kitty"
-local fileManager = os.getenv("FILEMANAGER") or "thunar"
+local fileManager = os.getenv("FILEMANAGER") or "nautilus"
 local browser = os.getenv("BROWSER") or "firefox"
 local codeEditor = "zeditor"
 local volumeMixer = "pavucontrol"

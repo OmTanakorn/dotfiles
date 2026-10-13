@@ -26,6 +26,35 @@ class DesktopTest(unittest.TestCase):
         return subprocess.run([str(REPO / 'scripts' / name), *args],
                               env=self.env, capture_output=True, text=True)
 
+    def test_hyprland_host_resolver_handles_reaped_child(self):
+        config = (REPO / '.config/hypr/hyprland.lua').read_text()
+        resolver = config[config.index('local function resolve_host_id()'):
+                          config.index('-- Defaults,')]
+        probe = self.root / 'resolver.lua'
+        probe.write_text('''
+local host_id, close_ok, close_reason, close_code
+io.popen = function()
+    return {
+        read = function() return host_id end,
+        close = function() return close_ok, close_reason, close_code end,
+    }
+end
+''' + resolver + '''
+host_id = "micro-star-international-co-ltd-gf63-thin-10sc"
+close_ok, close_reason, close_code = nil, "No child processes", 10
+assert(resolve_host_id() == host_id, "reaped child discarded valid host id")
+close_ok, close_reason, close_code = nil, "exit", 1
+assert(resolve_host_id() == nil, "failed resolver accepted")
+close_ok, close_reason, close_code = true, "exit", 0
+assert(resolve_host_id() == host_id)
+host_id = "../invalid"
+assert(resolve_host_id() == nil, "invalid host id accepted")
+host_id = nil
+assert(resolve_host_id() == nil, "empty output accepted")
+''')
+        result = subprocess.run(['lua', str(probe)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_failed_recording_does_not_report_saved(self):
         self.mock('xdg-user-dir', 'printf "%s\\n" "$TEST_ROOT"')
         self.mock('wf-recorder', 'exit 1')

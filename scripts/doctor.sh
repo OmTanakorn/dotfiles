@@ -62,9 +62,10 @@ printf 'Core Commands:\n'
 for command_name in git jq zsh starship hyprctl waybar kitty fuzzel mako grim slurp swappy wl-copy powerprofilesctl checkupdates xdg-user-dir; do
     check_command "$command_name"
 done
+check_command "${FILEMANAGER:-nautilus}"
 
 printf '\nOptional / Developer Commands:\n'
-for command_name in brightnessctl hyprpicker wf-recorder atuin delta easyeffects lazygit luac mise node pre-commit shellcheck shfmt stylua tesseract uv watchexec yq; do
+for command_name in papers sushi brightnessctl hyprpicker wf-recorder atuin delta easyeffects lazygit luac mise node pre-commit shellcheck shfmt stylua tesseract uv watchexec yq; do
     check_command "$command_name" optional
 done
 
