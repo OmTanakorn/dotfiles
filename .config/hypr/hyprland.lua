@@ -179,10 +179,12 @@ local function ensure_desktop_services()
     hl.exec_cmd(HOME .. "/.local/bin/battery-saver daemon")
     hl.exec_cmd("pgrep -x awww-daemon || awww-daemon")
     hl.exec_cmd("pgrep -x kanshi || kanshi")
-    hl.exec_cmd("pgrep -f polkit-kde-authentication-agent-1 || /usr/lib/polkit-kde-authentication-agent-1")
-    hl.exec_cmd("pgrep -f 'wl-paste --type text --watch cliphist store' || wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("pgrep -f '[p]olkit-kde-authentication-agent-1' || /usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd(
-        "pgrep -f 'wl-paste --type image --watch cliphist store' || wl-paste --type image --watch cliphist store"
+        "pgrep -f '[w]l-paste --type text --watch cliphist store' || wl-paste --type text --watch cliphist store"
+    )
+    hl.exec_cmd(
+        "pgrep -f '[w]l-paste --type image --watch cliphist store' || wl-paste --type image --watch cliphist store"
     )
     hl.exec_cmd(
         "systemctl --user start easyeffects.service 2>/dev/null || (pgrep -x easyeffects || easyeffects --service-mode)"
@@ -690,10 +692,18 @@ hl.window_rule({
 hl.window_rule({
     name = "auto-float-utilities",
     match = {
-        class = "^(pavucontrol|org.pulseaudio.pavucontrol|nm-connection-editor|blueman-manager|gnome-calculator|org.gnome.Calculator|feh|imv|mpv|file-roller|nwg-look|qt5ct|qt6ct|waypaper)$",
+        class = "^(pavucontrol|org.pulseaudio.pavucontrol|nm-connection-editor|blueman-manager|gnome-calculator|org.gnome.Calculator|feh|mpv|file-roller|nwg-look|qt5ct|qt6ct|waypaper)$",
     },
     float = true,
     center = true,
+})
+
+hl.window_rule({
+    name = "imv-image-viewer",
+    match = { class = "^imv$" },
+    float = true,
+    center = true,
+    size = { "80%", "80%" },
 })
 
 hl.window_rule({

@@ -8,6 +8,7 @@ kitty
 nautilus
 sushi
 papers
+imv
 papirus-icon-theme
 fuzzel
 mako
@@ -40,7 +41,6 @@ tesseract
 tesseract-data-eng
 tesseract-data-tha
 ttf-meslo-nerd
-ttf-silkscreen
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji

@@ -26,8 +26,8 @@
 * {
     border: none;
     border-radius: 0;
-    font-family: "Silkscreen", "JetBrains Mono", "MesloLGS Nerd Font", monospace;
-    font-size: 11px;
+    font-family: "JetBrains Mono", "MesloLGS Nerd Font", "IBM Plex Sans Thai", monospace;
+    font-size: 12px;
     font-weight: 500;
     min-height: 0;
 }

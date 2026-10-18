@@ -22,6 +22,7 @@ AppImages, คำสั่งใน `~/.local/bin` และ config ของ do
 | AUR Helper | Yay | Paru รอถอน; installer รองรับ Paru บนเครื่องอื่น |
 | GUI Package Manager | เลือกตามความถนัด | Shelly / CachyOS Package Installer ยังติดตั้ง |
 | PDF Viewer | Papers | PdfCraft สำหรับทดลอง; Chrome ยังเปิด PDF ได้ |
+| Image Viewer | imv (`imv-dir`) | รองรับ Wayland แท้, เปิดรูปเดี่ยวหรือทั้งโฟลเดอร์แบบ Floating |
 | Word Processing | LibreOffice Writer | WordCraft แบบ AppImage สำหรับทดลองกับไฟล์งานจริง |
 | Spreadsheet | LibreOffice Calc | GridCraft แบบ AppImage สำหรับทดลองกับสูตรและไฟล์งานจริง |
 | Design | Open Design Native Desktop | ใช้แพ็กเกจ `open-design-desktop` |
@@ -39,9 +40,10 @@ AppImages, คำสั่งใน `~/.local/bin` และ config ของ do
 ## สิ่งที่ปรับแล้ว
 
 - Hyprland ใช้ Nautilus เป็น File Manager เริ่มต้น และยังรองรับ `FILEMANAGER` override
-- `packages/desktop.txt` ใช้ Nautilus, Sushi และ Papers
-- ค่าเปิด PDF ของเครื่องนี้เปลี่ยนจาก Chrome เป็น `org.gnome.Papers.desktop`
-- `install.sh --link` ตั้ง Nautilus สำหรับโฟลเดอร์ และ Papers สำหรับ PDF เมื่อมีโปรแกรมติดตั้งแล้ว
+- `packages/desktop.txt` ใช้ Nautilus, Sushi, Papers และ imv
+- ค่าเปิดรูปภาพของเครื่องนี้เปลี่ยนเป็น `imv-dir.desktop` รองรับทั้ง PNG, JPEG, WebP, GIF, SVG และฟอร์แมตภาพทั่วไป
+- `install.sh --link` ตั้ง Nautilus สำหรับโฟลเดอร์, Papers สำหรับ PDF และ imv สำหรับรูปภาพเมื่อมีโปรแกรมติดตั้งแล้ว
+- Hyprland มี window rule ให้ imv แสดงแบบ Floating กึ่งกลางจอขนาด 80% และมี config ประจำ repo ที่ `.config/imv/config`
 - `packages/aur.txt` มี `nautilus-open-any-terminal`, `orca-ide-bin`,
   `open-design-desktop` และ `artcraft-launcher`
 - หมวด AUR ใช้ Yay ก่อน และใช้ Paru เป็น fallback; เรียก helper ด้วยผู้ใช้ปัจจุบัน

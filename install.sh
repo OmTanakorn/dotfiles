@@ -210,6 +210,11 @@ sync_links() {
         if command -v papers >/dev/null 2>&1; then
             xdg-mime default org.gnome.Papers.desktop application/pdf
         fi
+        if command -v imv >/dev/null 2>&1; then
+            for mime in image/png image/jpeg image/jpg image/webp image/gif image/svg+xml image/bmp image/tiff image/avif image/heif image/jxl; do
+                xdg-mime default imv-dir.desktop "$mime"
+            done
+        fi
     fi
 
     # Optional checks

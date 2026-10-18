@@ -27,7 +27,7 @@
 | **Editor Workflow** | NvChad commands | **Zed global tasks + project trust** | สั่ง dev/test/lint/watch ผ่าน `mise` และตรวจ repo ใหม่ก่อนอนุญาต project config |
 | **Quality Gate** | ไม่ระบุ | **ShellCheck + Shfmt + Lua checks + pre-commit + CI** | lint script ผ่านใน Arch container แล้ว |
 | **Shell History / Git UX** | Zsh history | **Atuin local-only + Git Delta + LazyGit** | config พร้อม secret filters; package และ Git defaults ใช้ `setup-dev-tools` |
-| **Fonts** | Dogica / Terminess | **Silkscreen + MesloLGS Nerd Font + JetBrains Mono** | ฟอนต์ retro เพิ่มได้ตามรสนิยม ไม่ใช่งานจำเป็น |
+| **Fonts** | Dogica / Terminess | **MesloLGS Nerd Font + JetBrains Mono** | เน้นความคมชัด อ่านง่าย และรองรับไอคอนสถานะ |
 
 ---
 

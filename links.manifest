@@ -13,6 +13,7 @@ config|.config/zed|zed
 config|.config/atuin|atuin
 config|.config/easyeffects|easyeffects
 config|.config/fontconfig|fontconfig
+config|.config/imv|imv
 config|.config/starship-themes|starship-themes
 home|shell/.zshrc|.zshrc
 home|shell/.zprofile|.zprofile
