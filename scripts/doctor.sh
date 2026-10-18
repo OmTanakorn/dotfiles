@@ -65,7 +65,7 @@ done
 check_command "${FILEMANAGER:-nautilus}"
 
 printf '\nOptional / Developer Commands:\n'
-for command_name in papers sushi brightnessctl hyprpicker wf-recorder atuin delta easyeffects lazygit luac mise node pre-commit shellcheck shfmt stylua tesseract uv watchexec yq; do
+for command_name in papers imv sushi brightnessctl hyprpicker wf-recorder atuin delta easyeffects lazygit luac mise node pre-commit shellcheck shfmt stylua tesseract uv watchexec yq xh dust difft grex tokei lazydocker; do
     check_command "$command_name" optional
 done
 

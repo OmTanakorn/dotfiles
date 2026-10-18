@@ -18,7 +18,18 @@ export PATH
 export EDITOR="${EDITOR:-zed --wait}"
 export VISUAL="${VISUAL:-$EDITOR}"
 
-alias ls='ls --color=auto'
+if command -v eza >/dev/null 2>&1; then
+    alias ls='eza --icons'
+    alias ll='eza -lh --icons --git'
+    alias la='eza -lha --icons --git'
+    alias lt='eza --tree --level=2 --icons'
+else
+    alias ls='ls --color=auto'
+fi
+if command -v bat >/dev/null 2>&1; then
+    alias cat='bat --paging=never'
+    alias preview='bat'
+fi
 alias grep='grep --color=auto'
 PS1='[\u@\h \W]\$ '
 alias ws='cd ~/Workspace'
@@ -34,7 +45,9 @@ if command -v mise >/dev/null 2>&1; then
     eval "$(mise activate bash)"
 fi
 if command -v zoxide >/dev/null 2>&1; then
-    eval "$(zoxide init bash)"
+    eval "$(zoxide init bash --cmd cd)"
+    alias z='cd'
+    alias zi='cdi'
 fi
 if command -v atuin >/dev/null 2>&1; then
     eval "$(atuin init bash --disable-up-arrow)"
@@ -58,3 +71,15 @@ if [ -f "$HOME/.bashrc.local" ]; then
     # shellcheck source=/dev/null
     source "$HOME/.bashrc.local"
 fi
+
+# --- Workspace Setup (3-Tier Layout) ---
+export PATH="/home/tanakorn/Workspace/dev-workspace/bin:$PATH"
+alias ws="cd /home/tanakorn/Workspace"
+alias wsw="cd /home/tanakorn/Workspace/work"
+alias wsp="cd /home/tanakorn/Workspace/personal"
+alias wsl="cd /home/tanakorn/Workspace/learning"
+alias wsd="cd /home/tanakorn/Workspace/dev-workspace"
+alias wsn="cd /home/tanakorn/Workspace/dev-workspace/notes"
+alias wss="cd /home/tanakorn/Workspace/dev-workspace/skills"
+alias dt="dev-task"
+# ---------------------------------------

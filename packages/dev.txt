@@ -16,3 +16,9 @@ hyperfine
 lazygit
 docker
 docker-compose
+xh
+dust
+difftastic
+grex
+tokei
+lazydocker

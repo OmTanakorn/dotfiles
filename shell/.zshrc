@@ -29,12 +29,26 @@ alias agy='agy --dangerously-skip-permissions'
 alias theme='theme-switcher'
 cdpath=(. ~ ~/Workspace ~/Workspace/work ~/Workspace/personal ~/Workspace/notes ~/Workspace/skills)
 
+# Modern CLI replacements
+if command -v eza >/dev/null 2>&1; then
+    alias ls='eza --icons'
+    alias ll='eza -lh --icons --git'
+    alias la='eza -lha --icons --git'
+    alias lt='eza --tree --level=2 --icons'
+fi
+if command -v bat >/dev/null 2>&1; then
+    alias cat='bat --paging=never'
+    alias preview='bat'
+fi
+
 # mise owns runtime selection; project versions override global defaults.
 if command -v mise >/dev/null 2>&1; then
     eval "$(mise activate zsh)"
 fi
 if command -v zoxide >/dev/null 2>&1; then
-    eval "$(zoxide init zsh)"
+    eval "$(zoxide init zsh --cmd cd)"
+    alias z='cd'
+    alias zi='cdi'
 fi
 if command -v atuin >/dev/null 2>&1; then
     eval "$(atuin init zsh --disable-up-arrow)"
@@ -58,3 +72,15 @@ function yy() {
 if [[ -f "$HOME/.zshrc.local" ]]; then
     source "$HOME/.zshrc.local"
 fi
+
+# --- Workspace Setup (3-Tier Layout) ---
+export PATH="/home/tanakorn/Workspace/dev-workspace/bin:$PATH"
+alias ws="cd /home/tanakorn/Workspace"
+alias wsw="cd /home/tanakorn/Workspace/work"
+alias wsp="cd /home/tanakorn/Workspace/personal"
+alias wsl="cd /home/tanakorn/Workspace/learning"
+alias wsd="cd /home/tanakorn/Workspace/dev-workspace"
+alias wsn="cd /home/tanakorn/Workspace/dev-workspace/notes"
+alias wss="cd /home/tanakorn/Workspace/dev-workspace/skills"
+alias dt="dev-task"
+# ---------------------------------------

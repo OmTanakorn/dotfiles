@@ -65,6 +65,9 @@
 | **Zsh + Oh-My-Zsh** | Interactive Shells | มี Plugin ซิงค์ประวัติ, เติมคำสั่งอัตโนมัติ (Autosuggestions) และไฮไลต์ไวยากรณ์ (Syntax Highlighting) |
 | **Starship** | Fast Shell Prompt (Rust) | เร็ว โหลดข้อมูล Git branch, สถานะ repo, และเวอร์ชันภาษา (Node, Python, Go, Rust) โดยไม่ทำให้เทอร์มินัลช้า |
 | **Atuin** | Encrypted Shell History (SQLite) | ค้นหาคำสั่งเก่าที่เคยพิมพ์ด้วย Fuzzy search แบบเต็มหน้าจอ (กด `Ctrl + R` หรือ `Up`) |
+| **Eza** | Modern Replacement for `ls` (Rust) | แสดงรายการไฟล์พร้อมไอคอน สีสัน และสถานะ Git (`git status`) แยกตามไฟล์ |
+| **Bat** | Cat Clone with Syntax Highlighting (Rust) | แสดงเนื้อหาไฟล์พร้อมเลขบรรทัด ไฮไลต์สีโค้ด และ Git diff indicators |
+| **Zoxide** | Smarter `cd` Command (Rust) | จดจำไดเรกทอรีที่เข้าบ่อย กระโดดข้ามโฟลเดอร์ได้อย่างรวดเร็วด้วยคำสั่ง `z` |
 
 ---
 
@@ -85,6 +88,12 @@
 | **`ocr-snip`** | Text Recognition (OCR) | ลากแคปข้อความภาษาไทยและอังกฤษ แปลงเป็นตัวอักษรลง Clipboard ทันทีผ่าน Tesseract |
 | **Cliphist + wl-clipboard** | Clipboard History Manager | เก็บประวัติข้อความและรูปภาพที่เคย Copy เรียกดูและวางซ้ำได้ง่าย |
 | **`theme-switcher`** | Instant Theme Switcher | สลับโทนสีระบบ Rumda Dark ⇄ Light ได้พร้อมกันทั้งเครื่องในทันที |
+| **xh** | Friendly Fast HTTP Tool (Rust) | ส่ง HTTP request และทดสอบ REST API ด้วย syntax สั้น กระชับ สีสวยกว่า curl |
+| **dust** | Disk Usage Analyzer (Rust) | วิเคราะห์ขนาดพื้นที่ดิสก์และโฟลเดอร์แบบกราฟต้นไม้ เพื่อหาโฟลเดอร์ที่กินพื้นที่ |
+| **difftastic** (`difft`) | Structural Syntax-Aware Diff (Rust) | เปรียบเทียบโค้ดตามโครงสร้าง AST ของภาษา ไฮไลต์เฉพาะ logic ที่เปลี่ยนจริง |
+| **grex** | Regex Generator (Rust) | สร้าง Regular Expression อัตโนมัติจากชุดข้อความตัวอย่างที่ป้อนเข้าไป |
+| **tokei** | Code Counter & Statistics (Rust) | สรุปจำนวนบรรทัดของโค้ด (LOC), comments และช่องว่างแยกตามภาษาอย่างรวดเร็ว |
+| **lazydocker** | Docker Terminal UI (Go) | TUI จัดการคอนเทนเนอร์, อิมเมจ, logs และ volumes ของ Docker แบบครบวงจร |
 
 ---
 
