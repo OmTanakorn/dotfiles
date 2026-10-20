@@ -62,7 +62,7 @@ mv -f "$STATE_FILE.tmp" "$STATE_FILE"
 
 if [ "${2:-}" != --no-reload ]; then
     pkill -SIGUSR1 -x kitty 2>/dev/null || true
-    pkill -SIGUSR2 -x waybar 2>/dev/null || true
+    # Quickshell reads the active theme from the shared status stream.
     makoctl reload >/dev/null 2>&1 || true
     if [ "$TARGET" = light ]; then
         active="rgba(8E86C6ff) rgba(6E64A6ff) 45deg"

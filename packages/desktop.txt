@@ -3,7 +3,7 @@ hyprland
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 polkit-kde-agent
-waybar
+python
 kitty
 nautilus
 sushi
@@ -30,6 +30,7 @@ pavucontrol
 easyeffects
 lsp-plugins-lv2
 playerctl
+quickshell
 pipewire
 pipewire-pulse
 pipewire-alsa

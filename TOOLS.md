@@ -30,9 +30,27 @@
 
 | เครื่องมือ | หน้าที่ (Role) | ทำไมถึงเลือกใช้ / เหตุผล (Why & Rationale) |
 | :--- | :--- | :--- |
-| **Waybar** | Status Bar | ปรับแต่ง Layout ได้ละเอียดผ่าน JSONC และตกแต่งความสวยงามด้วย CSS พร้อม Dark/Light theme palette |
-| **Waybar Watchdog** (`scripts/waybar`) | ตัวคุมความเสถียรของ Bar | เสริม `flock` ป้องกันเปิด Waybar ซ้อน และมีระบบ Crash recovery สปอว์นบาร์ใหม่ทันทีหาก mpris/playerctl ทำบาร์แครช |
+| **Quickshell** (`scripts/desktop-shell`) | Status Bar บนทุกจอ | QML พร้อม workspace, window title, media, CPU/RAM/อุณหภูมิ/พัดลม/disk/updates, ปฏิทิน, keep awake, ภาษา, เสียง/ไมค์, network, Bluetooth, battery saver, tray และ power menu; ใช้สี Rumda Dark/Light เดิม |
+| **Waybar (สำรอง)** (`scripts/waybar`) | แถบเดิม | เก็บ config และ launcher เดิมไว้สำหรับย้อนกลับ แต่ไม่เริ่มอัตโนมัติและไม่ใช่ dependency ของ desktop แล้ว |
 | **Fuzzel** | Application Launcher & Menu | เมนูคำสั่งแบบ dmenu สำหรับ Wayland โดยเฉพาะ เร็วมาก สตาร์ตทันที ใช้เป็นแกนกลางสร้างเมนูเลือกเน็ตเวิร์ก, เสียง, และ Power menu |
+
+แก้แถบบนที่ `.config/quickshell/desktop/shell.qml` แล้ว Quickshell reload ให้อัตโนมัติ
+ข้อมูลเครื่องมาจาก `status.py` เพียง process เดียวร่วมกันทุกจอ รองรับ IPC ของ Hyprland Lua
+เรียก `desktop-shell` เพื่อเปิด หรือ `desktop-shell reload` เพื่อโหลดใหม่
+`CTRL + SUPER + R` reload เดสก์ท็อปพร้อมแถบใหม่ ส่วน `SUPER + SHIFT + T` สลับธีมตามเดิม
+คลิกนาฬิกาเพื่อเปิด/ปิดปฏิทิน คลิกกลางที่เสียง/ไมค์เพื่อ mute และเลื่อน wheel เพื่อปรับเสียง
+คลิกสถานะ CPU ทางขวาเพื่อเปิดแผง System: RAM, อุณหภูมิ, พัดลม, disk และ updates
+คลิก Power & fan เพื่อเปิดเมนูพัดลม และ Package updates เพื่ออัปเดตผ่าน terminal
+แถบบนสูง 40px ชิดขอบจอ มุมล่างโค้ง 8px ใช้ Noto Sans และสีม่วงเฉพาะสถานะสำคัญ รายละเอียดเครื่องอยู่ในแผงแทนกรอบย่อยบนแถบ
+แบตเตอรี่แสดงเมื่อ kernel รายงานอุปกรณ์เท่านั้น
+
+Control Center เปิดจากไอคอน settings มุมขวาสุด หรือ `CTRL + SUPER + A`
+รวม Wi-Fi/Bluetooth toggle, เสียง/ไมค์พร้อม mute และเลือกอุปกรณ์, ความสว่างหน้าจอโน้ตบุ๊ก,
+power profile (ผ่าน battery-saver), โหมด Auto, keep awake, Do Not Disturb และทางลัด Lock/Power
+ปิดด้วย Escape, คลิกนอกแผง หรือปุ่ม ×; เปิดได้ทีละจอและตามจอที่ใช้งานเมื่อกดคีย์ลัด
+`desktop-shell control [ชื่อจอ]` เปิด/ปิดจาก terminal ได้เช่นกัน
+หน้าตาอยู่ใน `.config/quickshell/desktop/ControlCenter.qml` คำสั่งที่ตรวจผลสำเร็จอยู่ใน `actions.py`
+อุปกรณ์ที่ไม่มีจะแสดง unavailable และปิดปุ่มควบคุม; ความสว่างจอภายนอกไม่ได้ใช้ backlight ของโน้ตบุ๊ก
 
 ---
 
@@ -44,6 +62,20 @@
 | **EasyEffects** (v8) | Realtime DSP Audio Pipeline | จัดการตัดเสียงรบกวนและแก้ปัญหาเสียงสะท้อนไมค์หูฟัง 3.5mm ด้วย Noise Gate (`-38dB`), RNNoise AI, EQ และ Compressor (ดูรายละเอียดใน [`AUDIO.md`](AUDIO.md)) |
 | **ALSA Mic Boost Guard** | Script ล็อกเกน Mic Boost = 1 | ล็อกเกนผ่าน `amixer` ใน `hyprland.lua` เพื่อป้องกันไม่ให้ไมค์ไวเกินไปจนดูดเสียงจากฟองน้ำหูฟังกลับเข้าไป |
 | **`audio-switch`** | Quick Audio Switcher (`SUPER + F10`) | สลับ Output/Input (หูฟัง/ลำโพง/ไมค์) ผ่าน Fuzzel พร้อมบอกระดับเสียงและสถานะ Mute ในคลิกเดียว |
+| **`spotify-widget`** | แถบ Spotify เต็มความกว้างขอบล่าง | ใช้ Quickshell/QML แสดงปก ชื่อเพลง ศิลปินและอัลบั้มทางซ้าย ปุ่มควบคุมและเวลาเล่นตรงกลาง ชื่ออุปกรณ์เสียงกับระดับเสียง Spotify ทางขวา โดยเปิดอัตโนมัติจาก Hyprland และใช้ `flock` ป้องกันเปิดซ้อน |
+
+แถบ Spotify อยู่เต็มขอบล่างบนจอที่วางซ้ายสุดและย้ายตามเมื่อเสียบ/ถอดจอ
+สูง 36px แนบขอบจอ ไม่มีช่องว่างหรือมุมโค้ง
+คลิกปกเพื่อเปิดเครื่องเล่นแบบขยาย: ปกใหญ่ รายละเอียดเพลง/อัลบั้ม seek, shuffle/repeat, ปรับเสียง และปุ่ม Open Spotify
+คลิกขวาที่ปกเปิด Spotify โดยตรง ปิดเครื่องเล่นแบบขยายด้วย Escape, × หรือคลิกนอกแผง
+ชื่ออุปกรณ์เสียงอัปเดตผ่าน PipeWire กดเพื่อเปลี่ยนอุปกรณ์ผ่าน audio-switch; ตัวเลื่อนเสียงยังควบคุม Spotify เท่านั้น
+แถบจองพื้นที่ด้านล่างเพื่อไม่ให้ทับหน้าต่าง และคืนพื้นที่เมื่อซ่อน
+ใช้แพ็กเกจ `quickshell` หรือรุ่นที่ติดตั้งเฉพาะผู้ใช้ใน `~/.local/share/quickshell/usr`
+หน้าตาและตำแหน่งปรับได้ที่ `.config/quickshell/spotify/shell.qml` เปิดด้วยคำสั่ง `spotify-widget`
+กด `SUPER + M` หรือเรียก `spotify-widget toggle` เพื่อซ่อน/แสดงแถบ โดยเพลงยังเล่นต่อ
+เรียก `spotify-widget expand` เพื่อเปิด/ปิดเครื่องเล่นแบบขยายจาก terminal
+คอมโพเนนต์ Transport, SeekBar และ MusicSlider ใช้ร่วมกันทั้งแถบและเครื่องเล่นแบบขยาย
+ทดสอบการลาก seek และกรณีเปลี่ยนเพลง/ไม่มี player ด้วย `/usr/lib/qt6/bin/qmltestrunner -input tests/qml -platform offscreen`
 
 ---
 

@@ -1,6 +1,7 @@
 # kind|source relative to repo or theme state|destination relative to config/home/bin
 # Config entries expand tracked files; user state is never linked into the checkout.
 config|.config/hypr|hypr
+config|.config/quickshell|quickshell
 config|.config/waybar|waybar
 config|.config/kitty|kitty
 config|.config/fuzzel|fuzzel
@@ -20,6 +21,7 @@ home|shell/.zprofile|.zprofile
 home|shell/.bashrc|.bashrc
 bin|scripts/audio-switch|audio-switch
 bin|scripts/battery-saver|battery-saver
+bin|scripts/desktop-shell|desktop-shell
 bin|scripts/doctor.sh|dotfiles-doctor
 bin|scripts/host-id|dotfiles-host-id
 bin|scripts/install-packages.sh|install-dotfiles-packages
@@ -34,6 +36,7 @@ bin|scripts/waybar|waybar
 bin|scripts/waybar-fan|waybar-fan
 bin|scripts/powerctl|powerctl
 bin|scripts/screen-record|screen-record
+bin|scripts/spotify-widget|spotify-widget
 theme|kitty/current-theme.conf|kitty/current-theme.conf
 theme|waybar/style.css|waybar/style.css
 theme|fuzzel/fuzzel.ini|fuzzel/fuzzel.ini

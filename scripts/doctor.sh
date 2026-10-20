@@ -59,7 +59,7 @@ host_id="$("$REPO_DIR/scripts/host-id")"
 printf 'Dotfiles doctor: %s\n\n' "$REPO_DIR"
 
 printf 'Core Commands:\n'
-for command_name in git jq zsh starship hyprctl waybar kitty fuzzel mako grim slurp swappy wl-copy powerprofilesctl checkupdates xdg-user-dir; do
+for command_name in git jq zsh starship hyprctl quickshell python3 kitty fuzzel mako grim slurp swappy wl-copy powerprofilesctl checkupdates xdg-user-dir; do
     check_command "$command_name"
 done
 check_command "${FILEMANAGER:-nautilus}"

@@ -10,7 +10,8 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ~/dotfiles/
 ├── .config/
 │   ├── hypr/            # Hyprland (hyprland.lua, hyprlock, hypridle, waybar-fix source, hosts -> ../../hosts)
-│   ├── waybar/          # Status bar config (config.jsonc, dark/light theme sources)
+│   ├── quickshell/      # Desktop status bar (desktop/) and Spotify panel (spotify/)
+│   ├── waybar/          # Legacy fallback config and shared Rumda theme sources
 │   ├── kitty/           # Terminal emulator config & theme
 │   ├── fuzzel/          # Wayland lightweight app launcher & menus
 │   ├── mako/            # Notification daemon styling
@@ -31,7 +32,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   └── office/          # Legacy placeholder; not the active work profile
 ├── packages/
 │   ├── core.txt         # Shell and command-line foundation packages
-│   ├── desktop.txt      # Hyprland desktop, waybar, portals, audio, fonts
+│   ├── desktop.txt      # Hyprland desktop, Quickshell, portals, audio, fonts
 │   ├── dev.txt          # Developer tools (mise, delta, linters, docker)
 │   └── aur.txt          # Additional apps (Nautilus terminal extension, Orca, Open Design, ArtCraft)
 ├── shell/
@@ -40,6 +41,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ├── scripts/
 │   ├── audio-switch     # Interactive audio output & input selector (Fuzzel / PipeWire)
 │   ├── battery-saver    # Battery saver policy, toggle and Waybar module
+│   ├── desktop-shell    # Quickshell bar launcher (all monitors, automatic QML reload)
 │   ├── doctor.sh        # System diagnostics & config verification
 │   ├── host-id          # Resolve which hosts/<id> layer this machine uses
 │   ├── install-packages.sh # Pacman package installer helper
@@ -206,7 +208,7 @@ cp -r hosts/_template hosts/new-laptop        # ข้ามได้ ถ้า�
 $EDITOR hosts/new-laptop/hypr.lua             # เติมจาก `hyprctl monitors`
 $EDITOR hosts/new-laptop/waybar.jsonc         # เติม sensor path และชื่อ keyboard
 $EDITOR hosts/new-laptop/kanshi
-hyprctl reload && pkill -x waybar
+hyprctl reload && desktop-shell reload
 ```
 
 ถ้ายังไม่มี `hosts/<id>/` ตัว `install.sh` จะ copy จาก `_template` ให้เอง และถ้า Hyprland หา host layer ไม่เจอ
@@ -227,6 +229,7 @@ hyprctl reload && pkill -x waybar
 | `SUPER + Return` หรือ `SUPER + T` | Kitty / AI Terminal |
 | `SUPER + C` / `SUPER + W` / `SUPER + E` | Zed / Browser / Nautilus |
 | `SUPER + A` | ค้นหาและเปิดแอปด้วย Fuzzel |
+| `SUPER + M` | ซ่อน/แสดงแถบ Spotify ด้านล่าง (Quickshell) |
 | `SUPER + 1..9, 0` | Workspace 1..10 ใช้ได้ทั้งคีย์บอร์ดภาษาไทยและอังกฤษ |
 | `SUPER + ALT + 1..9, 0` | ส่งหน้าต่างไป workspace |
 | `SUPER + ลูกศร` / `SUPER + SHIFT + ลูกศร` | Focus / ย้ายหน้าต่าง |
@@ -419,7 +422,7 @@ exec zsh
 เนื่องจาก config ต้นฉบับเชื่อมโยงรายไฟล์ไปยัง `~/.config/` จึงสามารถแก้ไขไฟล์ในโฟลเดอร์ `~/dotfiles` ได้โดยตรง และการตั้งค่าจะทำงานทันที:
 
 * **Hyprland**: `~/dotfiles/.config/hypr/hyprland.lua`
-* **Waybar**: `~/dotfiles/.config/waybar/config.jsonc` และ `themes/style-{dark,light}.css`
+* **Quickshell**: `~/dotfiles/.config/quickshell/desktop/shell.qml` (แถบบน) และ `status.py` (ข้อมูลเครื่อง); แก้ QML แล้ว reload อัตโนมัติ หรือใช้ `desktop-shell reload` สี Dark/Light ตาม `theme-switcher` ส่วนแถบเพลงอยู่ใน `quickshell/spotify/` เก็บ Waybar config ไว้เป็นตัวสำรอง
 * **Kitty**: `~/dotfiles/.config/kitty/kitty.conf`
 * **Zsh & Aliases**: `~/dotfiles/shell/.zshrc`
 * **Private Secrets / Environment**: บันทึกใน `~/.zshrc.local` (ไฟล์นี้จะถูกเรียกใช้อัตโนมัติและไม่เข้า Git)

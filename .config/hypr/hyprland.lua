@@ -171,7 +171,8 @@ local function ensure_desktop_services()
         hl.exec_cmd("hyprctl plugins list | grep -q 'Plugin GloView' || hyprctl plugin load /usr/lib/gloview.so")
     end
     -- The wrapper takes an flock, so a second call is a no-op instead of a second bar.
-    hl.exec_cmd(HOME .. "/.local/bin/waybar")
+    hl.exec_cmd(HOME .. "/.local/bin/desktop-shell")
+    hl.exec_cmd(HOME .. "/.local/bin/spotify-widget")
     hl.exec_cmd("pgrep -x mako || mako")
     hl.exec_cmd("pgrep -x hypridle || hypridle")
     -- Watches AC state and the battery level; its own flock makes this a no-op
@@ -434,6 +435,11 @@ hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal), { description = "App: Terminal (
 hl.bind("SUPER + C", hl.dsp.exec_cmd(codeEditor), { description = "App: Code editor" })
 hl.bind("SUPER + W", hl.dsp.exec_cmd(browser), { description = "App: Browser" })
 hl.bind("SUPER + E", hl.dsp.exec_cmd(fileManager), { description = "App: File manager" })
+hl.bind(
+    "SUPER + M",
+    hl.dsp.exec_cmd(HOME .. "/.local/bin/spotify-widget toggle"),
+    { description = "Media: Toggle Spotify widget" }
+)
 hl.bind("SUPER + A", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { description = "App: Launcher" })
 hl.bind("CTRL + SUPER + V", hl.dsp.exec_cmd(volumeMixer), { description = "App: Volume mixer" })
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(taskManager), { description = "App: Task manager" })
@@ -513,9 +519,10 @@ hl.bind("switch:off:Lid Switch", function() end, { locked = true })
 hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("waypaper"), { description = "Shell: Wallpaper picker" })
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("theme-switcher toggle"), { description = "Shell: Toggle theme" })
 hl.bind("CTRL + SUPER + B", hl.dsp.exec_cmd("battery-saver toggle"), { description = "Shell: Battery saver" })
+hl.bind("CTRL + SUPER + A", hl.dsp.exec_cmd("desktop-shell control"), { description = "Shell: Control Center" })
 hl.bind(
     "CTRL + SUPER + R",
-    hl.dsp.exec_cmd("hyprctl reload && theme-switcher restore && pkill -x waybar"),
+    hl.dsp.exec_cmd("hyprctl reload && theme-switcher restore && desktop-shell reload"),
     { description = "Shell: Reload desktop" }
 )
 hl.bind("SUPER + ALT + N", hl.dsp.exec_cmd("makoctl mode -t do-not-disturb"), { description = "Shell: Do Not Disturb" })

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# One persistent Quickshell Spotify control panel per desktop session.
+set -euo pipefail
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
+QUICKSHELL_BIN="$(command -v quickshell || true)"
+if [[ -z "$QUICKSHELL_BIN" ]]; then
+    LOCAL_PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/quickshell/usr"
+    QUICKSHELL_BIN="$LOCAL_PREFIX/bin/quickshell"
+    export QML_IMPORT_PATH="$LOCAL_PREFIX/lib/qt6/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+fi
+if [[ ! -x "$QUICKSHELL_BIN" ]]; then
+    printf 'Quickshell is missing. Install the quickshell package.\n' >&2
+    exit 1
+fi
+CONFIG_PATH="$REPO_DIR/.config/quickshell/spotify"
+if [[ "${1:-}" == "toggle" || "${1:-}" == "expand" ]]; then
+    if "$QUICKSHELL_BIN" ipc --path "$CONFIG_PATH" call spotify "$1"; then
+        exit 0
+    fi
+    if [[ "$1" == expand ]]; then
+        export SPOTIFY_WIDGET_EXPAND=1
+    fi
+    shift
+fi
+exec 9>"${XDG_RUNTIME_DIR:?}/spotify-widget.lock"
+flock -n 9 || exit 0
+exec "$QUICKSHELL_BIN" --no-duplicate --path "$CONFIG_PATH" "$@"
