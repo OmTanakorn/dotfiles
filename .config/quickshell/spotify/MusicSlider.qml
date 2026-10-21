@@ -4,6 +4,7 @@ import QtQuick.Controls
 Slider {
     id: control
     property color accent: "#1ed760"
+    property color trackColor: "#414644"
     implicitHeight: 24
     padding: 0
     hoverEnabled: true
@@ -15,7 +16,7 @@ Slider {
         width: control.availableWidth
         height: 3
         radius: 2
-        color: "#414644"
+        color: control.trackColor
         Rectangle {
             width: control.visualPosition * parent.width
             height: parent.height

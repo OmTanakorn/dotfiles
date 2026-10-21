@@ -47,7 +47,9 @@ ShellRoot {
                 title: root.player?.trackTitle ?? "",
                 artist: root.player?.trackArtist ?? "",
                 album: root.player?.trackAlbum ?? "",
-                output: root.outputName
+                output: root.outputName,
+                themeBackground: String(albumTheme.background),
+                themeColors: coverPalette.colors.map(color => String(color))
             });
         }
         function toggle(): void {
@@ -57,8 +59,23 @@ ShellRoot {
 
     readonly property var player: Mpris.players.values.find(p => p.dbusName === "org.mpris.MediaPlayer2.spotify" || p.dbusName.startsWith("org.mpris.MediaPlayer2.spotify.")) ?? null
     readonly property bool playing: player?.playbackState === MprisPlaybackState.Playing
-    readonly property color muted: "#a7acaa"
+    readonly property color muted: albumTheme.muted
     readonly property color accent: "#1ed760"
+    property string paletteSource: ""
+    property bool paletteSlot: false
+
+    ColorQuantizer {
+        id: coverPalette
+        source: root.paletteSource
+        depth: 3
+        rescaleSize: 64
+    }
+    AlbumTheme {
+        id: albumTheme
+        artworkSource: root.player?.trackArtUrl ?? ""
+        artworkReady: cover.status === Image.Ready && root.paletteSource.length > 0
+        colors: coverPalette.colors
+    }
 
     Timer {
         interval: 500
@@ -85,13 +102,15 @@ ShellRoot {
 
         Rectangle {
             anchors.fill: parent
-            color: "#111313"
+            color: albumTheme.background
+            Behavior on color { ColorAnimation { duration: 450 } }
 
             Rectangle {
                 anchors.top: parent.top
                 width: parent.width
                 height: 1
-                color: "#303333"
+                color: albumTheme.border
+                Behavior on color { ColorAnimation { duration: 450 } }
             }
 
             Item {
@@ -108,16 +127,35 @@ ShellRoot {
                     spacing: 10
 
                     Item {
-                        Layout.preferredWidth: 28
-                        Layout.preferredHeight: 28
+                        Layout.preferredWidth: 32
+                        Layout.preferredHeight: 32
                         Image {
                             id: cover
                             anchors.fill: parent
                             source: root.player?.trackArtUrl ?? ""
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
-                            sourceSize.width: 56
-                            sourceSize.height: 56
+                            sourceSize.width: 64
+                            sourceSize.height: 64
+                            onStatusChanged: root.paletteSource = ""
+                            function updatePalette() {
+                                const requestedSource = source.toString();
+                                // Quantizer reads local images; reuse the artwork Qt already loaded.
+                                grabToImage(result => {
+                                    if (cover.source.toString() !== requestedSource || cover.status !== Image.Ready)
+                                        return;
+                                    root.paletteSlot = !root.paletteSlot;
+                                    const path = Quickshell.cachePath("spotify-cover-" + Number(root.paletteSlot) + ".png");
+                                    if (result.saveToFile(path))
+                                        root.paletteSource = "file://" + path;
+                                }, Qt.size(64, 64));
+                            }
+                            Timer {
+                                // Cached images can become ready before the panel is attached.
+                                interval: 100
+                                running: cover.status === Image.Ready && panel.visible
+                                onTriggered: cover.updatePalette()
+                            }
                         }
                         Text {
                             anchors.centerIn: parent
@@ -173,10 +211,13 @@ ShellRoot {
                     spacing: 14
                     Transport {
                         player: root.player
+                        hoverColor: albumTheme.hover
                     }
                     SeekBar {
                         Layout.fillWidth: true
                         player: root.player
+                        mutedColor: root.muted
+                        trackColor: albumTheme.track
                     }
                 }
 
@@ -198,7 +239,7 @@ ShellRoot {
                             onClicked: root.openOutput()
                             Accessible.name: "Select output device: " + root.outputName
                             background: Rectangle {
-                                color: deviceButton.hovered ? "#303533" : "transparent"
+                                color: deviceButton.hovered ? albumTheme.hover : "transparent"
                                 radius: 5
                             }
                             contentItem: Text {
@@ -224,6 +265,7 @@ ShellRoot {
                         }
                         MusicSlider {
                             Layout.preferredWidth: Math.min(110, panel.width * 0.1)
+                            trackColor: albumTheme.track
                             from: 0
                             to: 1
                             stepSize: 0.01

@@ -5,6 +5,8 @@ Item {
     id: seekBar
     required property var player
     property bool expanded: false
+    property color mutedColor: "#a7acaa"
+    property color trackColor: "#414644"
     property bool dirty: false
     property real pendingPosition: 0
     property string pendingTrack: ""
@@ -21,7 +23,7 @@ Item {
         anchors.verticalCenter: seekBar.expanded ? undefined : parent.verticalCenter
         anchors.bottom: seekBar.expanded ? parent.bottom : undefined
         text: seekBar.clock(slider.pressed ? slider.value : (seekBar.player?.position ?? 0))
-        color: "#a7acaa"
+        color: seekBar.mutedColor
         font {
             family: "Noto Sans"
             pixelSize: seekBar.expanded ? 11 : 10
@@ -29,6 +31,7 @@ Item {
     }
     MusicSlider {
         id: slider
+        trackColor: seekBar.trackColor
         objectName: "track-position"
         anchors {
             left: parent.left
@@ -72,7 +75,7 @@ Item {
         anchors.verticalCenter: seekBar.expanded ? undefined : parent.verticalCenter
         anchors.bottom: seekBar.expanded ? parent.bottom : undefined
         text: seekBar.clock(seekBar.player?.length ?? 0)
-        color: "#a7acaa"
+        color: seekBar.mutedColor
         font {
             family: "Noto Sans"
             pixelSize: seekBar.expanded ? 11 : 10
