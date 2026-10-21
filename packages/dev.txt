@@ -8,7 +8,7 @@ shfmt
 stylua
 lua-language-server
 lua
-yq
+go-yq
 python
 uv
 watchexec
