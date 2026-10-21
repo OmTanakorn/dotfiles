@@ -78,10 +78,11 @@ class Status:
         self.previous_cpu = None
         self.slow_at = 0
         self.data = {}
+        self.lock = threading.Lock()
         self.updates = None
 
     def slow(self):
-        data = self.data
+        data = {}
         network = run("nmcli", "-t", "--escape", "no", "-f",
                       "TYPE,STATE,CONNECTION", "device", "status")
         data["network"] = "Offline"
@@ -145,6 +146,16 @@ class Status:
                 elif media == "Stream/Input/Video":
                     captures.add("Video")
         data["privacy"] = " · ".join(sorted(captures))
+        with self.lock:
+            self.data.update(data)
+
+    def poll_slow(self, wake, refresh):
+        # Own thread: these commands take ~0.5s and must not delay workspace events.
+        while True:
+            self.slow()
+            wake.set()
+            refresh.wait(10)
+            refresh.clear()
 
     def sample(self):
         data = self.data
@@ -222,16 +233,18 @@ def main():
         wake.set()
 
     signal.signal(signal.SIGUSR1, refresh_status)
+    status.slow_at = float("inf")
     threading.Thread(target=watch_hyprland, args=(wake,), daemon=True).start()
+    threading.Thread(target=status.poll_slow, args=(wake, refresh), daemon=True).start()
     threading.Thread(target=status.check_updates, daemon=True).start()
+    wake.set()
     while True:
-        wake.clear()
-        if refresh.is_set():
-            status.slow_at = 0
-            refresh.clear()
-        print(json.dumps(status.sample(), ensure_ascii=False), flush=True)
         wake.wait(2)
-        time.sleep(0.08)  # Coalesce compositor event bursts.
+        wake.clear()
+        with status.lock:
+            line = json.dumps(status.sample(), ensure_ascii=False)
+        print(line, flush=True)
+        time.sleep(0.03)  # Coalesce compositor event bursts after emitting the first.
 
 
 if __name__ == "__main__":

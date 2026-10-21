@@ -10,6 +10,7 @@ import Quickshell.Services.SystemTray
 ShellRoot {
     id: root
     property var status: ({})
+    property var workspaceIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     property bool keepAwake: false
     readonly property bool light: status.light ?? false
     readonly property color bg: light ? "#f4efea" : "#1c1612"
@@ -65,7 +66,13 @@ ShellRoot {
         running: true
         stdout: SplitParser {
             onRead: data => {
-                try { root.status = JSON.parse(data); }
+                try {
+                    const next = JSON.parse(data);
+                    // Reassigning an equal array would make the Repeater rebuild every chip.
+                    if (next.workspaceIds && JSON.stringify(next.workspaceIds) !== JSON.stringify(root.workspaceIds))
+                        root.workspaceIds = next.workspaceIds;
+                    root.status = next;
+                }
                 catch (error) { console.warn("Invalid desktop status:", error); }
             }
         }
@@ -212,7 +219,7 @@ ShellRoot {
                           anchors.centerIn: parent
                           spacing: 2
                           Repeater {
-                            model: root.status.workspaceIds ?? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+                            model: root.workspaceIds
                             Chip {
                                 required property int modelData
                                 label: String(modelData)
