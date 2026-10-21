@@ -730,6 +730,9 @@ hl.window_rule({
     match = { title = "^(Picture-in-Picture|Picture in picture)$" },
     float = true,
     pin = true,
+    size = { 640, 360 },
+    move = { "monitor_w-window_w-20", "monitor_h-window_h-20" },
+    keep_aspect_ratio = true,
     no_initial_focus = true,
     suppress_event = "activate",
 })

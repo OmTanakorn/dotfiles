@@ -17,6 +17,12 @@ import threading
 import time
 
 
+# The JSON workspace/client endpoints omit urgency in hyprland-lua.
+URGENT_WORKSPACES = ('local ids = {}; for _, w in ipairs(hl.get_workspaces()) do '
+                     'if w.has_urgent and w.id > 0 then table.insert(ids, w.id) end end; '
+                     'return "[" .. table.concat(ids, ",") .. "]"')
+
+
 def run(*args, timeout=2):
     try:
         return subprocess.run(args, capture_output=True, text=True,
@@ -171,6 +177,7 @@ class Status:
             rules = decode(run("hyprctl", "-j", "workspacerules"), [])
             data["monitors"] = monitors
             data["workspaces"] = workspaces
+            data["urgentWorkspaceIds"] = decode(run("hyprctl", "-j", "repl", URGENT_WORKSPACES), [])
             ids = {w["id"] for w in workspaces if w.get("id", 0) > 0}
             ids.update(int(r["workspaceString"]) for r in rules
                        if r.get("workspaceString", "").isdigit() and r.get("enabled", True))

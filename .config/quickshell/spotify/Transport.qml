@@ -8,6 +8,7 @@ RowLayout {
     id: transport
     required property var player
     property bool expanded: false
+    property color hoverColor: "#303533"
     readonly property bool playing: player?.playbackState === MprisPlaybackState.Playing
     spacing: expanded ? 18 : 4
 
@@ -29,7 +30,7 @@ RowLayout {
         icon.color: primary ? "#111313" : (active ? "#1ed760" : (hovered ? "white" : "#a7acaa"))
         background: Rectangle {
             radius: height / 2
-            color: control.primary ? (control.hovered ? "#1ed760" : "#fafafa") : (control.hovered ? "#303533" : "transparent")
+            color: control.primary ? (control.hovered ? "#1ed760" : "#fafafa") : (control.hovered ? transport.hoverColor : "transparent")
             border.width: control.visualFocus ? 1 : 0
             border.color: "#1ed760"
             Behavior on color {

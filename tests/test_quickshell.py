@@ -63,6 +63,7 @@ class QuickshellStatusTest(unittest.TestCase):
             'workspacerules': [{'workspaceString': '1', 'enabled': True},
                                {'workspaceString': '2', 'enabled': False},
                                {'workspaceString': 'special:terminal'}],
+            status.URGENT_WORKSPACES: [],
             'devices': {'keyboards': [{'name': 'at-translated-set-2-keyboard',
                                        'main': False, 'active_keymap': 'Thai'}]},
         }
@@ -92,6 +93,25 @@ class QuickshellStatusTest(unittest.TestCase):
         self.assertIsNone(data['temperature'])
         self.assertIsNone(data['audio']['percent'])
         json.dumps(data)
+
+    def test_workspace_urgency_updates_and_clears_when_acknowledged(self):
+        collector = status.Status()
+        collector.slow_at = float('inf')
+        urgent_ids = [9, 10]
+
+        def command(*args, **kwargs):
+            if args == ('hyprctl', '-j', 'monitors'):
+                return '[{"name": "eDP-1", "activeWorkspace": {"id": 1}}]'
+            if args == ('hyprctl', '-j', 'repl', status.URGENT_WORKSPACES):
+                return json.dumps(urgent_ids)
+            return ''
+
+        with patch.object(status, 'run', side_effect=command):
+            self.assertEqual(collector.sample()['urgentWorkspaceIds'], [9, 10])
+            urgent_ids = [10]
+            self.assertEqual(collector.sample()['urgentWorkspaceIds'], [10])
+            urgent_ids = []
+            self.assertEqual(collector.sample()['urgentWorkspaceIds'], [])
 
 
 class ControlCenterActionsTest(unittest.TestCase):

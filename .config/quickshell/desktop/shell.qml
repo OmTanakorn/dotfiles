@@ -20,6 +20,7 @@ ShellRoot {
     readonly property color border: light ? "#d5c9bf" : "#3b3029"
     readonly property color accent: light ? "#6e64a6" : "#9890d0"
     readonly property color danger: light ? "#b5483b" : "#db6657"
+    readonly property color attention: light ? "#995214" : "#e5a15c"
     readonly property var player: Mpris.players.values.find(p => p.dbusName.startsWith("org.mpris.MediaPlayer2.spotify"))
         ?? Mpris.players.values.find(p => p.isPlaying)
         ?? Mpris.players.values[0] ?? null
@@ -90,6 +91,7 @@ ShellRoot {
         property string label: ""
         property string hint: ""
         property bool selected: false
+        property bool urgent: false
         property int textSize: 13
         property int textWeight: Font.Normal
         property color ink: root.fg
@@ -102,7 +104,7 @@ ShellRoot {
         implicitWidth: Math.ceil(caption.implicitWidth) + 20
         implicitHeight: 32
         radius: 7
-        color: selected ? root.accent : (mouse.containsMouse ? root.surface : "transparent")
+        color: urgent ? root.attention : (selected ? root.accent : (mouse.containsMouse ? root.surface : "transparent"))
         Behavior on color { ColorAnimation { duration: 100 } }
         Accessible.role: Accessible.Button
         Accessible.name: hint || label
@@ -113,7 +115,7 @@ ShellRoot {
             text: chip.label
             textFormat: Text.PlainText
             elide: Text.ElideRight
-            color: chip.selected ? root.bg : chip.ink
+            color: chip.urgent || chip.selected ? root.bg : chip.ink
             font.family: "Noto Sans"
             font.pixelSize: chip.textSize
             font.weight: chip.textWeight
@@ -228,9 +230,10 @@ ShellRoot {
                                 textSize: 12
                                 textWeight: selected ? Font.DemiBold : Font.Normal
                                 selected: bar.workspaceId === modelData
+                                urgent: (root.status.urgentWorkspaceIds ?? []).includes(modelData)
                                 ink: (root.status.workspaces ?? []).some(w => w.id === modelData && w.windows > 0) ? root.fg : root.muted
-                                hint: "Workspace " + modelData
-                                action: ["hyprctl", "dispatch", "workspace", String(modelData)]
+                                hint: "Workspace " + modelData + (urgent ? " · Window needs attention" : "")
+                                action: ["hyprctl", "dispatch", "hl.dsp.focus({workspace = " + JSON.stringify(String(modelData)) + "})"]
                             }
                           }
                         }

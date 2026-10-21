@@ -72,8 +72,8 @@
   "remove_trailing_whitespace_on_save": true,
   "ensure_final_newline_on_save": true,
   "theme": {
-    "mode": "system",
-    "light": "Gruvbox Light",
+    "mode": "light",
+    "light": "One Light",
     "dark": "Carbonfox - blurred",
   },
   "tasks": {
