@@ -22,6 +22,9 @@ home|shell/.bashrc|.bashrc
 bin|scripts/audio-switch|audio-switch
 bin|scripts/battery-saver|battery-saver
 bin|scripts/desktop-shell|desktop-shell
+bin|scripts/bedtime-mode|bedtime-mode
+bin|scripts/bedtime-mode|night-mode
+bin|scripts/display-mode|display-mode
 bin|scripts/doctor.sh|dotfiles-doctor
 bin|scripts/host-id|dotfiles-host-id
 bin|scripts/install-packages.sh|install-dotfiles-packages

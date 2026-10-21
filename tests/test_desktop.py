@@ -133,3 +133,39 @@ int main(void) {
                         '-o', str(binary)], check=True)
         result = subprocess.run([str(binary)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_bedtime_mode_toggle_and_restore(self):
+        self.mock('hyprsunset', 'exit 0')
+        self.mock('hyprctl', '''
+case "$*" in
+  *"hyprsunset temperature"*) printf '%s\n' "$*" >> "$TEST_ROOT/hyprctl.log" ;;
+  *"hyprsunset identity"*) printf '%s\n' "$*" >> "$TEST_ROOT/hyprctl.log" ;;
+esac
+echo ok
+''')
+        self.mock('brightnessctl', '''
+case "$*" in
+  *"-c backlight g"*) echo 30000 ;;
+  *"-c backlight s"*) printf '%s\n' "$*" >> "$TEST_ROOT/brightness.log" ;;
+esac
+''')
+        # Initial status
+        res = self.run_script('bedtime-mode', 'status', '--raw')
+        self.assertEqual(res.stdout.strip(), 'off')
+
+        # Toggle on
+        res = self.run_script('bedtime-mode', 'toggle')
+        self.assertEqual(res.returncode, 0)
+        res = self.run_script('bedtime-mode', 'status', '--raw')
+        self.assertEqual(res.stdout.strip(), 'on')
+        self.assertIn('3000', (self.root / 'hyprctl.log').read_text())
+        self.assertIn('10%', (self.root / 'brightness.log').read_text())
+
+        # Toggle off
+        res = self.run_script('bedtime-mode', 'toggle')
+        self.assertEqual(res.returncode, 0)
+        res = self.run_script('bedtime-mode', 'status', '--raw')
+        self.assertEqual(res.stdout.strip(), 'off')
+        self.assertIn('identity', (self.root / 'hyprctl.log').read_text())
+        self.assertIn('30000', (self.root / 'brightness.log').read_text())
+

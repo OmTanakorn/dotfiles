@@ -23,7 +23,7 @@
     "antigravity-acp": {
       "default_config_options": {
         "mode": "yolo",
-        "model": "gemini-3.8-flash-high",
+        "model": "gemini-3.8-flash-medium",
       },
       "type": "registry",
     },

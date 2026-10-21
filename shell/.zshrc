@@ -3,7 +3,7 @@
 
 # Keep paths unique when the configuration is sourced more than once.
 typeset -U path fpath
-path=("$HOME/Workspace/bin" "$HOME/.local/bin" $path)
+path=("$HOME/Workspace/dev-workspace/bin" "$HOME/.local/bin" $path)
 fpath=("$HOME/.zfunc" $fpath)
 export PATH
 export EDITOR="${EDITOR:-zed --wait}"
@@ -22,12 +22,14 @@ fi
 alias ws='cd ~/Workspace'
 alias wsw='cd ~/Workspace/work'
 alias wsp='cd ~/Workspace/personal'
-alias wsn='cd ~/Workspace/notes'
-alias wss='cd ~/Workspace/skills'
+alias wsl='cd ~/Workspace/learning'
+alias wsd='cd ~/Workspace/dev-workspace'
+alias wsn='cd ~/Workspace/dev-workspace/notes'
+alias wss='cd ~/Workspace/dev-workspace/skills'
 alias dt='dev-task'
 alias agy='agy --dangerously-skip-permissions'
 alias theme='theme-switcher'
-cdpath=(. ~ ~/Workspace ~/Workspace/work ~/Workspace/personal ~/Workspace/notes ~/Workspace/skills)
+cdpath=(. ~ ~/Workspace ~/Workspace/work ~/Workspace/personal ~/Workspace/learning ~/Workspace/dev-workspace)
 
 # Modern CLI replacements
 if command -v eza >/dev/null 2>&1; then
@@ -74,13 +76,9 @@ if [[ -f "$HOME/.zshrc.local" ]]; then
 fi
 
 # --- Workspace Setup (3-Tier Layout) ---
-export PATH="/home/tanakorn/Workspace/dev-workspace/bin:$PATH"
-alias ws="cd /home/tanakorn/Workspace"
-alias wsw="cd /home/tanakorn/Workspace/work"
-alias wsp="cd /home/tanakorn/Workspace/personal"
-alias wsl="cd /home/tanakorn/Workspace/learning"
-alias wsd="cd /home/tanakorn/Workspace/dev-workspace"
-alias wsn="cd /home/tanakorn/Workspace/dev-workspace/notes"
-alias wss="cd /home/tanakorn/Workspace/dev-workspace/skills"
-alias dt="dev-task"
+export PATH="$HOME/Workspace/dev-workspace/bin:$PATH"
 # ---------------------------------------
+eval "$(rbenv init - zsh)"
+
+# opencode
+export PATH=$HOME/.opencode/bin:$PATH

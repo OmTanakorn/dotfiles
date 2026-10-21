@@ -143,6 +143,29 @@ esac
         self.run_command("scripts/battery-saver", "auto")
         self.assertEqual(self.backend_state.read_text(), "power-saver\n")
 
+    def test_panel_refresh_follows_saver(self):
+        mains = self.root / "sys/class/power_supply/AC"
+        mains.mkdir(parents=True)
+        (mains / "type").write_text("Mains\n")
+        (mains / "online").write_text("0\n")
+        source = self.config / "kanshi/config"
+        source.parent.mkdir()
+        source.write_text('profile desk {\n'
+                          '    output "HDMI-A-1" enable mode 1920x1080@144Hz\n'
+                          '    output "eDP-1" enable mode 1920x1080@144Hz position 1920,0\n'
+                          '}\n')
+        # Never reach the real session's kanshi.
+        for name in ("pgrep", "pkill", "kanshictl"):
+            self.mock(name, "exit 1")
+        self.mock("kanshi", "exit 0")
+        runtime = self.runtime / "kanshi.config"
+        self.run_command("scripts/battery-saver", "auto")
+        self.assertIn('"eDP-1" enable mode 1920x1080@60Hz position', runtime.read_text())
+        self.assertIn('"HDMI-A-1" enable mode 1920x1080@144Hz', runtime.read_text())
+        (mains / "online").write_text("1\n")
+        self.run_command("scripts/battery-saver", "auto")
+        self.assertEqual(runtime.read_text(), source.read_text())
+
     def test_platform_profile_adapter(self):
         # Give the subprocess core utilities without powerprofilesctl.
         import shutil

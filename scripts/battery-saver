@@ -13,6 +13,9 @@
 #   battery-saver daemon     the policy loop, started from Hyprland autostart
 #
 # The pinned mode lives in $XDG_RUNTIME_DIR, so it resets on every login.
+#
+# The laptop panel refresh follows the applied profile: saver drops it to
+# $BATTERY_SAVER_REFRESH Hz, normal restores the rate from the kanshi config.
 
 set -euo pipefail
 
@@ -29,6 +32,13 @@ NOTIFIED_FILE="$STATE_DIR/battery-saver.notified-low"
 # Low battery notification threshold. Automatic saver applies whenever unplugged.
 LOW_THRESHOLD="${BATTERY_SAVER_LOW:-20}"
 POLL_SECONDS="${BATTERY_SAVER_POLL:-20}"
+
+# kanshi owns output modes, so the panel rate is changed by running kanshi from
+# a runtime copy of its config with only the panel's refresh swapped.
+PANEL_OUTPUT="${LAPTOP_MONITOR:-eDP-1}"
+SAVER_REFRESH="${BATTERY_SAVER_REFRESH:-60}"
+KANSHI_SOURCE="${XDG_CONFIG_HOME:-$HOME/.config}/kanshi/config"
+KANSHI_RUNTIME="$STATE_DIR/kanshi.config"
 
 # ------------------------------------------------------------------ helpers --
 
@@ -103,8 +113,42 @@ current_applied() {
 apply_saver() { power_apply power-saver; }
 apply_normal() { power_apply balanced; }
 
-# Decide and apply, based on the pinned mode and the current power state.
+# $1 = saver | normal. Best effort: a missing kanshi setup leaves the panel alone.
+panel_apply() {
+    [ -r "$KANSHI_SOURCE" ] && command -v kanshi >/dev/null 2>&1 || return 0
+    local next="$KANSHI_RUNTIME.next"
+    if [ "$1" = saver ]; then
+        sed -E "/\"$PANEL_OUTPUT\"/s/(mode [0-9]+x[0-9]+)@[0-9.]+Hz/\1@${SAVER_REFRESH}Hz/" \
+            "$KANSHI_SOURCE" >"$next"
+    else
+        cp "$KANSHI_SOURCE" "$next"
+    fi
+
+    # Ours is the only kanshi: reload only when the rate actually changes.
+    if [ "$(pgrep -xc kanshi)" = 1 ] && pgrep -xf "kanshi -c $KANSHI_RUNTIME" >/dev/null; then
+        if cmp -s "$next" "$KANSHI_RUNTIME"; then
+            rm -f "$next"
+        else
+            mv "$next" "$KANSHI_RUNTIME"
+            kanshictl reload >/dev/null 2>&1 || true
+        fi
+        return 0
+    fi
+
+    # Replace the autostarted kanshi, which reads the unmodified config.
+    mv "$next" "$KANSHI_RUNTIME"
+    pkill -x kanshi || true
+    # Close the policy locks, or the long-lived kanshi would hold them forever.
+    setsid -f kanshi -c "$KANSHI_RUNTIME" >/dev/null 2>&1 </dev/null 8>&- 9>&- || true
+}
+
 reconcile() {
+    reconcile_profile || return 1
+    if [ "$(current_applied)" = saver ]; then panel_apply saver; else panel_apply normal; fi
+}
+
+# Decide and apply, based on the pinned mode and the current power state.
+reconcile_profile() {
     local mode capacity
     mode="$(read_mode)"
 

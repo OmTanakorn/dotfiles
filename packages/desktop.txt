@@ -48,6 +48,7 @@ noto-fonts-emoji
 
 # Commands used by enabled desktop features
 brightnessctl
+hyprsunset
 hyprpicker
 wf-recorder
 power-profiles-daemon

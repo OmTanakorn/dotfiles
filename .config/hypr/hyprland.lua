@@ -520,6 +520,8 @@ hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("waypaper"), { description = "Shell:
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("theme-switcher toggle"), { description = "Shell: Toggle theme" })
 hl.bind("CTRL + SUPER + B", hl.dsp.exec_cmd("battery-saver toggle"), { description = "Shell: Battery saver" })
 hl.bind("CTRL + SUPER + A", hl.dsp.exec_cmd("desktop-shell control"), { description = "Shell: Control Center" })
+hl.bind("CTRL + SUPER + P", hl.dsp.exec_cmd("display-mode toggle"), { description = "Shell: Toggle Projector display mode" })
+hl.bind("CTRL + SUPER + N", hl.dsp.exec_cmd("bedtime-mode toggle"), { description = "Shell: Toggle Bedtime / Night mode" })
 hl.bind(
     "CTRL + SUPER + R",
     hl.dsp.exec_cmd("hyprctl reload && theme-switcher restore && desktop-shell reload"),
@@ -745,3 +747,16 @@ hl.window_rule({
     size = { "80%", "75%" },
     center = true,
 })
+
+-- Deskrawl: Idle ARPG overlay
+hl.window_rule({
+    name = "deskrawl-overlay",
+    match = { class = "^steam_app_4623570$" },
+    float = true,
+    pin = true,
+    border_size = 0,
+    rounding = 0,
+    move = "0 0",
+    size = { "100%", "100%" },
+})
+

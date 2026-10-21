@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Bedtime / Night mode for Hyprland + Waybar
+# Dims screen brightness and filters blue light via hyprsunset.
+# ==============================================================================
+#
+#   bedtime-mode on       Activate bedtime mode (dim display, warm color temp)
+#   bedtime-mode off      Restore normal brightness and color temperature
+#   bedtime-mode toggle   Flip between on and off
+#   bedtime-mode status   Print current status (JSON for Waybar, or --raw)
+#
+# State lives in $XDG_RUNTIME_DIR so it automatically resets on reboot/login.
+
+set -euo pipefail
+
+STATE_DIR="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/dotfiles-$UID}"
+mkdir -p "$STATE_DIR"
+
+STATE_FILE="$STATE_DIR/bedtime-mode.state"
+SAVED_BRIGHTNESS_FILE="$STATE_DIR/bedtime-mode.brightness"
+
+BEDTIME_TEMP="${BEDTIME_TEMP:-3000}"
+BEDTIME_BRIGHTNESS="${BEDTIME_BRIGHTNESS:-10%}"
+
+notify() {
+    command -v notify-send >/dev/null 2>&1 || return 0
+    notify-send -a "Bedtime Mode" -i "$1" "$2" "$3" || true
+}
+
+ensure_hyprsunset() {
+    if ! pgrep -x hyprsunset >/dev/null 2>&1; then
+        systemctl --user start hyprsunset.service 2>/dev/null || (hyprsunset >/dev/null 2>&1 &)
+        sleep 0.15
+    fi
+}
+
+current_state() {
+    if [ -r "$STATE_FILE" ]; then
+        cat "$STATE_FILE"
+    else
+        echo "off"
+    fi
+}
+
+cmd_on() {
+    ensure_hyprsunset
+
+    # Save current brightness if not already saved
+    if command -v brightnessctl >/dev/null 2>&1; then
+        if [ ! -f "$SAVED_BRIGHTNESS_FILE" ]; then
+            local curr
+            curr="$(brightnessctl -c backlight g 2>/dev/null || true)"
+            if [ -n "$curr" ] && [ "$curr" -gt 0 ]; then
+                printf '%s\n' "$curr" > "$SAVED_BRIGHTNESS_FILE"
+            fi
+        fi
+        brightnessctl -c backlight s "$BEDTIME_BRIGHTNESS" >/dev/null 2>&1 || true
+    fi
+
+    # Apply blue-light filter (warm temperature)
+    hyprctl hyprsunset temperature "$BEDTIME_TEMP" >/dev/null 2>&1 || true
+
+    printf '%s\n' "on" > "$STATE_FILE"
+    notify "weather-clear-night" "โหมดกลางคืน (Bedtime Mode): เปิด" "ลดความสว่างเหลือ ${BEDTIME_BRIGHTNESS} และตัดแสงสีฟ้า (${BEDTIME_TEMP}K)"
+}
+
+cmd_off() {
+    # Restore previous brightness
+    if command -v brightnessctl >/dev/null 2>&1; then
+        if [ -f "$SAVED_BRIGHTNESS_FILE" ]; then
+            local saved
+            saved="$(cat "$SAVED_BRIGHTNESS_FILE" 2>/dev/null || true)"
+            if [ -n "$saved" ]; then
+                brightnessctl -c backlight s "$saved" >/dev/null 2>&1 || true
+            fi
+            rm -f "$SAVED_BRIGHTNESS_FILE"
+        else
+            brightnessctl -c backlight s 40% >/dev/null 2>&1 || true
+        fi
+    fi
+
+    # Reset color temperature to default
+    hyprctl hyprsunset identity >/dev/null 2>&1 || true
+
+    printf '%s\n' "off" > "$STATE_FILE"
+    notify "display-brightness" "โหมดกลางคืน (Bedtime Mode): ปิด" "คืนค่าความสว่างและแสงหน้าจอปกติ"
+}
+
+cmd_toggle() {
+    if [ "$(current_state)" = "on" ]; then
+        cmd_off
+    else
+        cmd_on
+    fi
+}
+
+cmd_status() {
+    local state
+    state="$(current_state)"
+
+    if [ "${1:-}" = "--raw" ]; then
+        echo "$state"
+        return 0
+    fi
+
+    local icon tooltip class
+    if [ "$state" = "on" ]; then
+        icon="󰖔"
+        class="on"
+        tooltip="<b>โหมดกลางคืน (Bedtime Mode): เปิด</b>\n<b>อุณหภูมิสี:</b> ${BEDTIME_TEMP}K\n<b>ความสว่าง:</b> ${BEDTIME_BRIGHTNESS}\n\n<b>คลิก:</b> ปิดโหมดกลางคืน"
+    else
+        icon="󰖙"
+        class="off"
+        tooltip="<b>โหมดกลางคืน (Bedtime Mode): ปิด</b>\n\n<b>คลิก:</b> เปิดโหมดกลางคืน"
+    fi
+
+    printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' "$icon" "$tooltip" "$class"
+}
+
+case "${1:-toggle}" in
+    on) cmd_on ;;
+    off) cmd_off ;;
+    toggle) cmd_toggle ;;
+    status) cmd_status "${2:-}" ;;
+    -h|--help|help)
+        sed -n '2,13p' "$0" | sed 's/^# \?//'
+        ;;
+    *)
+        echo "bedtime-mode: unknown command: $1" >&2
+        echo "usage: bedtime-mode [on|off|toggle|status]" >&2
+        exit 1
+        ;;
+esac
