@@ -180,7 +180,8 @@ local function ensure_desktop_services()
     hl.exec_cmd(HOME .. "/.local/bin/battery-saver daemon")
     hl.exec_cmd("pgrep -x awww-daemon || awww-daemon")
     hl.exec_cmd("pgrep -x kanshi || kanshi")
-    hl.exec_cmd("pgrep -f '[p]olkit-kde-authentication-agent-1' || /usr/lib/polkit-kde-authentication-agent-1")
+    -- Anchored: an unanchored pgrep -f also matches this sh -c, which contains the path.
+    hl.exec_cmd("pgrep -f '^/usr/lib/polkit-kde-authentication-agent-1$' || /usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd(
         "pgrep -f '[w]l-paste --type text --watch cliphist store' || wl-paste --type text --watch cliphist store"
     )
