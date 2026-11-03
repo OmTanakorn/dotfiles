@@ -1,3 +1,4 @@
+//@ pragma UseQApplication
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -137,9 +138,6 @@ ShellRoot {
                 else event.accepted = false;
             }
         }
-        ToolTip.visible: mouse.containsMouse && hint.length > 0
-        ToolTip.text: hint
-        ToolTip.delay: 550
     }
 
     component Divider: Rectangle {
@@ -224,7 +222,7 @@ ShellRoot {
                             model: root.workspaceIds
                             Chip {
                                 required property int modelData
-                                label: String(modelData)
+                                label: modelData === 10 ? "0" : String(modelData)
                                 implicitWidth: bar.width < 1450 ? 24 : 28
                                 implicitHeight: 26
                                 textSize: 12
@@ -232,7 +230,7 @@ ShellRoot {
                                 selected: bar.workspaceId === modelData
                                 urgent: (root.status.urgentWorkspaceIds ?? []).includes(modelData)
                                 ink: (root.status.workspaces ?? []).some(w => w.id === modelData && w.windows > 0) ? root.fg : root.muted
-                                hint: "Workspace " + modelData + (urgent ? " · Window needs attention" : "")
+                                hint: "Workspace " + (modelData === 10 ? "0" : modelData) + (urgent ? " · Window needs attention" : "")
                                 action: ["hyprctl", "dispatch", "hl.dsp.focus({workspace = " + JSON.stringify(String(modelData)) + "})"]
                             }
                           }
@@ -376,9 +374,6 @@ ShellRoot {
                                     }
                                     onWheel: event => trayIcon.modelData.scroll(event.angleDelta.y, false)
                                 }
-                                ToolTip.visible: trayMouse.containsMouse
-                                ToolTip.text: modelData.tooltipTitle || modelData.title || modelData.id
-                                ToolTip.delay: 550
                             }
                         }
                     }
