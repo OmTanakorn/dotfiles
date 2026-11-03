@@ -5,8 +5,9 @@
 -- reference a panel name, a refresh rate, or a monitor description.
 
 WORKSPACE_COUNT = 10
-MAIN_MONITOR = "HDMI-A-1"
-SECONDARY_MONITOR = "eDP-1"
+MAIN_WORKSPACE_LIMIT = 9
+MAIN_MONITOR = "eDP-1"
+SECONDARY_MONITOR = "HDMI-A-1"
 
 ------------------
 ---- MONITORS ----

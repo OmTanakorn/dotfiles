@@ -82,8 +82,9 @@ end
 ---- WORKSPACE MONITOR ASSIGNMENT ----
 --------------------------------------
 
--- Workspaces 1 to MAIN_WORKSPACE_LIMIT (default 1-9) are assigned to the primary external monitor (desk monitor).
--- Workspaces from MAIN_WORKSPACE_LIMIT + 1 to WORKSPACE_COUNT (default 10) are assigned to the laptop screen (eDP-1).
+-- Each host chooses its main and secondary outputs: the office uses an external
+-- main screen, while the home laptop uses its built-in panel as the main screen.
+-- Workspaces 1..MAIN_WORKSPACE_LIMIT go to MAIN_MONITOR; the rest go to SECONDARY_MONITOR.
 -- If no external display is connected, Hyprland automatically directs all
 -- workspaces to the laptop panel.
 MAIN_MONITOR = MAIN_MONITOR or ""
@@ -521,8 +522,16 @@ hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd("waypaper"), { description = "Shell:
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("theme-switcher toggle"), { description = "Shell: Toggle theme" })
 hl.bind("CTRL + SUPER + B", hl.dsp.exec_cmd("battery-saver toggle"), { description = "Shell: Battery saver" })
 hl.bind("CTRL + SUPER + A", hl.dsp.exec_cmd("desktop-shell control"), { description = "Shell: Control Center" })
-hl.bind("CTRL + SUPER + P", hl.dsp.exec_cmd("display-mode toggle"), { description = "Shell: Toggle Projector display mode" })
-hl.bind("CTRL + SUPER + N", hl.dsp.exec_cmd("bedtime-mode toggle"), { description = "Shell: Toggle Bedtime / Night mode" })
+hl.bind(
+    "CTRL + SUPER + P",
+    hl.dsp.exec_cmd("display-mode toggle"),
+    { description = "Shell: Toggle Projector display mode" }
+)
+hl.bind(
+    "CTRL + SUPER + N",
+    hl.dsp.exec_cmd("bedtime-mode toggle"),
+    { description = "Shell: Toggle Bedtime / Night mode" }
+)
 hl.bind(
     "CTRL + SUPER + R",
     hl.dsp.exec_cmd("hyprctl reload && theme-switcher restore && desktop-shell reload"),
@@ -763,4 +772,3 @@ hl.window_rule({
     move = "0 0",
     size = { "100%", "100%" },
 })
-

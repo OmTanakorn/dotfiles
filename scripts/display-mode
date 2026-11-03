@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Display mode switcher (runtime only, resets on Hyprland reload/restart).
-#   normal    workspaces 1-8 on the external monitor, 9-10 on the laptop panel
+#   normal    use this machine's MAIN_MONITOR/SECONDARY_MONITOR workspace split
 #   projector workspaces 1-9 on the laptop panel, 10 on the single external output
 #   toggle    flip between the two (default)
 #   status    print the current mode
@@ -18,7 +18,8 @@ external() {
 # Reads MAIN_MONITOR/SECONDARY_MONITOR/WORKSPACE_COUNT from the live rule set
 # would be fragile; ask the shared config's values via the host layer instead.
 host_var() {
-    local id; id="$("$(dirname "$(readlink -f "$0")")/host-id")"
+    local id
+    id="$("$(dirname "$(readlink -f "$0")")/host-id")"
     sed -nE "s/^$1[[:space:]]*=[[:space:]]*\"?([^\"]*)\"?.*/\1/p" \
         "$(dirname "$(readlink -f "$0")")/../hosts/$id/hypr.lua" | head -1
 }
@@ -29,37 +30,56 @@ apply() { # $1 = workspace, $2 = monitor, $3 = default(true|false)
 }
 
 set_mode() {
-    local ext count main sec i
+    local ext count main sec limit i
     ext="$(external)"
-    count="$(host_var WORKSPACE_COUNT)"; count="${count:-10}"
+    count="$(host_var WORKSPACE_COUNT)"
+    count="${count:-10}"
     case "$1" in
         projector)
             if [ -z "$ext" ]; then
                 notify-send -a display-mode "Projector mode" "No external output connected" 2>/dev/null || true
-                echo "no external output" >&2; exit 1
+                echo "no external output" >&2
+                exit 1
             fi
             # External first, so it never sits with zero workspaces while others leave.
             apply "$count" "$ext" true
             for ((i = 1; i < count; i++)); do apply "$i" "$LAPTOP" "$([ "$i" = 1 ] && echo true || echo false)"; done
             ;;
         normal)
-            main="$(host_var MAIN_MONITOR)"; main="${main:-$ext}"
-            sec="$(host_var SECONDARY_MONITOR)"; sec="${sec:-$LAPTOP}"
-            [ -z "$ext" ] && main="$LAPTOP"
+            main="$(host_var MAIN_MONITOR)"
+            main="${main:-$LAPTOP}"
+            sec="$(host_var SECONDARY_MONITOR)"
+            sec="${sec:-$ext}"
+            if [ -z "$ext" ]; then
+                main="$LAPTOP"
+                sec="$LAPTOP"
+            fi
+            limit="$(host_var MAIN_WORKSPACE_LIMIT)"
+            limit="${limit:-9}"
             for ((i = 1; i <= count; i++)); do
-                if [ "$i" -le 8 ]; then apply "$i" "$main" "$([ "$i" = 1 ] && echo true || echo false)"
+                if [ "$i" -le "$limit" ]; then
+                    apply "$i" "$main" "$([ "$i" = 1 ] && echo true || echo false)"
                 else apply "$i" "$sec" "$([ "$i" = "$count" ] && echo true || echo false)"; fi
             done
             ;;
-        *) echo "usage: display-mode [normal|projector|toggle|status]" >&2; exit 2 ;;
+        *)
+            echo "usage: display-mode [normal|projector|toggle|status]" >&2
+            exit 2
+            ;;
     esac
-    echo "$1" > "$STATE"
+    echo "$1" >"$STATE"
     hyprctl dispatch focus_workspace 1 >/dev/null 2>&1 || true
     notify-send -a display-mode "Display mode" "$1" 2>/dev/null || true
 }
 
 case "${1:-toggle}" in
     status) current ;;
-    toggle) [ "$(current)" = projector ] && set_mode normal || set_mode projector ;;
+    toggle)
+        if [ "$(current)" = projector ]; then
+            set_mode normal
+        else
+            set_mode projector
+        fi
+        ;;
     *) set_mode "$1" ;;
 esac

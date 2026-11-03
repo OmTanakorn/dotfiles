@@ -28,6 +28,18 @@ branch runs on every laptop without merge conflicts.
 | Personal HP Victus 15-fb2xxx | `home-hp-victus` |
 | Work MSI GF63 Thin 10SC | `micro-star-international-co-ltd-gf63-thin-10sc` |
 
+Workspace assignments belong to each host's `hypr.lua`, so both machines can
+use the same branch with different main screens:
+
+| Machine | Workspaces 1–9 | Workspace 10 (`Super+0`) |
+| --- | --- | --- |
+| Home HP | Built-in panel (`eDP-1`) | HDMI (`HDMI-A-1`), when connected |
+| Office MSI | Main external screen (`HDMI-A-2`) | Built-in panel (`eDP-1`) |
+
+Both set `MAIN_WORKSPACE_LIMIT = 9` and `WORKSPACE_COUNT = 10`. Without an
+external display, all workspaces use the built-in panel. Changing the home
+host's assignment does not affect the office host.
+
 `victus-by-hp-gaming-laptop-15-fb2xxx` is a relative symlink to
 `home-hp-victus`, matching the HP DMI slug without requiring a pinned alias.
 The MSI directory already matches its DMI slug. `office` is a legacy

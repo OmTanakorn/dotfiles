@@ -26,6 +26,35 @@ class DesktopTest(unittest.TestCase):
         return subprocess.run([str(REPO / 'scripts' / name), *args],
                               env=self.env, capture_output=True, text=True)
 
+    def test_display_mode_uses_each_hosts_workspace_layout(self):
+        self.mock('hyprctl', '''
+if [[ "$*" == 'monitors -j' ]]; then
+    printf '%s' "$TEST_MONITORS"
+else
+    printf '%s\\n' "$*" >> "$TEST_ROOT/display.log"
+fi''')
+        cases = [
+            ('home-hp-victus', 'HDMI-A-1', 'eDP-1', 'HDMI-A-1'),
+            ('micro-star-international-co-ltd-gf63-thin-10sc', 'HDMI-A-2', 'HDMI-A-2', 'eDP-1'),
+            ('home-hp-victus', None, 'eDP-1', 'eDP-1'),
+            ('micro-star-international-co-ltd-gf63-thin-10sc', None, 'eDP-1', 'eDP-1'),
+        ]
+        for host, external, main, secondary in cases:
+            with self.subTest(host=host, external=external):
+                self.env['DOTFILES_HOST'] = host
+                self.env['TEST_MONITORS'] = ('[{"name":"eDP-1"}' +
+                                             (',{"name":"' + external + '"}' if external else '') + ']')
+                log = self.root / 'display.log'
+                log.unlink(missing_ok=True)
+                result = self.run_script('display-mode', 'normal')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                commands = log.read_text().splitlines()
+                for workspace in range(1, 11):
+                    monitor = main if workspace <= 9 else secondary
+                    self.assertIn(
+                        "eval hl.dispatch(hl.dsp.workspace.move({ workspace = '%s', monitor = '%s' }))"
+                        % (workspace, monitor), commands)
+
     def test_hyprland_host_resolver_handles_reaped_child(self):
         config = (REPO / '.config/hypr/hyprland.lua').read_text()
         resolver = config[config.index('local function resolve_host_id()'):
