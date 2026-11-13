@@ -135,7 +135,14 @@ Em Dash และ Multica เป็นตัวเลือกทดลอง �
 Ghostty และ Yazi เป็นตัวเลือกสำหรับ Terminal และการจัดการไฟล์ใน Terminal
 Open Design ใช้แพ็กเกจ `open-design-desktop`; launcher ที่ชี้ไป source checkout เก่าต้องตรวจว่า path ยังมีอยู่
 
-### Step 4: ตรวจสอบความสมบูรณ์ของระบบ
+### Step 4: Login และ Host Layer
+- `install.sh` ไม่เลือก display manager ให้ ติดตั้ง SDDM/greetd เองหรือสั่ง `Hyprland` จาก TTY
+- ถ้า DMI ของเครื่องใหม่ไม่ตรงกับโฟลเดอร์ใน `hosts/` ตัวติดตั้งจะ copy จาก `hosts/_template` ให้
+  ต้องแก้ `hypr.lua`, `waybar.jsonc`, `kanshi` ตาม `hyprctl monitors` (ดู `hosts/README.md`)
+- ภาพคู่ Rumda Railway อยู่ใน `.config/hypr/wallpapers/` และใช้เป็นฉากล็อกหน้าจอด้วย เลือกวอลเปเปอร์อื่นได้ด้วย `waypaper` (`Ctrl+Super+T`)
+- ไฟล์ความลับ (เช่น `JIRA_API_TOKEN`) เก็บใน `~/.config/secrets.env` ซึ่งไม่ถูก track
+
+### Step 5: ตรวจสอบความสมบูรณ์ของระบบ
 ```bash
 dotfiles-doctor
 ```
@@ -146,11 +153,12 @@ dotfiles-doctor
 
 | Argument | Description |
 | :--- | :--- |
-| `./install.sh -a`, `--all` | ติดตั้งทุกอย่างแบบอัตโนมัติ (Packages + Zsh + Links + Build + Dev) |
+| `./install.sh -a`, `--all` | ติดตั้งทุกอย่างแบบอัตโนมัติ (Packages + Services + Zsh + Links + Build + Dev) |
 | `./install.sh -l`, `--link` | เชื่อมโยง Symlink Configs และ Scripts (Default) |
 | `./install.sh -p`, `--packages [CAT...]` | ติดตั้ง Packages (`core`, `desktop`, `dev` ผ่าน Pacman; `aur` ผ่าน yay/paru) |
 | `./install.sh -z`, `--zsh` | ติดตั้ง Oh-My-Zsh และ Auto-suggestions / Syntax-highlighting |
 | `./install.sh -d`, `--dev` | ตั้งค่า Developer Git diff/merge, Delta, Pre-commit |
+| `./install.sh -s`, `--services` | เปิดบริการระบบ (NetworkManager, Bluetooth, power-profiles-daemon, Docker + เพิ่ม user เข้ากลุ่ม `docker`) ข้ามหน่วยที่ยังไม่ได้ติดตั้ง |
 | `./install.sh -b`, `--build` | คอมไพล์ `waybar-fix.so` สำหรับ Hyprland IPC |
 | `./install.sh --host ID [OPTION]` | ปักหมุด Host Layer ของเครื่องนี้ (`hosts/ID`) ก่อนทำงานต่อ |
 | `./install.sh -h`, `--help` | แสดงคู่มือการใช้งาน |
@@ -423,6 +431,7 @@ exec zsh
 
 * **Hyprland**: `~/dotfiles/.config/hypr/hyprland.lua`
 * **Quickshell**: `~/dotfiles/.config/quickshell/desktop/shell.qml` (แถบบน) และ `status.py` (ข้อมูลเครื่อง); แก้ QML แล้ว reload อัตโนมัติ หรือใช้ `desktop-shell reload` สี Dark/Light ตาม `theme-switcher` ส่วนแถบเพลงอยู่ใน `quickshell/spotify/` เก็บ Waybar config ไว้เป็นตัวสำรอง
+* **Workspace Overview**: `Super+Tab` เปิดภาพย่อแยกตามจอ คลิกหรือกด `1`–`9` / `0` เพื่อสลับ workspace และกด `Esc` เพื่อปิด
 * **Kitty**: `~/dotfiles/.config/kitty/kitty.conf`
 * **Zsh & Aliases**: `~/dotfiles/shell/.zshrc`
 * **Private Secrets / Environment**: บันทึกใน `~/.zshrc.local` (ไฟล์นี้จะถูกเรียกใช้อัตโนมัติและไม่เข้า Git)

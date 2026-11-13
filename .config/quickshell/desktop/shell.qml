@@ -7,12 +7,14 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Mpris
 import Quickshell.Services.SystemTray
+import "scope.js" as Scope
 
 ShellRoot {
     id: root
     property var status: ({})
     property var workspaceIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     property bool keepAwake: false
+    property bool overviewOpen: false
     readonly property bool light: status.light ?? false
     readonly property color bg: light ? "#f4efea" : "#1c1612"
     readonly property color fg: light ? "#2b2538" : "#e9f3fb"
@@ -22,6 +24,7 @@ ShellRoot {
     readonly property color accent: light ? "#6e64a6" : "#9890d0"
     readonly property color danger: light ? "#b5483b" : "#db6657"
     readonly property color attention: light ? "#995214" : "#e5a15c"
+    readonly property string focusedScreenName: (status.monitors ?? []).find(m => m.focused)?.name ?? ""
     readonly property var player: Mpris.players.values.find(p => p.dbusName.startsWith("org.mpris.MediaPlayer2.spotify"))
         ?? Mpris.players.values.find(p => p.isPlaying)
         ?? Mpris.players.values[0] ?? null
@@ -38,14 +41,25 @@ ShellRoot {
         if (panel) { panel.controlOpen = false; panel.calendarOpen = !panel.calendarOpen; }
     }
     function toggleControl(screenName) {
-        const name = screenName || (root.status.monitors ?? []).find(m => m.focused)?.name || Quickshell.screens[0]?.name;
+        const name = screenName || root.focusedScreenName || Quickshell.screens[0]?.name;
         const panel = bars.instances.find(b => b.screen.name === name);
         if (!panel) return;
         const open = !panel.controlOpen;
+        root.overviewOpen = false;
         for (const instance of bars.instances) {
             instance.controlOpen = instance === panel && open;
             instance.calendarOpen = false;
             instance.systemOpen = false;
+        }
+    }
+    function toggleOverview() {
+        root.overviewOpen = !root.overviewOpen;
+        if (root.overviewOpen) {
+            for (const panel of bars.instances) {
+                panel.controlOpen = false;
+                panel.calendarOpen = false;
+                panel.systemOpen = false;
+            }
         }
     }
 
@@ -56,6 +70,8 @@ ShellRoot {
         function toggleAwake(): void { root.keepAwake = !root.keepAwake; }
         function snapshot(): string { return JSON.stringify(root.status); }
         function control(screenName: string): void { root.toggleControl(screenName); }
+        function osd(kind: string): void { levelOsd.request(kind); }
+        function overview(): void { root.toggleOverview(); }
         function calendar(screenName: string): void { root.toggleCalendar(screenName); }
         function system(screenName: string): void {
             const panel = bars.instances.find(b => b.screen.name === screenName);
@@ -87,39 +103,96 @@ ShellRoot {
     }
     SystemClock { id: clock; precision: SystemClock.Seconds }
 
+    AlbumCover {
+        id: musicCover
+        parent: bars.instances[0]?.contentItem ?? null
+        visible: false
+        width: 32
+        height: 32
+    }
+
+    QtObject {
+        id: barTheme
+        readonly property var album: musicCover.theme
+        readonly property color bg: album.available ? album.background : root.bg
+        readonly property color fg: album.available ? "#e9f3fb" : root.fg
+        readonly property color muted: album.available ? album.muted : root.muted
+        readonly property color surface: album.available ? album.hover : root.surface
+        readonly property color border: album.available ? album.border : root.border
+        readonly property color accent: album.available ? "#9890d0" : root.accent
+        readonly property color danger: album.available ? "#ff9183" : root.danger
+        readonly property color attention: album.available ? "#e5a15c" : root.attention
+    }
+
+    LevelOsd {
+        id: levelOsd
+        theme: root
+        screen: Quickshell.screens.find(s => s.name === root.focusedScreenName) ?? Quickshell.screens[0] ?? null
+    }
+
+    WorkspaceOverview {
+        visible: root.overviewOpen
+        screen: Quickshell.screens.find(screen => screen.name === root.focusedScreenName) ?? Quickshell.screens[0] ?? null
+        theme: root
+        status: root.status
+        workspaceIds: root.workspaceIds
+        onDismissed: root.overviewOpen = false
+    }
+
     component Chip: Rectangle {
         id: chip
+        property var theme: root
         property string label: ""
+        property string iconName: ""
         property string hint: ""
         property bool selected: false
         property bool urgent: false
         property int textSize: 13
         property int textWeight: Font.Normal
-        property color ink: root.fg
+        property color ink: theme.fg
         property var action: []
         property var rightAction: []
         property var middleAction: []
         property var wheelUp: []
         property var wheelDown: []
         signal activated()
-        implicitWidth: Math.ceil(caption.implicitWidth) + 20
+        implicitWidth: Math.ceil(content.preferredWidth) + (iconName ? 12 : 20)
         implicitHeight: 32
-        radius: 7
-        color: urgent ? root.attention : (selected ? root.accent : (mouse.containsMouse ? root.surface : "transparent"))
+        radius: 4
+        color: urgent ? theme.attention : (selected ? theme.accent : (mouse.containsMouse ? theme.surface : "transparent"))
         Behavior on color { ColorAnimation { duration: 100 } }
         Accessible.role: Accessible.Button
         Accessible.name: hint || label
-        Text {
-            id: caption
+        Row {
+            id: content
             anchors.centerIn: parent
-            width: Math.min(implicitWidth, parent.width - 8)
-            text: chip.label
-            textFormat: Text.PlainText
-            elide: Text.ElideRight
-            color: chip.urgent || chip.selected ? root.bg : chip.ink
-            font.family: "Noto Sans"
-            font.pixelSize: chip.textSize
-            font.weight: chip.textWeight
+            width: Math.min(preferredWidth, Math.max(0, chip.width - 8))
+            spacing: 4
+            readonly property real iconWidth: chip.iconName ? icon.width : 0
+            readonly property real labelOffset: iconWidth && chip.label ? iconWidth + spacing : iconWidth
+            readonly property real preferredWidth: labelOffset + caption.implicitWidth
+            readonly property color ink: chip.urgent || chip.selected ? chip.theme.bg : chip.ink
+
+            PixelIcon {
+                id: icon
+                anchors.verticalCenter: parent.verticalCenter
+                visible: chip.iconName !== ""
+                name: chip.iconName
+                ink: content.ink
+            }
+            Text {
+                id: caption
+                anchors.verticalCenter: parent.verticalCenter
+                visible: text !== ""
+                width: Math.min(implicitWidth, Math.max(0, content.width - content.labelOffset))
+                text: chip.label
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                color: content.ink
+                font.family: "Noto Sans"
+                font.pixelSize: chip.textSize
+                font.weight: chip.textWeight
+            }
         }
         MouseArea {
             id: mouse
@@ -143,7 +216,7 @@ ShellRoot {
     component Divider: Rectangle {
         implicitWidth: 1
         implicitHeight: 18
-        color: root.border
+        color: barTheme.border
     }
 
     component SystemRow: Chip {
@@ -195,13 +268,15 @@ ShellRoot {
                 radius: 0
                 bottomLeftRadius: 8
                 bottomRightRadius: 8
-                color: root.bg
+                color: barTheme.bg
+                Behavior on color { ColorAnimation { duration: 450 } }
                 Rectangle {
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                     anchors.leftMargin: 8
                     anchors.rightMargin: 8
                     height: 1
-                    color: root.border
+                    color: barTheme.border
+                    Behavior on color { ColorAnimation { duration: 450 } }
                 }
 
                 RowLayout {
@@ -212,8 +287,8 @@ ShellRoot {
                     Rectangle {
                         implicitWidth: workspaceRow.implicitWidth + 8
                         implicitHeight: 32
-                        color: root.surface
-                        radius: 8
+                        color: barTheme.surface
+                        radius: 4
                         Row {
                           id: workspaceRow
                           anchors.centerIn: parent
@@ -221,6 +296,7 @@ ShellRoot {
                           Repeater {
                             model: root.workspaceIds
                             Chip {
+                                theme: barTheme
                                 required property int modelData
                                 label: modelData === 10 ? "0" : String(modelData)
                                 implicitWidth: bar.width < 1450 ? 24 : 28
@@ -229,7 +305,7 @@ ShellRoot {
                                 textWeight: selected ? Font.DemiBold : Font.Normal
                                 selected: bar.workspaceId === modelData
                                 urgent: (root.status.urgentWorkspaceIds ?? []).includes(modelData)
-                                ink: (root.status.workspaces ?? []).some(w => w.id === modelData && w.windows > 0) ? root.fg : root.muted
+                                ink: (root.status.workspaces ?? []).some(w => w.id === modelData && w.windows > 0) ? barTheme.fg : barTheme.muted
                                 hint: "Workspace " + (modelData === 10 ? "0" : modelData) + (urgent ? " · Window needs attention" : "")
                                 action: ["hyprctl", "dispatch", "hl.dsp.focus({workspace = " + JSON.stringify(String(modelData)) + "})"]
                             }
@@ -238,17 +314,19 @@ ShellRoot {
                     }
                     Divider { Layout.alignment: Qt.AlignVCenter }
                     Chip {
+                        theme: barTheme
                         label: bar.windowTitle
                         hint: bar.windowTitle
                         Layout.fillWidth: true
                         Layout.minimumWidth: 28
                         Layout.maximumWidth: 330
-                        ink: root.muted
+                        ink: barTheme.muted
                         visible: bar.width >= 1250
                     }
                     Chip {
+                        theme: barTheme
                         label: root.player?.isPlaying ? "󰎈" : "󰏤"
-                        ink: root.accent
+                        ink: barTheme.accent
                         hint: root.player ? root.player.trackTitle + "\n" + root.player.trackArtist + "\nClick: play/pause · Right: Spotify panel" : "No media player"
                         onActivated: { if (root.player?.canTogglePlaying) root.player.togglePlaying(); }
                         rightAction: ["spotify-widget", "toggle"]
@@ -257,6 +335,7 @@ ShellRoot {
                 }
 
                 Chip {
+                    theme: barTheme
                     id: clockChip
                     anchors.centerIn: parent
                     label: Qt.formatDateTime(clock.date, "HH:mm  ·  ddd, dd MMM")
@@ -268,121 +347,155 @@ ShellRoot {
                 Row {
                     id: rightRow
                     anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                    spacing: 2
-                    Chip {
-                        id: systemChip
-                        label: "󰻠 " + root.percent(root.status.cpu) + (bar.width >= 1700 && root.status.temperature != null ? "  ·  " + root.status.temperature + "°" : "")
-                        ink: root.muted
-                        hint: "System · CPU, memory, temperature, fan, disk & updates\nRight-click: btop"
-                        rightAction: ["kitty", "-e", "btop"]
-                        onActivated: { bar.controlOpen = false; bar.calendarOpen = false; bar.systemOpen = !bar.systemOpen; }
+                    spacing: 4
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Chip {
+                            theme: barTheme
+                            id: systemChip
+                            label: "󰻠 " + root.percent(root.status.cpu) + (bar.width >= 1700 && root.status.temperature != null ? "  ·  " + root.status.temperature + "°" : "")
+                            ink: barTheme.muted
+                            hint: "System · CPU, memory, temperature, fan, disk & updates\nRight-click: btop"
+                            rightAction: Scope.app(["kitty", "-e", "btop"])
+                            onActivated: { bar.controlOpen = false; bar.calendarOpen = false; bar.systemOpen = !bar.systemOpen; }
+                        }
+                        Chip {
+                            theme: barTheme
+                            visible: (root.status.privacy ?? "").length > 0
+                            iconName: "mic"
+                            label: root.status.privacy ?? ""
+                            ink: barTheme.danger
+                            hint: "Active audio/video capture"
+                            action: Scope.app(["pavucontrol", "-t", "2"])
+                        }
+                        Chip {
+                            theme: barTheme
+                            iconName: root.keepAwake ? "sun" : "moon"
+                            selected: root.keepAwake
+                            hint: root.keepAwake ? "Keep awake enabled · Click to disable" : "Keep awake disabled · Click to enable"
+                            onActivated: root.keepAwake = !root.keepAwake
+                        }
                     }
                     Divider { anchors.verticalCenter: parent.verticalCenter }
-                    Chip {
-                        visible: (root.status.privacy ?? "").length > 0
-                        label: "󰍬 " + (root.status.privacy ?? "")
-                        ink: root.danger
-                        hint: "Active audio/video capture"
-                        action: ["pavucontrol", "-t", "2"]
-                    }
-                    Chip {
-                        label: root.keepAwake ? "󰅶" : "󰾪"
-                        selected: root.keepAwake
-                        hint: root.keepAwake ? "Keep awake enabled · Click to disable" : "Keep awake disabled · Click to enable"
-                        onActivated: root.keepAwake = !root.keepAwake
-                    }
-                    Chip {
-                        label: root.status.layout ?? "EN"
-                        textSize: 12
-                        ink: root.muted
-                        hint: "Switch keyboard layout"
-                        onActivated: { if (root.status.keyboard) root.exec(["hyprctl", "switchxkblayout", root.status.keyboard, "next"]); }
-                    }
-                    Chip {
-                        label: root.status.audio?.muted ? "󰖁 Muted" : "󰕾 " + root.percent(root.status.audio?.percent)
-                        hint: "Output · Click: mixer · Right: select device · Middle: mute · Scroll: volume"
-                        action: ["pavucontrol"]
-                        rightAction: ["audio-switch"]
-                        middleAction: ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]
-                        wheelUp: ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "2%+", "-l", "1.5"]
-                        wheelDown: ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "2%-"]
-                    }
-                    Chip {
-                        label: root.status.mic?.muted ? "󰍭" : "󰍬"
-                        ink: root.status.mic?.muted ? root.danger : root.muted
-                        hint: "Microphone " + root.percent(root.status.mic?.percent) + " · Click: select device · Right: mixer · Middle: mute · Scroll: volume"
-                        action: ["audio-switch", "--mic"]
-                        rightAction: ["pavucontrol", "-t", "4"]
-                        middleAction: ["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"]
-                        wheelUp: ["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", "2%+"]
-                        wheelDown: ["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", "2%-"]
-                    }
-                    Chip {
-                        label: "󰤨 " + (root.status.network ?? "—")
-                        width: Math.min(implicitWidth, bar.width < 1600 ? 70 : 140)
-                        hint: (root.status.network ?? "Network") + "\nClick: network menu · Right: connection editor"
-                        action: ["network-menu"]
-                        rightAction: ["nm-connection-editor"]
-                    }
-                    Chip {
-                        label: root.status.bluetooth ? "󰂯" : "󰂲"
-                        hint: (root.status.bluetoothDevices || "Bluetooth · No connected devices") + "\nClick: Bluetooth manager"
-                        action: ["blueman-manager"]
-                    }
-                    Chip {
-                        visible: !!root.status.battery
-                        label: (root.status.battery?.status === "Charging" ? "󰂄 " : "󰁹 ") + root.percent(root.status.battery?.percent)
-                        ink: (root.status.battery?.percent ?? 100) <= 15 ? root.danger : root.fg
-                        hint: (root.status.battery?.status ?? "") + "\nClick: battery saver · Right: saver off"
-                        action: ["battery-saver", "toggle"]
-                        rightAction: ["battery-saver", "off"]
-                    }
-                    Chip {
-                        label: root.plain(root.status.saver?.text) || "󰾅"
-                        hint: root.plain(root.status.saver?.tooltip)
-                        action: ["battery-saver", "toggle"]
-                        rightAction: ["battery-saver", "off"]
-                        middleAction: ["battery-saver", "auto"]
-                    }
                     Row {
-                        spacing: 12
-                        height: 32
-                        Repeater {
-                            model: SystemTray.items
-                            Item {
-                                id: trayIcon
-                                required property var modelData
-                                width: 20
-                                height: 32
-                                visible: modelData.status !== Status.Passive
-                                Image {
-                                    anchors.centerIn: parent
-                                    width: 18; height: 18
-                                    source: trayIcon.modelData.icon
-                                }
-                                MouseArea {
-                                    id: trayMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                                    onClicked: event => {
-                                        if (event.button === Qt.RightButton || trayIcon.modelData.onlyMenu) {
-                                            const point = trayIcon.mapToItem(bar.contentItem, 0, trayIcon.height);
-                                            trayIcon.modelData.display(bar, point.x, point.y);
-                                        } else if (event.button === Qt.MiddleButton) trayIcon.modelData.secondaryActivate();
-                                        else trayIcon.modelData.activate();
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Chip {
+                            theme: barTheme
+                            label: root.status.layout ?? "EN"
+                            textSize: 12
+                            ink: barTheme.muted
+                            hint: "Switch keyboard layout"
+                            onActivated: { if (root.status.keyboard) root.exec(["hyprctl", "switchxkblayout", root.status.keyboard, "next"]); }
+                        }
+                        Chip {
+                            theme: barTheme
+                            iconName: root.status.audio?.muted ? "volume-x" : "volume-3"
+                            label: root.status.audio?.muted ? "Muted" : root.percent(root.status.audio?.percent)
+                            hint: "Output · Click: mixer · Right: select device · Middle: mute · Scroll: volume"
+                            action: Scope.app(["pavucontrol"])
+                            rightAction: ["audio-switch"]
+                            middleAction: ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]
+                            wheelUp: ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "2%+", "-l", "1.5"]
+                            wheelDown: ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "2%-"]
+                        }
+                        Chip {
+                            theme: barTheme
+                            iconName: root.status.mic?.muted ? "mic-off" : "mic"
+                            ink: root.status.mic?.muted ? barTheme.danger : barTheme.muted
+                            hint: "Microphone " + root.percent(root.status.mic?.percent) + " · Click: select device · Right: mixer · Middle: mute · Scroll: volume"
+                            action: ["audio-switch", "--mic"]
+                            rightAction: Scope.app(["pavucontrol", "-t", "4"])
+                            middleAction: ["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"]
+                            wheelUp: ["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", "2%+"]
+                            wheelDown: ["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", "2%-"]
+                        }
+                        Chip {
+                            theme: barTheme
+                            iconName: "wifi"
+                            label: root.status.network ?? "—"
+                            width: Math.min(implicitWidth, bar.width < 1600 ? 70 : 140)
+                            hint: (root.status.network ?? "Network") + "\nClick: network menu · Right: connection editor"
+                            action: ["network-menu"]
+                            rightAction: Scope.app(["nm-connection-editor"])
+                        }
+                        Chip {
+                            theme: barTheme
+                            label: root.status.bluetooth ? "󰂯" : "󰂲"
+                            hint: (root.status.bluetoothDevices || "Bluetooth · No connected devices") + "\nClick: Bluetooth manager"
+                            action: Scope.app(["blueman-manager"])
+                        }
+                        Chip {
+                            theme: barTheme
+                            visible: !!root.status.battery
+                            iconName: {
+                                const battery = root.status.battery;
+                                if (battery?.status === "Charging") return "zap";
+                                const level = battery?.percent ?? 100;
+                                if (level <= 15) return "battery-low";
+                                return level <= 60 ? "battery-medium" : "battery-full";
+                            }
+                            label: root.percent(root.status.battery?.percent)
+                            ink: (root.status.battery?.percent ?? 100) <= 15 ? barTheme.danger : barTheme.fg
+                            hint: (root.status.battery?.status ?? "") + "\nClick: battery saver · Right: saver off"
+                            action: ["battery-saver", "toggle"]
+                            rightAction: ["battery-saver", "off"]
+                        }
+                        Chip {
+                            theme: barTheme
+                            label: root.plain(root.status.saver?.text) || "󰾅"
+                            hint: root.plain(root.status.saver?.tooltip)
+                            action: ["battery-saver", "toggle"]
+                            rightAction: ["battery-saver", "off"]
+                            middleAction: ["battery-saver", "auto"]
+                        }
+                    }
+                    Divider { anchors.verticalCenter: parent.verticalCenter }
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Row {
+                            spacing: 12
+                            height: 32
+                            Repeater {
+                                model: SystemTray.items
+                                Item {
+                                    id: trayIcon
+                                    required property var modelData
+                                    width: 20
+                                    height: 32
+                                    visible: modelData.status !== Status.Passive
+                                    Image {
+                                        anchors.centerIn: parent
+                                        width: 18; height: 18
+                                        source: trayIcon.modelData.icon
                                     }
-                                    onWheel: event => trayIcon.modelData.scroll(event.angleDelta.y, false)
+                                    MouseArea {
+                                        id: trayMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                                        onClicked: event => {
+                                            if (event.button === Qt.RightButton || trayIcon.modelData.onlyMenu) {
+                                                const point = trayIcon.mapToItem(bar.contentItem, 0, trayIcon.height);
+                                                trayIcon.modelData.display(bar, point.x, point.y);
+                                            } else if (event.button === Qt.MiddleButton) trayIcon.modelData.secondaryActivate();
+                                            else trayIcon.modelData.activate();
+                                        }
+                                        onWheel: event => trayIcon.modelData.scroll(event.angleDelta.y, false)
+                                    }
                                 }
                             }
                         }
-                    }
-                    Chip {
-                        label: "󰒓"
-                        ink: bar.controlOpen ? root.accent : root.muted
-                        hint: "Control Center · Ctrl + Super + A\nRight-click: power menu"
-                        onActivated: root.toggleControl(bar.screen.name)
-                        rightAction: ["powermenu"]
+                        Chip {
+                            theme: barTheme
+                            iconName: "settings-cog-2"
+                            ink: bar.controlOpen ? barTheme.accent : barTheme.muted
+                            hint: "Control Center · Ctrl + Super + A\nRight-click: power menu"
+                            onActivated: root.toggleControl(bar.screen.name)
+                            rightAction: ["powermenu"]
+                        }
                     }
                 }
             }
@@ -418,13 +531,13 @@ ShellRoot {
                             Text { text: "System"; color: root.fg; font { family: "Noto Sans"; pixelSize: 17; weight: Font.DemiBold } Layout.fillWidth: true }
                             Chip { label: "×"; hint: "Close"; onActivated: bar.systemOpen = false }
                         }
-                        SystemRow { name: "CPU"; value: root.percent(root.status.cpu); hint: "Open system monitor"; action: ["kitty", "-e", "btop"] }
-                        SystemRow { name: "Memory"; value: root.percent(root.status.memory); hint: "Open system monitor"; action: ["kitty", "-e", "btop"] }
+                        SystemRow { name: "CPU"; value: root.percent(root.status.cpu); hint: "Open system monitor"; action: Scope.app(["kitty", "-e", "btop"]) }
+                        SystemRow { name: "Memory"; value: root.percent(root.status.memory); hint: "Open system monitor"; action: Scope.app(["kitty", "-e", "btop"]) }
                         SystemRow { name: "Temperature"; value: root.status.temperature != null ? root.status.temperature + "°C" : "Unavailable"; valueColor: (root.status.temperature ?? 0) >= 80 ? root.danger : root.fg }
                         SystemRow { name: "Power & fan"; value: root.plain(root.status.fan?.text) || "Unavailable"; hint: root.plain(root.status.fan?.tooltip); action: ["waybar-fan", "menu"]; rightAction: action }
                         SystemRow { name: "Disk"; value: root.percent(root.status.disk) + " used" }
                         Rectangle { Layout.fillWidth: true; Layout.topMargin: 6; Layout.bottomMargin: 6; implicitHeight: 1; color: root.border }
-                        SystemRow { name: "Package updates"; value: root.status.updates != null ? String(root.status.updates) + " available  ↗" : "Checking / unavailable"; hint: "Update packages in terminal"; action: ["kitty", "-e", "sudo", "pacman", "-Syu"] }
+                        SystemRow { name: "Package updates"; value: root.status.updates != null ? String(root.status.updates) + " available  ↗" : "Checking / unavailable"; hint: "Update packages in terminal"; action: Scope.app(["kitty", "-e", "sudo", "pacman", "-Syu"]) }
                     }
                 }
             }

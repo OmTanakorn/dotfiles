@@ -35,8 +35,9 @@ show_help() {
     echo "  -p, --packages [CAT..] Install packages (core desktop dev aur; all = core desktop dev)"
     echo "  -z, --zsh              Install Oh-My-Zsh and custom plugins"
     echo "  -d, --dev              Configure dev tools (Git Delta, zdiff3, pre-commit)"
+    echo "  -s, --services         Enable system services (NetworkManager, Bluetooth, power profiles, Docker)"
     echo "  -b, --build            Compile Hyprland helper binaries (waybar-fix.so)"
-    echo "  -a, --all              Full automated setup (Packages + Zsh + Links + Build + Dev)"
+    echo "  -a, --all              Full automated setup (Packages + Services + Zsh + Links + Build + Dev)"
     echo "  -H, --host ID          Pin this machine's host layer, then run the rest"
     echo "  -h, --help             Show this help message"
     echo ""
@@ -123,6 +124,36 @@ install_packages() {
     else
         bash "$DOTFILES_DIR/scripts/install-packages.sh" "${cats[@]}"
     fi
+}
+
+# Enable the system services the desktop configs rely on. Each unit is skipped
+# when its package is not installed, so this is safe on a partial install.
+setup_services() {
+    echo -e "\n${CYAN}Enabling system services...${NC}"
+    if ! command -v systemctl >/dev/null 2>&1; then
+        echo -e "${YELLOW}[Warn] systemctl not found; skipping services.${NC}"
+        return 0
+    fi
+
+    local unit
+    for unit in NetworkManager bluetooth power-profiles-daemon docker; do
+        if systemctl cat "$unit.service" >/dev/null 2>&1; then
+            if sudo systemctl enable --now "$unit.service"; then
+                echo -e "${GREEN}[Service] Enabled ${unit}${NC}"
+            else
+                echo -e "${YELLOW}[Warn] Could not enable ${unit}${NC}"
+            fi
+        else
+            echo -e "${YELLOW}[Skip] ${unit}.service is not installed${NC}"
+        fi
+    done
+
+    if getent group docker >/dev/null 2>&1 && ! id -nG "$USER" | tr ' ' '\n' | grep -qx docker; then
+        sudo usermod -aG docker "$USER"
+        echo -e "${YELLOW}[Docker] Added ${USER} to the docker group; log out and back in to apply.${NC}"
+    fi
+
+    echo -e "${YELLOW}[Note] Choose a login method yourself: a display manager (e.g. sddm, greetd) or run 'Hyprland' from a TTY.${NC}"
 }
 
 setup_dev() {
@@ -248,6 +279,7 @@ main() {
             ;;
         -a | --all | all)
             install_packages "$@"
+            setup_services
             build_helpers
             setup_zsh_plugins
             sync_links
@@ -255,6 +287,9 @@ main() {
             ;;
         -p | --packages | packages)
             install_packages "$@"
+            ;;
+        -s | --services | services)
+            setup_services
             ;;
         -z | --zsh | zsh)
             setup_zsh_plugins

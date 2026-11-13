@@ -1,9 +1,12 @@
+# Shared secrets (JIRA_API_TOKEN, ...)
+[ -f "$HOME/.config/secrets.env" ] && . "$HOME/.config/secrets.env"
+
 # Interactive shell only; scripts should manage their own environment.
 [[ -o interactive ]] || return
 
 # Keep paths unique when the configuration is sourced more than once.
 typeset -U path fpath
-path=("$HOME/Workspace/dev-workspace/bin" "$HOME/.local/bin" $path)
+path=("$HOME/.local/bin" "$HOME/.opencode/bin" $path)
 fpath=("$HOME/.zfunc" $fpath)
 export PATH
 export EDITOR="${EDITOR:-zed --wait}"
@@ -26,10 +29,9 @@ alias wsl='cd ~/Workspace/learning'
 alias wsd='cd ~/Workspace/dev-workspace'
 alias wsn='cd ~/Workspace/dev-workspace/notes'
 alias wss='cd ~/Workspace/dev-workspace/skills'
-alias dt='dev-task'
 alias agy='agy --dangerously-skip-permissions'
 alias theme='theme-switcher'
-cdpath=(. ~ ~/Workspace ~/Workspace/work ~/Workspace/personal ~/Workspace/learning ~/Workspace/dev-workspace)
+cdpath=(. ~ ~/Workspace ~/Workspace/work ~/Workspace/personal ~/Workspace/learning ~/Workspace/dev-workspace ~/Workspace/dev-workspace/notes ~/Workspace/dev-workspace/skills)
 
 # Modern CLI replacements
 if command -v eza >/dev/null 2>&1; then
@@ -75,10 +77,12 @@ if [[ -f "$HOME/.zshrc.local" ]]; then
     source "$HOME/.zshrc.local"
 fi
 
-# --- Workspace Setup (3-Tier Layout) ---
-export PATH="$HOME/Workspace/dev-workspace/bin:$PATH"
-# ---------------------------------------
-eval "$(rbenv init - zsh)"
+if [[ -x "$HOME/.rbenv/bin/rbenv" ]]; then
+    path=("$HOME/.rbenv/bin" $path)
+fi
+if command -v rbenv >/dev/null 2>&1; then
+    eval "$(rbenv init - zsh)"
+fi
 
-# opencode
-export PATH=$HOME/.opencode/bin:$PATH
+# FigCraft Control Port for MCP Attached Mode
+export FIGCRAFT_CONTROL_PORT=7979

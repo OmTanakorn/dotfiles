@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Wayland
+import "scope.js" as Scope
 
 ShellRoot {
     id: root
@@ -31,7 +32,7 @@ ShellRoot {
         if (root.player?.canRaise)
             root.player.raise();
         else
-            Quickshell.execDetached(["spotify"]);
+            Quickshell.execDetached(Scope.app(["spotify"]));
     }
 
     IpcHandler {
@@ -49,7 +50,7 @@ ShellRoot {
                 album: root.player?.trackAlbum ?? "",
                 output: root.outputName,
                 themeBackground: String(albumTheme.background),
-                themeColors: coverPalette.colors.map(color => String(color))
+                    themeColors: albumTheme.colors.map(color => String(color))
             });
         }
         function toggle(): void {
@@ -57,25 +58,11 @@ ShellRoot {
         }
     }
 
-    readonly property var player: Mpris.players.values.find(p => p.dbusName === "org.mpris.MediaPlayer2.spotify" || p.dbusName.startsWith("org.mpris.MediaPlayer2.spotify.")) ?? null
+    readonly property var player: cover.player
     readonly property bool playing: player?.playbackState === MprisPlaybackState.Playing
     readonly property color muted: albumTheme.muted
     readonly property color accent: "#1ed760"
-    property string paletteSource: ""
-    property bool paletteSlot: false
-
-    ColorQuantizer {
-        id: coverPalette
-        source: root.paletteSource
-        depth: 3
-        rescaleSize: 64
-    }
-    AlbumTheme {
-        id: albumTheme
-        artworkSource: root.player?.trackArtUrl ?? ""
-        artworkReady: cover.status === Image.Ready && root.paletteSource.length > 0
-        colors: coverPalette.colors
-    }
+    readonly property var albumTheme: cover.theme
 
     Timer {
         interval: 500
@@ -129,33 +116,9 @@ ShellRoot {
                     Item {
                         Layout.preferredWidth: 32
                         Layout.preferredHeight: 32
-                        Image {
+                        AlbumCover {
                             id: cover
                             anchors.fill: parent
-                            source: root.player?.trackArtUrl ?? ""
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            sourceSize.width: 64
-                            sourceSize.height: 64
-                            onStatusChanged: root.paletteSource = ""
-                            function updatePalette() {
-                                const requestedSource = source.toString();
-                                // Quantizer reads local images; reuse the artwork Qt already loaded.
-                                grabToImage(result => {
-                                    if (cover.source.toString() !== requestedSource || cover.status !== Image.Ready)
-                                        return;
-                                    root.paletteSlot = !root.paletteSlot;
-                                    const path = Quickshell.cachePath("spotify-cover-" + Number(root.paletteSlot) + ".png");
-                                    if (result.saveToFile(path))
-                                        root.paletteSource = "file://" + path;
-                                }, Qt.size(64, 64));
-                            }
-                            Timer {
-                                // Cached images can become ready before the panel is attached.
-                                interval: 100
-                                running: cover.status === Image.Ready && panel.visible
-                                onTriggered: cover.updatePalette()
-                            }
                         }
                         Text {
                             anchors.centerIn: parent

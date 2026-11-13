@@ -177,6 +177,11 @@ class Status:
             rules = decode(run("hyprctl", "-j", "workspacerules"), [])
             data["monitors"] = monitors
             data["workspaces"] = workspaces
+            data["workspaceMonitorNames"] = {
+                r["workspaceString"]: r["monitor"]
+                for r in rules
+                if r.get("enabled", True) and r.get("workspaceString", "").isdigit() and r.get("monitor")
+            }
             data["urgentWorkspaceIds"] = decode(run("hyprctl", "-j", "repl", URGENT_WORKSPACES), [])
             ids = {w["id"] for w in workspaces if w.get("id", 0) > 0}
             ids.update(int(r["workspaceString"]) for r in rules

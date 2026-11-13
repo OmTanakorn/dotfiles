@@ -138,6 +138,20 @@ local codeEditor = "zeditor"
 local volumeMixer = "pavucontrol"
 local taskManager = "btop"
 
+-- Give each launched app its own systemd scope. Anything Hyprland execs directly
+-- otherwise lands in the login session's scope next to the compositor, and when
+-- RAM and swap run out systemd-oomd kills that whole scope: every window and the
+-- desktop go with it. In its own scope only the app that ballooned gets killed.
+-- Chromium/Electron apps and kitty's shells already move themselves; this covers
+-- the rest (firefox, zed, the kitty process itself, and whatever fuzzel starts).
+local function app(cmd)
+    local name = (cmd:match("^%S+"):match("[^/]+$"):gsub("[^%w_.-]", "_"))
+    return "systemd-run --user --scope --quiet --slice=app-graphical.slice --unit=app-hyprland-"
+        .. name
+        .. "-$$ -- "
+        .. cmd
+end
+
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
 -------------------------------
@@ -432,24 +446,22 @@ local function command_available(name)
 end
 
 -- Everyday apps. One primary shortcut for each app.
-hl.bind("SUPER + Return", hl.dsp.exec_cmd(terminal), { description = "App: Terminal" })
-hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal), { description = "App: Terminal (Super+T)" })
-hl.bind("SUPER + C", hl.dsp.exec_cmd(codeEditor), { description = "App: Code editor" })
-hl.bind("SUPER + W", hl.dsp.exec_cmd(browser), { description = "App: Browser" })
-hl.bind("SUPER + E", hl.dsp.exec_cmd(fileManager), { description = "App: File manager" })
+hl.bind("SUPER + Return", hl.dsp.exec_cmd(app(terminal)), { description = "App: Terminal" })
+hl.bind("SUPER + T", hl.dsp.exec_cmd(app(terminal)), { description = "App: Terminal (Super+T)" })
+hl.bind("SUPER + C", hl.dsp.exec_cmd(app(codeEditor)), { description = "App: Code editor" })
+hl.bind("SUPER + W", hl.dsp.exec_cmd(app(browser)), { description = "App: Browser" })
+hl.bind("SUPER + E", hl.dsp.exec_cmd(app(fileManager)), { description = "App: File manager" })
 hl.bind(
     "SUPER + M",
     hl.dsp.exec_cmd(HOME .. "/.local/bin/spotify-widget toggle"),
     { description = "Media: Toggle Spotify widget" }
 )
-hl.bind("SUPER + A", hl.dsp.exec_cmd("pkill fuzzel || fuzzel"), { description = "App: Launcher" })
-hl.bind("CTRL + SUPER + V", hl.dsp.exec_cmd(volumeMixer), { description = "App: Volume mixer" })
-hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(taskManager), { description = "App: Task manager" })
-hl.bind("SUPER + Tab", function()
-    if hl.plugin and hl.plugin.gloview and hl.plugin.gloview.toggle then
-        hl.dispatch(hl.plugin.gloview.toggle)
-    end
-end, { description = "Workspace: Overview" })
+-- fuzzel gets a fresh scope per run, so the app it launches inherits that scope
+-- instead of the session's.
+hl.bind("SUPER + A", hl.dsp.exec_cmd("pkill fuzzel || " .. app("fuzzel")), { description = "App: Launcher" })
+hl.bind("CTRL + SUPER + V", hl.dsp.exec_cmd(app(volumeMixer)), { description = "App: Volume mixer" })
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(app(taskManager)), { description = "App: Task manager" })
+hl.bind("SUPER + Tab", hl.dsp.exec_cmd("desktop-shell overview"), { description = "Workspace: Quickshell Overview" })
 
 -- Windows: use arrows or the mouse, with no modal resize controls.
 hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Window: Close" })
@@ -576,32 +588,32 @@ end
 -- Hardware media keys plus mute shortcuts for keyboards without them.
 hl.bind(
     "XF86AudioRaiseVolume",
-    hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.5"),
+    hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.5 && desktop-shell osd volume"),
     { locked = true, repeating = true, description = "Audio: Volume up" }
 )
 hl.bind(
     "XF86AudioLowerVolume",
-    hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"),
+    hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%- && desktop-shell osd volume"),
     { locked = true, repeating = true, description = "Audio: Volume down" }
 )
 hl.bind(
     "XF86AudioMute",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
+    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && desktop-shell osd volume"),
     { locked = true, description = "Audio: Mute" }
 )
 hl.bind(
     "XF86AudioMicMute",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
+    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle && desktop-shell osd microphone"),
     { locked = true, description = "Audio: Mute microphone" }
 )
 hl.bind(
     "SUPER + SHIFT + M",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
+    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && desktop-shell osd volume"),
     { description = "Audio: Mute without media key" }
 )
 hl.bind(
     "SUPER + ALT + M",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
+    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle && desktop-shell osd microphone"),
     { description = "Audio: Mute microphone without media key" }
 )
 hl.bind("SUPER + F10", hl.dsp.exec_cmd("audio-switch"), { description = "Audio: Output device" })
@@ -616,12 +628,12 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 if command_available("brightnessctl") then
     hl.bind(
         "XF86MonBrightnessUp",
-        hl.dsp.exec_cmd("brightnessctl s 5%+"),
+        hl.dsp.exec_cmd("brightnessctl -c backlight s 5%+ && desktop-shell osd brightness"),
         { locked = true, repeating = true, description = "Brightness: Up" }
     )
     hl.bind(
         "XF86MonBrightnessDown",
-        hl.dsp.exec_cmd("brightnessctl s 5%-"),
+        hl.dsp.exec_cmd("brightnessctl -c backlight s 5%- && desktop-shell osd brightness"),
         { locked = true, repeating = true, description = "Brightness: Down" }
     )
 end
@@ -748,10 +760,11 @@ hl.window_rule({
 })
 
 -- Start a terminal when its scratchpad is first opened.
-hl.workspace_rule({
-    workspace = "special:terminal",
-    on_created_empty = "kitty --class scratchpad-term",
-})
+pcall(hl.on, "workspace.created", function(ws)
+    if ws.name == "special:terminal" and ws.is_empty then
+        hl.exec_cmd(app("kitty --class scratchpad-term"))
+    end
+end)
 
 hl.window_rule({
     name = "scratchpad-term-rule",

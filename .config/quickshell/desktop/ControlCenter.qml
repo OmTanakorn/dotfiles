@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "scope.js" as Scope
 
 PanelWindow {
     id: center
@@ -113,8 +114,11 @@ PanelWindow {
         id: button
         property bool active: false
         property bool framed: false
+        property string iconName: ""
         implicitHeight: 32
         implicitWidth: Math.max(32, contentItem.implicitWidth + 16)
+        leftPadding: 8
+        rightPadding: 8
         focusPolicy: Qt.StrongFocus
         opacity: enabled ? 1 : 0.4
         font {
@@ -122,7 +126,7 @@ PanelWindow {
             pixelSize: 12
         }
         background: Rectangle {
-            radius: 7
+            radius: 4
             color: button.active ? center.theme.accent : button.hovered || button.down ? center.theme.surface : "transparent"
             border.width: button.visualFocus || button.framed ? 1 : 0
             border.color: button.visualFocus ? center.theme.accent : center.theme.border
@@ -132,13 +136,24 @@ PanelWindow {
                 }
             }
         }
-        contentItem: Text {
-            text: button.text
-            font: button.font
-            color: button.active ? center.theme.bg : center.theme.fg
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
+        contentItem: RowLayout {
+            spacing: 4
+            readonly property color ink: button.active ? center.theme.bg : center.theme.fg
+            PixelIcon {
+                visible: button.iconName !== ""
+                name: button.iconName
+                ink: parent.ink
+            }
+            Text {
+                visible: text !== ""
+                Layout.fillWidth: true
+                text: button.text
+                font: button.font
+                color: parent.ink
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
         }
         Accessible.name: text
     }
@@ -152,7 +167,7 @@ PanelWindow {
         Accessible.role: Accessible.CheckBox
         Accessible.checked: active
         background: Rectangle {
-            radius: height / 2
+            radius: 4
             color: toggle.active ? center.theme.accent : center.theme.border
             border.width: toggle.visualFocus ? 2 : 0
             border.color: center.theme.fg
@@ -161,7 +176,7 @@ PanelWindow {
             Rectangle {
                 width: 16
                 height: 16
-                radius: 8
+                radius: 2
                 x: toggle.active ? parent.width - width - 4 : 4
                 anchors.verticalCenter: parent.verticalCenter
                 color: toggle.active ? center.theme.bg : center.theme.fg
@@ -177,7 +192,7 @@ PanelWindow {
         id: connection
         property string title
         property string detail
-        property string glyph
+        property string iconName
         property bool active: false
         property bool available: true
         signal requested
@@ -185,11 +200,9 @@ PanelWindow {
         Layout.fillWidth: true
         implicitHeight: 54
         spacing: 12
-        Label {
-            text: connection.glyph
-            font.pixelSize: 22
-            color: connection.active ? center.theme.accent : center.theme.muted
-            Layout.preferredWidth: 26
+        PixelIcon {
+            name: connection.iconName
+            ink: connection.active ? center.theme.accent : center.theme.muted
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -221,7 +234,7 @@ PanelWindow {
     component Level: ColumnLayout {
         id: level
         property string title
-        property string glyph
+        property string iconName
         property string control
         property var current
         property int maximum: 100
@@ -250,21 +263,22 @@ PanelWindow {
             spacing: 10
             MiniButton {
                 visible: level.muteable
-                text: level.glyph
-                font.pixelSize: 19
+                iconName: level.iconName
                 framed: true
                 active: level.muted
                 enabled: level.muteable && level.current != null && !center.busy
                 Accessible.name: level.muted ? "Unmute " + level.title : "Mute " + level.title
                 onClicked: center.apply(level.muteControl, "toggle")
             }
-            Label {
+            Item {
                 visible: !level.muteable
-                text: level.glyph
-                font.pixelSize: 20
-                color: center.theme.muted
-                Layout.preferredWidth: 32
-                horizontalAlignment: Text.AlignHCenter
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 32
+                PixelIcon {
+                    anchors.centerIn: parent
+                    name: level.iconName
+                    ink: center.theme.muted
+                }
             }
             Slider {
                 id: slider
@@ -311,7 +325,7 @@ PanelWindow {
                     y: slider.topPadding + slider.availableHeight / 2 - height / 2
                     width: 14
                     height: 14
-                    radius: 7
+                    radius: 2
                     color: center.theme.fg
                     border.width: slider.visualFocus ? 2 : 0
                     border.color: center.theme.accent
@@ -342,7 +356,7 @@ PanelWindow {
             }
             width: Math.min(400, center.width - 24)
             height: Math.min(content.implicitHeight + 40, center.height - 68)
-            radius: 14
+            radius: 8
             color: center.theme.bg
             border.color: center.theme.border
             // Consume blank-panel clicks so only the outside surface dismisses.
@@ -364,22 +378,23 @@ PanelWindow {
                     spacing: 8
                     Item {
                         Layout.fillWidth: true
-                        implicitHeight: 48
-                        ColumnLayout {
+                        implicitHeight: closeButton.height
+                        RowLayout {
                             anchors {
                                 left: parent.left
-                                top: parent.top
                                 right: closeButton.left
                                 rightMargin: 8
+                                verticalCenter: parent.verticalCenter
                             }
-                            spacing: 3
                             Label {
                                 text: "Control Center"
                                 font.pixelSize: 20
                                 font.weight: Font.DemiBold
+                                Layout.fillWidth: true
                             }
                             Label {
-                                text: center.busy ? "Applying change…" : "Your desktop, at a glance"
+                                visible: center.busy
+                                text: "Applying change…"
                                 color: center.theme.muted
                                 font.pixelSize: 12
                             }
@@ -401,7 +416,7 @@ PanelWindow {
                     }
                     Connection {
                         title: "Wi-Fi"
-                        glyph: "󰤨"
+                        iconName: "wifi"
                         active: center.status.wifiEnabled === true
                         available: center.status.wifiEnabled != null
                         detail: !available ? "Unavailable" : active ? (center.status.wifiNetwork ?? "Not connected") : "Off"
@@ -410,12 +425,12 @@ PanelWindow {
                     }
                     Connection {
                         title: "Bluetooth"
-                        glyph: "󰂯"
+                        iconName: "bluetooth"
                         active: center.status.bluetooth ?? false
                         available: center.status.bluetoothAvailable ?? false
                         detail: center.bluetoothLabel()
                         onRequested: center.apply("bluetooth", active ? "off" : "on")
-                        onSettings: center.openTool(["blueman-manager"])
+                        onSettings: center.openTool(Scope.app(["blueman-manager"]))
                     }
                     Rule {}
                     Section {
@@ -423,7 +438,7 @@ PanelWindow {
                     }
                     Level {
                         title: "Output volume"
-                        glyph: center.status.audio?.muted ? "󰖁" : "󰕾"
+                        iconName: muted ? "volume-x" : "volume-3"
                         control: "volume"
                         current: center.status.audio?.percent
                         muteable: true
@@ -447,7 +462,7 @@ PanelWindow {
                     }
                     Level {
                         title: "Microphone"
-                        glyph: center.status.mic?.muted ? "󰍭" : "󰍬"
+                        iconName: muted ? "mic-off" : "mic"
                         control: "microphone"
                         current: center.status.mic?.percent
                         muteable: true
@@ -475,7 +490,7 @@ PanelWindow {
                     }
                     Level {
                         title: "Built-in display brightness"
-                        glyph: "󰃠"
+                        iconName: "sun"
                         control: "brightness"
                         current: center.status.brightness
                         minimum: 1
@@ -578,14 +593,16 @@ PanelWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         MiniButton {
-                            text: "󰌾  Lock"
+                            iconName: "lock"
+                            text: "Lock"
                             onClicked: center.openTool(["loginctl", "lock-session"])
                         }
                         Item {
                             Layout.fillWidth: true
                         }
                         MiniButton {
-                            text: "󰐥  Power"
+                            iconName: "power"
+                            text: "Power"
                             onClicked: center.openTool(["powermenu"])
                         }
                     }

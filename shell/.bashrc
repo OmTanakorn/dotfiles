@@ -1,4 +1,10 @@
 # shellcheck shell=bash
+
+# Shared secrets (JIRA_API_TOKEN, ...). Loaded before the interactive guard so
+# non-interactive shells (agent tool calls, scripts) get them too.
+# shellcheck source=/dev/null
+[ -f "$HOME/.config/secrets.env" ] && . "$HOME/.config/secrets.env"
+
 [[ $- != *i* ]] && return
 
 # Zsh is the interactive shell for this setup. This fallback also covers
@@ -7,13 +13,10 @@ if [ -z "${BASH_EXECUTION_STRING:-}" ] && command -v zsh >/dev/null 2>&1 && [ -z
     exec zsh
 fi
 
-for dotfiles_bin in "$HOME/.local/bin" "$HOME/Workspace/bin"; do
-    case ":$PATH:" in
-        *":$dotfiles_bin:"*) ;;
-        *) PATH="$dotfiles_bin:$PATH" ;;
-    esac
-done
-unset dotfiles_bin
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) PATH="$HOME/.local/bin:$PATH" ;;
+esac
 export PATH
 export EDITOR="${EDITOR:-zed --wait}"
 export VISUAL="${VISUAL:-$EDITOR}"
@@ -35,9 +38,10 @@ PS1='[\u@\h \W]\$ '
 alias ws='cd ~/Workspace'
 alias wsw='cd ~/Workspace/work'
 alias wsp='cd ~/Workspace/personal'
-alias wsn='cd ~/Workspace/notes'
-alias wss='cd ~/Workspace/skills'
-alias dt='dev-task'
+alias wsl='cd ~/Workspace/learning'
+alias wsd='cd ~/Workspace/dev-workspace'
+alias wsn='cd ~/Workspace/dev-workspace/notes'
+alias wss='cd ~/Workspace/dev-workspace/skills'
 alias agy='agy --dangerously-skip-permissions'
 alias theme='theme-switcher'
 
@@ -72,14 +76,5 @@ if [ -f "$HOME/.bashrc.local" ]; then
     source "$HOME/.bashrc.local"
 fi
 
-# --- Workspace Setup (3-Tier Layout) ---
-export PATH="/home/tanakorn/Workspace/dev-workspace/bin:$PATH"
-alias ws="cd /home/tanakorn/Workspace"
-alias wsw="cd /home/tanakorn/Workspace/work"
-alias wsp="cd /home/tanakorn/Workspace/personal"
-alias wsl="cd /home/tanakorn/Workspace/learning"
-alias wsd="cd /home/tanakorn/Workspace/dev-workspace"
-alias wsn="cd /home/tanakorn/Workspace/dev-workspace/notes"
-alias wss="cd /home/tanakorn/Workspace/dev-workspace/skills"
-alias dt="dev-task"
-# ---------------------------------------
+# opencode
+export PATH="$HOME/.opencode/bin:$PATH"

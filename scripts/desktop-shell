@@ -21,6 +21,12 @@ fi
 if [[ "${1:-}" == control ]]; then
     exec "$QUICKSHELL_BIN" ipc --path "$CONFIG_PATH" call desktop control "${2:-}"
 fi
+if [[ "${1:-}" == osd ]]; then
+    exec "$QUICKSHELL_BIN" ipc --path "$CONFIG_PATH" call desktop osd "${2:-}"
+fi
+if [[ "${1:-}" == overview ]]; then
+    exec "$QUICKSHELL_BIN" ipc --path "$CONFIG_PATH" call desktop overview
+fi
 exec 9>"${XDG_RUNTIME_DIR:?}/desktop-shell.lock"
 flock -n 9 || exit 0
 exec "$QUICKSHELL_BIN" --no-duplicate --path "$CONFIG_PATH" "$@"
