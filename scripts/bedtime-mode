@@ -79,11 +79,18 @@ cmd_off() {
         fi
     fi
 
-    # Reset color temperature to default
-    hyprctl hyprsunset identity >/dev/null 2>&1 || true
+    # Restore the active Night Light profile after the temporary override.
+    local profile temperature
+    profile="$(hyprctl hyprsunset profile 2>/dev/null || true)"
+    temperature="$(sed -n 's/^Temperature: \([0-9][0-9]*\)$/\1/p' <<<"$profile")"
+    if [[ "$profile" == *"Identity: false"* && -n "$temperature" ]]; then
+        hyprctl hyprsunset temperature "$temperature" >/dev/null 2>&1 || true
+    else
+        hyprctl hyprsunset identity >/dev/null 2>&1 || true
+    fi
 
     printf '%s\n' "off" >"$STATE_FILE"
-    notify "display-brightness" "โหมดกลางคืน (Bedtime Mode): ปิด" "คืนค่าความสว่างและแสงหน้าจอปกติ"
+    notify "display-brightness" "โหมดกลางคืน (Bedtime Mode): ปิด" "คืนค่าความสว่างและสีหน้าจอตามช่วงเวลา"
 }
 
 cmd_toggle() {

@@ -243,6 +243,12 @@ hyprctl reload && desktop-shell reload
 | `SUPER + S` / `SUPER + ALT + S` | เปิด scratchpad / ส่งหน้าต่างเข้า scratchpad |
 | `SUPER + Grave` (ปุ่ม backtick) | Dropdown terminal |
 
+**โหมดถนอมสายตา (Night Light)** ใช้ `hyprsunset` ปรับสีจอเป็น 4500 K ตั้งแต่ 19:00 น.
+และคืนสีปกติเวลา 07:00 น. ตามเวลาของเครื่อง โดยคงความสว่างเดิม
+แก้เวลาและอุณหภูมิสีได้ใน [hyprsunset.conf](.config/hypr/hyprsunset.conf)
+กด `Ctrl + Super + N` เพื่อเปิดหรือปิด Bedtime Mode ซึ่งลดความสว่างลงด้วย
+เมื่อปิด Bedtime Mode สีจอจะกลับไปตามตาราง และเมื่อถึงเวลาสลับตามตาราง สีจอจะเปลี่ยนตามโปรไฟล์ใหม่
+
 คีย์ลัดอยู่ใน `.config/hypr/hyprland.lua` พร้อม description ของแต่ละคำสั่ง
 ดูรายการที่ Hyprland โหลดอยู่จริงได้ด้วย:
 
