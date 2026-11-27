@@ -191,7 +191,11 @@ local function ensure_desktop_services()
     hl.exec_cmd(HOME .. "/.local/bin/spotify-widget")
     hl.exec_cmd("pgrep -x mako || mako")
     hl.exec_cmd("pgrep -x hypridle || hypridle")
-    hl.exec_cmd("pgrep -x hyprsunset || hyprsunset")
+    -- hyprsunset ships an enabled user service; a second instance steals its IPC
+    -- socket and then dies ("CTM manager is already running"), so go through systemd.
+    hl.exec_cmd(
+        "systemctl --user reset-failed hyprsunset.service 2>/dev/null; systemctl --user start hyprsunset.service 2>/dev/null || (pgrep -x hyprsunset || hyprsunset)"
+    )
     -- Watches AC state and the battery level; its own flock makes this a no-op
     -- when one is already running.
     hl.exec_cmd(HOME .. "/.local/bin/battery-saver daemon")
