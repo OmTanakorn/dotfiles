@@ -168,6 +168,7 @@ hl.env("PATH", currentPath)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+hl.env("ORCA_IDE_OZONE_PLATFORM", "wayland")
 
 -------------------
 ---- AUTOSTART ----
