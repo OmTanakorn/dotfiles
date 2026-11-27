@@ -5,6 +5,7 @@ github-cli
 ripgrep
 fd
 fzf
+gum
 bat
 eza
 jq

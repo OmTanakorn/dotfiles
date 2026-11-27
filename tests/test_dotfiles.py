@@ -58,6 +58,27 @@ esac
     def saver_status(self):
         return json.loads(self.run_command("scripts/battery-saver", "status").stdout)
 
+    def run_tui(self, answers):
+        result = subprocess.run([str(REPO / "install.sh"), "--tui", "--plain", "--dry-run"],
+                                env=self.env, cwd=REPO, text=True, capture_output=True,
+                                input=answers)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+    def test_tui_dry_run_plans_steps_in_install_order(self):
+        # host: home-hp-victus (2); steps: dev, links, packages; categories: core dev
+        plan = self.run_tui("2\n5 4 1\n1 3\n")
+        self.assertEqual(plan, [
+            f"{REPO}/scripts/host-id --pin home-hp-victus",
+            f"{REPO}/install.sh --packages core dev",
+            f"{REPO}/install.sh --link",
+            f"{REPO}/install.sh --dev",
+        ])
+        self.assertFalse((self.config / "dotfiles-host").exists())
+
+    def test_tui_defaults_link_with_auto_host(self):
+        self.assertEqual(self.run_tui("\n\n"), [f"{REPO}/install.sh --link"])
+
     def test_install_theme_and_reinstall_leave_checkout_unchanged(self):
         before = subprocess.check_output(["git", "diff", "--binary"], cwd=REPO)
         self.run_command("install.sh", "--link")

@@ -38,6 +38,7 @@ show_help() {
     echo "  -s, --services         Enable system services (NetworkManager, Bluetooth, power profiles, Docker)"
     echo "  -a, --all              Full automated setup (Packages + Services + Zsh + Links + Dev)"
     echo "  -H, --host ID          Pin this machine's host layer, then run the rest"
+    echo "  -t, --tui              Interactive installer (choose host, steps, packages)"
     echo "  -h, --help             Show this help message"
     echo ""
 }
@@ -232,6 +233,11 @@ sync_links() {
 }
 
 main() {
+    if [ "${1:-}" = "--tui" ] || [ "${1:-}" = "-t" ]; then
+        shift
+        exec "$DOTFILES_DIR/scripts/install-tui" "$@"
+    fi
+
     print_banner
 
     # --host pins the per-machine layer before anything else runs, so a fresh
@@ -250,6 +256,9 @@ main() {
     shift || true
 
     case "$action" in
+        -t | --tui | tui)
+            exec "$DOTFILES_DIR/scripts/install-tui" "$@"
+            ;;
         -h | --help | help)
             show_help
             exit 0

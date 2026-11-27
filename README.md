@@ -42,6 +42,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   ├── doctor.sh        # System diagnostics & config verification
 │   ├── host-id          # Resolve which hosts/<id> layer this machine uses
 │   ├── install-packages.sh # Pacman package installer helper
+│   ├── install-tui      # Interactive installer front-end for install.sh (gum / plain prompts)
 │   ├── lint.sh          # Code & config quality gate (shellcheck, shfmt, luac, stylua)
 │   ├── network-menu     # Interactive Wi-Fi & VPN manager (Fuzzel + nmcli)
 │   ├── ocr-snip         # Thai/English OCR screenshot to clipboard
@@ -83,6 +84,12 @@ cd ~/dotfiles
 รันคำสั่งเดียวเพื่อติดตั้ง Packages ทั้งหมด, ตั้งค่า Oh-My-Zsh & Plugins, Symlink Configs, Build Helpers และ Config Dev Tools:
 ```bash
 ./install.sh --all
+```
+
+หรือใช้ตัวติดตั้งแบบ TUI เลือก Host Layer, ขั้นตอน และหมวด Packages เอง แล้วแสดงคำสั่งทั้งหมดให้ยืนยันก่อนรัน (ใช้ `gum` ถ้ามี / ถามว่าจะติดตั้งให้ไหม / ไม่มีก็ใช้ prompt ตัวเลขธรรมดา):
+```bash
+./install.sh --tui            # หรือ ./scripts/install-tui
+./install.sh --tui --dry-run  # ดูแผนอย่างเดียว ไม่รันจริง
 ```
 
 หรือเลือกติดตั้งทีละขั้นตอนได้ตามต้องการ:
@@ -155,6 +162,7 @@ dotfiles-doctor
 | `./install.sh -z`, `--zsh` | ติดตั้ง Oh-My-Zsh และ Auto-suggestions / Syntax-highlighting |
 | `./install.sh -d`, `--dev` | ตั้งค่า Developer Git diff/merge, Delta, Pre-commit |
 | `./install.sh -s`, `--services` | เปิดบริการระบบ (NetworkManager, Bluetooth, power-profiles-daemon, Docker + เพิ่ม user เข้ากลุ่ม `docker`) ข้ามหน่วยที่ยังไม่ได้ติดตั้ง |
+| `./install.sh -t`, `--tui [--plain] [--dry-run]` | ตัวติดตั้งแบบ Interactive (เลือก Host, ขั้นตอน, Packages แล้วยืนยันก่อนรัน) |
 | `./install.sh --host ID [OPTION]` | ปักหมุด Host Layer ของเครื่องนี้ (`hosts/ID`) ก่อนทำงานต่อ |
 | `./install.sh -h`, `--help` | แสดงคู่มือการใช้งาน |
 
