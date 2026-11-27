@@ -14,6 +14,7 @@ uv
 watchexec
 hyperfine
 lazygit
+process-compose
 docker
 docker-compose
 xh
