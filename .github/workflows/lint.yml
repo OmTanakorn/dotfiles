@@ -16,7 +16,7 @@ jobs:
       - name: Install validation tools
         run: >-
           pacman -Syu --noconfirm
-          git gcc jq lua python shellcheck shfmt stylua yq zsh
+          git jq lua python shellcheck shfmt stylua yq zsh
 
       - name: Check out repository
         uses: actions/checkout@v4

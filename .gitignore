@@ -17,7 +17,6 @@
 secrets/
 
 # Per-machine pointers created by install.sh (see hosts/README.md)
-.config/waybar/host.jsonc
 .config/kanshi/config
 .config/easyeffects/db/*.lock
 # EasyEffects runtime state: selected devices, window size, active page.

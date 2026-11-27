@@ -1,4 +1,4 @@
-"""Validate JSONC and the workspace agreement between each host's configs."""
+"""Validate JSONC and each host's Hyprland workspace configuration."""
 import json
 from pathlib import Path
 import re
@@ -21,22 +21,19 @@ def load_jsonc(path):
 
 
 def check_repo(root):
-    paths = [root / ".config/waybar/config.jsonc", *sorted((root / ".config/zed").glob("*.json")),
-             *sorted((root / "hosts").glob("*/waybar.jsonc"))]
-    for path in paths:
+    for path in sorted((root / ".config/zed").glob("*.json")):
         try:
-            config = load_jsonc(path)
-            if path.parent.parent.name == "hosts":
-                lua = (path.parent / "hypr.lua").read_text()
-                count = re.search(r'^WORKSPACE_COUNT\s*=\s*(\d+)', lua, re.M)
-                if not count:
-                    raise ValueError("missing WORKSPACE_COUNT")
-                expected = set(range(1, int(count.group(1)) + 1))
-                workspaces = config["hyprland/workspaces"]["persistent-workspaces"]
-                actual = {number for numbers in workspaces.values() for number in numbers}
-                if actual != expected:
-                    raise ValueError(f"workspace numbers {sorted(actual)} disagree with WORKSPACE_COUNT")
+            load_jsonc(path)
         except (ValueError, KeyError, OSError) as error:
+            raise ValueError(f"{path.relative_to(root)}: {error}") from error
+
+    for path in sorted((root / "hosts").glob("*/hypr.lua")):
+        try:
+            lua = path.read_text()
+            count = re.search(r'^WORKSPACE_COUNT\s*=\s*(\d+)', lua, re.M)
+            if not count or int(count.group(1)) < 1:
+                raise ValueError("missing WORKSPACE_COUNT")
+        except (ValueError, OSError) as error:
             raise ValueError(f"{path.relative_to(root)}: {error}") from error
 
 

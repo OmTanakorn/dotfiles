@@ -9,16 +9,14 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 ```
 ~/dotfiles/
 ├── .config/
-│   ├── hypr/            # Hyprland (hyprland.lua, hyprlock, hypridle, waybar-fix source, hosts -> ../../hosts)
+│   ├── hypr/            # Hyprland (hyprland.lua, hyprlock, hypridle, hosts -> ../../hosts)
 │   ├── quickshell/      # Desktop status bar (desktop/) and Spotify panel (spotify/)
-│   ├── waybar/          # Legacy fallback config and shared Rumda theme sources
 │   ├── kitty/           # Terminal emulator config & theme
 │   ├── fuzzel/          # Wayland lightweight app launcher & menus
 │   ├── mako/            # Notification daemon styling
 │   ├── btop/            # Resource monitor theme & config
 │   ├── waypaper/        # GUI Wallpaper picker
 │   ├── gtk-3.0/         # GTK-3.0 theme & font settings
-│   ├── gtk-4.0/         # GTK-4.0 theme & font settings
 │   ├── zed/             # Editor settings and global tasks
 │   ├── atuin/           # Local-first searchable shell history
 │   ├── easyeffects/     # Audio effects, microphone noise reduction & EQ
@@ -28,8 +26,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   ├── _template/       # Skeleton to copy when adding a machine
 │   ├── home-hp-victus/  # HP Victus 15-fb2xxx: monitors, sensors, kanshi profiles
 │   ├── micro-star-international-co-ltd-gf63-thin-10sc/ # MSI GF63 (work)
-│   ├── victus-by-hp-gaming-laptop-15-fb2xxx/ # DMI alias -> home-hp-victus
-│   └── office/          # Legacy placeholder; not the active work profile
+│   └── victus-by-hp-gaming-laptop-15-fb2xxx/ # DMI alias -> home-hp-victus
 ├── packages/
 │   ├── core.txt         # Shell and command-line foundation packages
 │   ├── desktop.txt      # Hyprland desktop, Quickshell, portals, audio, fonts
@@ -40,7 +37,7 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   └── .bashrc          # Bash configuration
 ├── scripts/
 │   ├── audio-switch     # Interactive audio output & input selector (Fuzzel / PipeWire)
-│   ├── battery-saver    # Battery saver policy, toggle and Waybar module
+│   ├── battery-saver    # Battery saver policy and power profile controller
 │   ├── desktop-shell    # Quickshell bar launcher (all monitors, automatic QML reload)
 │   ├── doctor.sh        # System diagnostics & config verification
 │   ├── host-id          # Resolve which hosts/<id> layer this machine uses
@@ -52,7 +49,6 @@ My personal, minimal, and performant Linux rice configurations for **Hyprland + 
 │   ├── setup-dev-tools.sh # Developer tool setup & Git delta config
 │   ├── smart-snip       # Screenshot helper (Left-click: copy, Right-click: Swappy editor)
 │   ├── theme-switcher.sh# Rumda Dark ⇄ Light instant theme toggle
-│   ├── waybar           # Waybar watchdog launcher with LD_PRELOAD IPC fix
 │   └── waybar-fan       # Power profile & fan controller (HP Victus / MSI / ASUS / Linux)
 ├── templates/           # Starter project configuration
 ├── lib/                 # Shared link inventory, power implementation, config validation
@@ -138,7 +134,7 @@ Open Design ใช้แพ็กเกจ `open-design-desktop`; launcher ท�
 ### Step 4: Login และ Host Layer
 - `install.sh` ไม่เลือก display manager ให้ ติดตั้ง SDDM/greetd เองหรือสั่ง `Hyprland` จาก TTY
 - ถ้า DMI ของเครื่องใหม่ไม่ตรงกับโฟลเดอร์ใน `hosts/` ตัวติดตั้งจะ copy จาก `hosts/_template` ให้
-  ต้องแก้ `hypr.lua`, `waybar.jsonc`, `kanshi` ตาม `hyprctl monitors` (ดู `hosts/README.md`)
+  ต้องแก้ `hypr.lua` และ `kanshi` ตาม `hyprctl monitors` (ดู `hosts/README.md`)
 - ภาพคู่ Rumda Railway อยู่ใน `.config/hypr/wallpapers/` และใช้เป็นฉากล็อกหน้าจอด้วย เลือกวอลเปเปอร์อื่นได้ด้วย `waypaper` (`Ctrl+Super+T`)
 - ไฟล์ความลับ (เช่น `JIRA_API_TOKEN`) เก็บใน `~/.config/secrets.env` ซึ่งไม่ถูก track
 
@@ -153,13 +149,12 @@ dotfiles-doctor
 
 | Argument | Description |
 | :--- | :--- |
-| `./install.sh -a`, `--all` | ติดตั้งทุกอย่างแบบอัตโนมัติ (Packages + Services + Zsh + Links + Build + Dev) |
+| `./install.sh -a`, `--all` | ติดตั้งทุกอย่างแบบอัตโนมัติ (Packages + Services + Zsh + Links + Dev) |
 | `./install.sh -l`, `--link` | เชื่อมโยง Symlink Configs และ Scripts (Default) |
 | `./install.sh -p`, `--packages [CAT...]` | ติดตั้ง Packages (`core`, `desktop`, `dev` ผ่าน Pacman; `aur` ผ่าน yay/paru) |
 | `./install.sh -z`, `--zsh` | ติดตั้ง Oh-My-Zsh และ Auto-suggestions / Syntax-highlighting |
 | `./install.sh -d`, `--dev` | ตั้งค่า Developer Git diff/merge, Delta, Pre-commit |
 | `./install.sh -s`, `--services` | เปิดบริการระบบ (NetworkManager, Bluetooth, power-profiles-daemon, Docker + เพิ่ม user เข้ากลุ่ม `docker`) ข้ามหน่วยที่ยังไม่ได้ติดตั้ง |
-| `./install.sh -b`, `--build` | คอมไพล์ `waybar-fix.so` สำหรับ Hyprland IPC |
 | `./install.sh --host ID [OPTION]` | ปักหมุด Host Layer ของเครื่องนี้ (`hosts/ID`) ก่อนทำงานต่อ |
 | `./install.sh -h`, `--help` | แสดงคู่มือการใช้งาน |
 
@@ -175,11 +170,9 @@ dotfiles-doctor
 | ไฟล์ใน `hosts/<id>/` | ใครอ่าน | อ่านยังไง |
 | :--- | :--- | :--- |
 | `hypr.lua` | `.config/hypr/hyprland.lua` | `require("hosts.<id>.hypr")` ผ่าน symlink `.config/hypr/hosts` |
-| `waybar.jsonc` | `.config/waybar/config.jsonc` | `"include"` ของ `~/.config/waybar/host.jsonc` (install.sh สร้าง symlink ให้) |
 | `kanshi` | kanshi | symlink ไป `~/.config/kanshi/config` |
 
 `hypr.lua` เป็นคนตั้ง global `WORKSPACE_COUNT` ซึ่ง config กลางเอาไปสร้าง workspace rule และ bind ปุ่มตัวเลข
-ต้องตรงกับ `persistent-workspaces` ใน `waybar.jsonc` ของ host เดียวกัน
 
 ### Host ID มาจากไหน
 
@@ -199,13 +192,7 @@ dotfiles-doctor
 
 - **HP ส่วนตัว:** `hosts/home-hp-victus/` — มี DMI alias ให้ตรวจพบอัตโนมัติ
 - **MSI เครื่องทำงาน:** `hosts/micro-star-international-co-ltd-gf63-thin-10sc/` — ตรวจพบจาก DMI โดยตรง
-- `hosts/new-laptop/` ในตัวอย่างด้านล่างคือเครื่องใหม่ ส่วน `hosts/office/` เป็น placeholder เก่า ไม่ใช่ MSI
-
-หากเคยปักหมุด MSI เป็น `office` ให้เปลี่ยนด้วย:
-
-```bash
-./install.sh --host micro-star-international-co-ltd-gf63-thin-10sc --link
-```
+- `hosts/new-laptop/` ในตัวอย่างด้านล่างคือชื่อสมมติสำหรับเครื่องใหม่
 
 ### เพิ่มเครื่องใหม่
 
@@ -214,7 +201,6 @@ git clone <repo> ~/dotfiles && cd ~/dotfiles
 cp -r hosts/_template hosts/new-laptop        # ข้ามได้ ถ้ามี hosts/new-laptop อยู่แล้ว
 ./install.sh --host new-laptop                # ปักหมุด id แล้ว symlink ทุกอย่าง
 $EDITOR hosts/new-laptop/hypr.lua             # เติมจาก `hyprctl monitors`
-$EDITOR hosts/new-laptop/waybar.jsonc         # เติม sensor path และชื่อ keyboard
 $EDITOR hosts/new-laptop/kanshi
 hyprctl reload && desktop-shell reload
 ```
@@ -269,7 +255,7 @@ GloView เป็น optional: โหลดเมื่อมี `/usr/lib/glovi
 
 ## 🌀 Fan Speed
 
-คลิกโมดูลพัดลมบน Waybar เพื่อเลือก **Auto / 0% / 25% / 50% / 100%** หรือเลือก power profile เดิม
+คลิก Power & fan ในแผง System ของ Quickshell (หรือเรียก `waybar-fan menu`) เพื่อเลือก **Auto / 0% / 25% / 50% / 100%** หรือเลือก power profile เดิม
 
 ```bash
 waybar-fan fan 25
@@ -292,12 +278,7 @@ Auto กลับไปใช้ fan curve ของ NBFC ส่วนค่า�
 
 ## 🔋 Battery & Power
 
-Waybar แสดง 2 module ทางขวา ติดกัน
-
-| Module | แสดงอะไร | คลิก |
-| :--- | :--- | :--- |
-| `battery` | % แบต + ไอคอนตามระดับ, ขึ้นสีเตือนที่ 30% และแดงที่ 15% | ซ้าย: toggle saver · ขวา: ปักหมุด off |
-| `custom/battery-saver` | สถานะ saver (`saver` / `normal`) และโหมดควบคุม | ซ้าย: toggle · กลาง: กลับเป็น auto · ขวา: ปักหมุด off |
+Quickshell แสดงสถานะแบตเตอรี่บนแถบบน (เมื่อมีอุปกรณ์) และสลับ power profile / battery saver ได้จาก Control Center (`CTRL + SUPER + A`)
 
 `scripts/battery-saver` มี 3 โหมดควบคุม เก็บ state ไว้ที่ `$XDG_RUNTIME_DIR` (รีเซ็ตทุก login)
 
@@ -306,7 +287,7 @@ battery-saver auto      # ปล่อยให้ policy ตัดสิน (�
 battery-saver on        # บังคับเปิด ไม่สนว่าเสียบไฟอยู่ไหม
 battery-saver off       # บังคับปิด
 battery-saver toggle    # สลับระหว่าง on ⇄ auto  (คือปุ่ม CTRL + SUPER + B)
-battery-saver status    # JSON สำหรับ Waybar
+battery-saver status    # สถานะ JSON สำหรับ status bar
 ```
 
 **Policy ของโหมด `auto`** — daemon (`battery-saver daemon`, Hyprland autostart, ล็อกด้วย flock) เช็คทุก 20 วินาที
@@ -327,7 +308,7 @@ powerctl power-saver
 powerctl auto           # กลับไปตามการเสียบปลั๊ก
 ```
 
-Waybar เรียก interface เดียวกัน สถานะอ่านจาก backend ทุกครั้ง ไม่มี applied cache
+Quickshell และ CLI เรียก interface เดียวกัน สถานะอ่านจาก backend ทุกครั้ง ไม่มี applied cache
 ที่อาจรายงานสำเร็จทั้งที่เปลี่ยนไม่ได้ ถ้าคำสั่งล้มเหลวหรืออ่านค่ากลับมาไม่ตรง
 จะคืน error และกลับไปใช้ policy ก่อนหน้า daemon จะลองใหม่ในรอบถัดไป
 เครื่องใหม่ต้องเปิด `power-profiles-daemon` ด้วย `sudo systemctl enable --now power-profiles-daemon`
@@ -366,14 +347,13 @@ Btop เก็บ preferences ที่เขียนเองไว้ใน s
 `./install.sh --link` ย้าย symlink แบบทั้ง directory รุ่นเดิมเป็น directory จริงและ link รายไฟล์
 ของเดิมถูกสำรองไว้ใน `~/.config_backup_<timestamp>/` ตาม path เดิม
 ใช้ `${XDG_CONFIG_HOME:-~/.config}` สำหรับ config และ `links.manifest` เป็นรายการร่วมกับ doctor
-ไฟล์ build `waybar-fix.so` อยู่ใน state directory ใต้ `dotfiles/build/`
 
 ---
 
 ## 💻 Developer Workflow
 
 Kitty ใช้ Zsh เป็น shell หลัก ส่วนการเปิด Bash โดยตรงจะอยู่ใน Bash ตามที่สั่ง
-Zsh และ Bash ใช้ mise เลือก runtime ตามโปรเจกต์ และมี shortcut `ws`, `wsw`, `wsp`, `wsn`, `wss`, `dt`
+Zsh และ Bash ใช้ mise เลือก runtime ตามโปรเจกต์ และมี shortcut `ws`, `wsw`, `wsp`, `wsl`, `wsd`, `wsn`, `wss`
 
 ตั้ง runtime เริ่มต้นบนเครื่องใหม่ แล้วเปิด terminal ใหม่:
 
@@ -430,7 +410,7 @@ exec zsh
 เนื่องจาก config ต้นฉบับเชื่อมโยงรายไฟล์ไปยัง `~/.config/` จึงสามารถแก้ไขไฟล์ในโฟลเดอร์ `~/dotfiles` ได้โดยตรง และการตั้งค่าจะทำงานทันที:
 
 * **Hyprland**: `~/dotfiles/.config/hypr/hyprland.lua`
-* **Quickshell**: `~/dotfiles/.config/quickshell/desktop/shell.qml` (แถบบน) และ `status.py` (ข้อมูลเครื่อง); แก้ QML แล้ว reload อัตโนมัติ หรือใช้ `desktop-shell reload` สี Dark/Light ตาม `theme-switcher` ส่วนแถบเพลงอยู่ใน `quickshell/spotify/` เก็บ Waybar config ไว้เป็นตัวสำรอง
+* **Quickshell**: `~/dotfiles/.config/quickshell/desktop/shell.qml` (แถบบน) และ `status.py` (ข้อมูลเครื่อง); แก้ QML แล้ว reload อัตโนมัติ หรือใช้ `desktop-shell reload` สี Dark/Light ตาม `theme-switcher` ส่วนแถบเพลงอยู่ใน `quickshell/spotify/`
 * **Workspace Overview**: `Super+Tab` เปิดภาพย่อแยกตามจอ คลิกหรือกด `1`–`9` / `0` เพื่อสลับ workspace และกด `Esc` เพื่อปิด
 * **Kitty**: `~/dotfiles/.config/kitty/kitty.conf`
 * **Zsh & Aliases**: `~/dotfiles/shell/.zshrc`

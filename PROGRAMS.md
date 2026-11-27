@@ -8,18 +8,18 @@ AppImages, คำสั่งใน `~/.local/bin` และ config ของ do
 
 | หน้าที่ | ตัวหลัก | ตัวเลือก / การใช้งานร่วมกัน |
 | --- | --- | --- |
-| Terminal | Kitty | Ghostty เป็นตัวเลือก; Alacritty รอถอน |
-| File Manager | Nautilus + Sushi | Yazi ใช้ใน Terminal; Thunar รอถอน |
+| Terminal | Kitty | Ghostty เป็นตัวเลือก |
+| File Manager | Nautilus + Sushi | Yazi ใช้ใน Terminal |
 | Browser | Firefox | Chrome สำหรับเว็บงานและ automation ที่ตั้งไว้ |
 | Code Editor | Zed | Antigravity เป็นตัวเลือกสำหรับ workflow ของมัน |
 | Coding Agent Workspace | Orca IDE | Em Dash และ Multica ยังติดตั้งไว้สำหรับทดลอง |
 | AI / Agent | เลือกตามงาน | Claude Desktop, Claude CLI, Codex CLI และ Hermes |
 | Editor ใน Terminal | Micro สำหรับการแก้ไฟล์ทั่วไป | Vim / Nano ตามความถนัด |
 | Terminal Multiplexer | เลือก Tmux หรือ Zellij ตาม workflow | ทั้งสองตัวยังติดตั้ง; Kitty มี tabs และ splits อยู่แล้ว |
-| Notifications | Mako | SwayNC รอถอน; autostart และ Do Not Disturb ใช้ Mako |
+| Notifications | Mako | autostart และ Do Not Disturb ใช้ Mako |
 | Display Profiles | Kanshi + `hosts/` | nwg-displays ช่วยจัดจอ; บันทึกค่าถาวรใน host layer |
 | System Monitor | Btop | Glances สำหรับการติดตามเพิ่มเติม |
-| AUR Helper | Yay | Paru รอถอน; installer รองรับ Paru บนเครื่องอื่น |
+| AUR Helper | Yay | installer รองรับ Paru บนเครื่องอื่น |
 | GUI Package Manager | เลือกตามความถนัด | Shelly / CachyOS Package Installer ยังติดตั้ง |
 | PDF Viewer | Papers | PdfCraft สำหรับทดลอง; Chrome ยังเปิด PDF ได้ |
 | Image Viewer | imv (`imv-dir`) | รองรับ Wayland แท้, เปิดรูปเดี่ยวหรือทั้งโฟลเดอร์แบบ Floating |
@@ -54,32 +54,12 @@ AppImages, คำสั่งใน `~/.local/bin` และ config ของ do
   `~/.local/state/dotfiles/program-cleanup/20261013-095712/`
   แล้วเปลี่ยน `~/.local/bin/open-design` ให้ชี้ไป `/usr/bin/open-design-desktop`
   เมนูแอปใช้ launcher ของแพ็กเกจแทนชุดเก่า
+- ถอน `alacritty`, `thunar`, `swaync` และ `paru` ออกจากเครื่องแล้ว
 
-## ขั้นตอนที่ยังค้างบนเครื่องนี้
+## สถานะแพ็กเกจทางเลือก
 
-**Alacritty, Thunar, SwayNC และ Paru ยังติดตั้งอยู่** ณ เวลาที่บันทึก
-ตรวจ dependency แล้วสามารถถอนเฉพาะสี่แพ็กเกจนี้ได้ แต่ `sudo` ต้องใช้รหัสผ่านของผู้ใช้
-ยังไม่ได้ทดลองเปรียบเทียบ Em Dash / Multica กับงานจริง จึงเก็บไว้เป็นตัวเลือก
-
-ถอนโปรแกรมซ้ำด้วยคำสั่งนี้ใน Terminal:
-
-```bash
-sudo pacman -R alacritty thunar swaync paru
-```
-
-ใช้ `-R` เพื่อถอนเฉพาะแพ็กเกจที่ระบุ โดยเก็บ dependency และ config ของผู้ใช้ไว้
-หรือใช้ wizard ที่เตรียมไว้บนเครื่องนี้ ซึ่งตรวจแพ็กเกจที่เหลือและบันทึกรายการก่อนถอน:
-
-```bash
-bash ~/.local/state/dotfiles/program-cleanup/finish-cleanup.sh
-```
-
-Wizard เป็นไฟล์เฉพาะเครื่อง ไม่ได้เก็บใน Git
-หากต้องการติดตั้งสี่โปรแกรมคืน:
-
-```bash
-sudo pacman -S --needed alacritty thunar swaync paru
-```
+ยังเก็บ Em Dash และ Multica ไว้เป็นตัวเลือกทดลองสำหรับงาน coding agent
+(หากต้องการติดตั้งเพิ่ม: `yay -S --needed emdash-bin multica-desktop-bin`)
 
 ## ติดตั้งบนเครื่องใหม่
 

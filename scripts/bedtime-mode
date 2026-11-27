@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Bedtime / Night mode for Hyprland + Waybar
+# Bedtime / Night mode for Hyprland + Quickshell
 # Dims screen brightness and filters blue light via hyprsunset.
 # ==============================================================================
 #
 #   bedtime-mode on       Activate bedtime mode (dim display, warm color temp)
 #   bedtime-mode off      Restore normal brightness and color temperature
 #   bedtime-mode toggle   Flip between on and off
-#   bedtime-mode status   Print current status (JSON for Waybar, or --raw)
+#   bedtime-mode status   Print current status (JSON for desktop bar, or --raw)
 #
 # State lives in $XDG_RUNTIME_DIR so it automatically resets on reboot/login.
 

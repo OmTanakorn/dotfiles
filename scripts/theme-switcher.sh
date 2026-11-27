@@ -40,7 +40,6 @@ activate_file() {
     mv -f "$destination.tmp" "$destination"
 }
 activate_file "$DOTFILES_DIR/.config/kitty/themes/rumda-$TARGET.conf" kitty/current-theme.conf
-activate_file "$DOTFILES_DIR/.config/waybar/themes/style-$TARGET.css" waybar/style.css
 activate_file "$DOTFILES_DIR/.config/fuzzel/themes/fuzzel-$TARGET.ini" fuzzel/fuzzel.ini
 activate_file "$DOTFILES_DIR/.config/mako/themes/config-$TARGET" mako/config
 activate_file "$DOTFILES_DIR/.config/starship-themes/starship-$TARGET.toml" starship.toml

@@ -8,7 +8,6 @@
 -- descriptions, workspace count. The shared config must stay hardware-free.
 
 -- How many workspaces exist and how many number keys are bound.
--- Must match "persistent-workspaces" in this directory's waybar.jsonc.
 WORKSPACE_COUNT = 10
 MAIN_MONITOR = "HDMI-A-1"
 SECONDARY_MONITOR = "eDP-1"

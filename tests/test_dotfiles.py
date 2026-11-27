@@ -63,13 +63,13 @@ esac
         self.run_command("install.sh", "--link")
         self.assertFalse((self.config / "hypr").is_symlink())
         self.assertTrue((self.config / "hypr/hyprland.lua").is_symlink())
-        self.assertEqual((self.config / "waybar/host.jsonc").resolve(),
-                         REPO / "hosts/home-hp-victus/waybar.jsonc")
+        self.assertEqual((self.config / "kanshi/config").resolve(),
+                         REPO / "hosts/home-hp-victus/kanshi")
         for theme in ("light", "dark", "toggle"):
             self.run_command("scripts/theme-switcher.sh", theme, "--no-reload")
         self.assertEqual((self.state / "dotfiles/theme/current").read_text(), "light\n")
-        self.assertEqual((self.config / "waybar/style.css").read_bytes(),
-                         (REPO / ".config/waybar/themes/style-light.css").read_bytes())
+        self.assertEqual((self.config / "kitty/current-theme.conf").read_bytes(),
+                         (REPO / ".config/kitty/themes/rumda-light.conf").read_bytes())
         local = self.config / "hypr/monitors.lua"
         local.write_text("-- local override\n")
         self.run_command("install.sh", "--link")
@@ -78,7 +78,6 @@ esac
 
     def test_migrate_directory_links_and_preserve_btop_preferences(self):
         (self.config / "kitty").symlink_to(REPO / ".config/kitty")
-        (self.config / "waybar").symlink_to(REPO / ".config/waybar")
         self.run_command("install.sh", "--link")
         self.assertFalse((self.config / "kitty").is_symlink())
         self.assertTrue(list(self.user_dir.glob(".config_backup_*/**/kitty")))

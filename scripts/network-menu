@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # ==============================================================================
-# Network & VPN Interactive Menu for Hyprland + Waybar
+# Network & VPN Interactive Menu for Hyprland + Quickshell
 # Uses fuzzel + nmcli
 # ==============================================================================
 

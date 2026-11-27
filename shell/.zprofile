@@ -4,6 +4,3 @@
 if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
     export PATH="$HOME/.local/bin:$PATH"
 fi
-if [[ -d "$HOME/Workspace/bin" && ":$PATH:" != *":$HOME/Workspace/bin:"* ]]; then
-    export PATH="$HOME/Workspace/bin:$PATH"
-fi

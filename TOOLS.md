@@ -31,7 +31,6 @@
 | เครื่องมือ | หน้าที่ (Role) | ทำไมถึงเลือกใช้ / เหตุผล (Why & Rationale) |
 | :--- | :--- | :--- |
 | **Quickshell** (`scripts/desktop-shell`) | Status Bar บนทุกจอ | QML พร้อม workspace, window title, media, CPU/RAM/อุณหภูมิ/พัดลม/disk/updates, ปฏิทิน, keep awake, ภาษา, เสียง/ไมค์, network, Bluetooth, battery saver, tray และ power menu; ใช้สี Rumda Dark/Light เดิม |
-| **Waybar (สำรอง)** (`scripts/waybar`) | แถบเดิม | เก็บ config และ launcher เดิมไว้สำหรับย้อนกลับ แต่ไม่เริ่มอัตโนมัติและไม่ใช่ dependency ของ desktop แล้ว |
 | **Fuzzel** | Application Launcher & Menu | เมนูคำสั่งแบบ dmenu สำหรับ Wayland โดยเฉพาะ เร็วมาก สตาร์ตทันที ใช้เป็นแกนกลางสร้างเมนูเลือกเน็ตเวิร์ก, เสียง, และ Power menu |
 
 แก้แถบบนที่ `.config/quickshell/desktop/shell.qml` แล้ว Quickshell reload ให้อัตโนมัติ
@@ -84,7 +83,7 @@ power profile (ผ่าน battery-saver), โหมด Auto, keep awake, Do No
 | เครื่องมือ | หน้าที่ (Role) | ทำไมถึงเลือกใช้ / เหตุผล (Why & Rationale) |
 | :--- | :--- | :--- |
 | **`battery-saver`** | Battery Policy Daemon | ตรวจจับการเสียบปลั๊กไฟอัตโนมัติ: เสียบปลั๊กใช้ Profile `balanced`, ถอดปลั๊กสลับเป็น `power-saver`, แบต ≤ 20% แจ้งเตือน และมีคีย์ลัด `CTRL + SUPER + B` |
-| **`waybar-fan`** | Waybar adapter for Power & Fan | รองรับเซนเซอร์หลากหลาย (HP Victus, Generic hwmon, MSI EC) แสดงรอบ RPM/อุณหภูมิ และเรียก powerctl เพื่อเปลี่ยน profile; เปอร์เซ็นต์พัดลมใช้ NBFC |
+| **`waybar-fan`** | Power & Fan backend (used by Quickshell) | รองรับเซนเซอร์หลากหลาย (HP Victus, Generic hwmon, MSI EC) แสดงรอบ RPM/อุณหภูมิ และเรียก powerctl เพื่อเปลี่ยน profile; เปอร์เซ็นต์พัดลมใช้ NBFC |
 | **power-profiles-daemon** | Kernel CPU Scaling Interface | ตัวกลางปรับ Energy Performance Preference (EPP) ให้เคอร์เนลจัดการ CPU TDP ตามโหมดที่เลือก |
 
 ---

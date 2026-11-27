@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Battery saver for laptops on Hyprland + Waybar
+# Battery saver for laptops on Hyprland + Quickshell
 # ==============================================================================
 #
 # Owns automatic and manual power policy. Hardware reads and verified writes
-# live in lib/power.sh; Waybar and powerctl call this same interface.
+# live in lib/power.sh; Quickshell and powerctl call this same interface.
 #
-#   battery-saver status     JSON for the Waybar custom/battery-saver module
+#   battery-saver status     JSON status for desktop bar
 #   battery-saver toggle     force saver on, or back to automatic
 #   battery-saver on|off     pin the saver on or off, ignoring AC state
 #   battery-saver auto       hand control back to the AC/low-battery policy

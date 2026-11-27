@@ -36,8 +36,7 @@ show_help() {
     echo "  -z, --zsh              Install Oh-My-Zsh and custom plugins"
     echo "  -d, --dev              Configure dev tools (Git Delta, zdiff3, pre-commit)"
     echo "  -s, --services         Enable system services (NetworkManager, Bluetooth, power profiles, Docker)"
-    echo "  -b, --build            Compile Hyprland helper binaries (waybar-fix.so)"
-    echo "  -a, --all              Full automated setup (Packages + Services + Zsh + Links + Build + Dev)"
+    echo "  -a, --all              Full automated setup (Packages + Services + Zsh + Links + Dev)"
     echo "  -H, --host ID          Pin this machine's host layer, then run the rest"
     echo "  -h, --help             Show this help message"
     echo ""
@@ -72,24 +71,6 @@ link_file() {
 
     ln -sfn "$src" "$dest"
     echo -e "${GREEN}[Link] Linked ${name} -> $dest${NC}"
-}
-
-build_helpers() {
-    echo -e "\n${CYAN}Building Hyprland helpers...${NC}"
-    local waybar_c="$DOTFILES_DIR/.config/hypr/waybar-fix.c"
-    local build_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/build"
-    local waybar_so="$build_dir/waybar-fix.so"
-    mkdir -p "$build_dir"
-
-    if [ -f "$waybar_c" ]; then
-        if command -v gcc >/dev/null 2>&1; then
-            gcc -shared -fPIC -o "$waybar_so.tmp" "$waybar_c" -ldl
-            mv -f "$waybar_so.tmp" "$waybar_so"
-            echo -e "${GREEN}[Build] Compiled waybar-fix.so successfully.${NC}"
-        elif [ ! -f "$waybar_so" ]; then
-            echo -e "${YELLOW}[Warn] gcc not found; cannot compile waybar-fix.so.${NC}"
-        fi
-    fi
 }
 
 setup_zsh_plugins() {
@@ -189,10 +170,6 @@ link_host_layer() {
         echo -e "${YELLOW}[Host] Edit hosts/${host}/ before relying on it (see hosts/README.md).${NC}"
     fi
 
-    # Waybar cannot expand a variable inside "include", so the shared config
-    # points at a fixed path and we aim that path at the right layer here.
-    link_file "$host_dir/waybar.jsonc" "$CONFIG_DIR/waybar/host.jsonc" "Waybar host layer"
-
     if [ -L "$CONFIG_DIR/kanshi" ] && [ ! -d "$CONFIG_DIR/kanshi" ]; then
         rm -f "$CONFIG_DIR/kanshi"
     fi
@@ -280,7 +257,6 @@ main() {
         -a | --all | all)
             install_packages "$@"
             setup_services
-            build_helpers
             setup_zsh_plugins
             sync_links
             setup_dev
@@ -294,14 +270,10 @@ main() {
         -z | --zsh | zsh)
             setup_zsh_plugins
             ;;
-        -b | --build | build)
-            build_helpers
-            ;;
         -d | --dev | dev)
             setup_dev
             ;;
         -l | --link | link | "")
-            build_helpers
             sync_links
             ;;
         *)

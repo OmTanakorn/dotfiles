@@ -42,10 +42,8 @@ host's assignment does not affect the office host.
 
 `victus-by-hp-gaming-laptop-15-fb2xxx` is a relative symlink to
 `home-hp-victus`, matching the HP DMI slug without requiring a pinned alias.
-The MSI directory already matches its DMI slug. `office` is a legacy
-placeholder, not the active MSI layer. An old pinned alias takes precedence;
-use `./install.sh --host micro-star-international-co-ltd-gf63-thin-10sc --link`
-to migrate an MSI previously pinned to `office`.
+The MSI directory already matches its DMI slug, so neither machine requires
+a pinned alias in `~/.config/dotfiles-host`.
 
 ## Adding a machine
 
@@ -54,9 +52,8 @@ git clone <repo> ~/dotfiles && cd ~/dotfiles
 cp -r hosts/_template hosts/new-laptop
 ./install.sh --host new-laptop        # pins the alias, then links everything
 $EDITOR hosts/new-laptop/hypr.lua     # fill in from `hyprctl monitors`
-$EDITOR hosts/new-laptop/waybar.jsonc # fill in the sensor and keyboard names
 $EDITOR hosts/new-laptop/kanshi
-hyprctl reload && pkill -x waybar
+hyprctl reload && desktop-shell reload
 ```
 
 Commit the new directory. Both machines track `main`; they only ever touch
@@ -67,15 +64,13 @@ their own `hosts/` subdirectory, so pulling never conflicts.
 | File | Consumed by | How |
 | --- | --- | --- |
 | `hypr.lua` | `.config/hypr/hyprland.lua` | `require("hosts.<id>.hypr")` through the `.config/hypr/hosts` symlink |
-| `waybar.jsonc` | `.config/waybar/config.jsonc` | `"include"` of `~/.config/waybar/host.jsonc`, symlinked by `install.sh` |
 | `kanshi` | kanshi | symlinked to `~/.config/kanshi/config` by `install.sh` |
 
 `hypr.lua` sets the global `WORKSPACE_COUNT`, which the shared config reads to
-create workspace rules and bind the number keys. Keep it in sync with
-`persistent-workspaces` in the same directory's `waybar.jsonc`.
+create workspace rules and bind the number keys.
 
-Machine-local files that are *not* shared (`~/.config/dotfiles-host`, the
-`host.jsonc` and `kanshi/config` symlinks) are gitignored.
+Machine-local files that are *not* shared (`~/.config/dotfiles-host` and the
+`kanshi/config` symlink) are gitignored.
 
 ## Audio and generated display settings
 

@@ -137,32 +137,6 @@ fi''')
         self.assertEqual(self.run_script('network-menu').returncode, 0)
         self.assertEqual((self.root / 'selected').read_text(), 'Office:Lab\\Guest')
 
-    def test_waybar_command_buffer_has_no_terminator(self):
-        source = self.root / 'probe.c'
-        source.write_text('''#define write probe_write
-#define send probe_send
-#include "''' + str(REPO / '.config/hypr/waybar-fix.c') + '''"
-#include <stdlib.h>
-int main(void) {
-    const char *commands[] = {"dispatch workspace 1",
-        "dispatch focusworkspaceoncurrentmonitor 2"};
-    for (int i = 0; i < 2; ++i) {
-        size_t n = strlen(commands[i]);
-        char *p = malloc(n), out[512];
-        memcpy(p, commands[i], n);
-        int result = transform_cmd(p, n, out, sizeof(out));
-        free(p);
-        if (result <= 0 || !strstr(out, i == 0 ? "\\\"1\\\"" : "\\\"2\\\"")) return 1;
-    }
-    return 0;
-}
-''')
-        binary = self.root / 'probe'
-        subprocess.run(['gcc', '-fsanitize=address', '-g', str(source), '-ldl',
-                        '-o', str(binary)], check=True)
-        result = subprocess.run([str(binary)], capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
-
     def test_bedtime_mode_toggle_and_restore(self):
         self.mock('hyprsunset', 'exit 0')
         self.mock('hyprctl', '''

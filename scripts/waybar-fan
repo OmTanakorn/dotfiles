@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Universal Power Profile & Fan Controller for Waybar (HP Victus / MSI / ASUS / Linux)
+# Universal Power Profile & Fan Controller for Hyprland + Quickshell (HP Victus / MSI / ASUS / Linux)
 # ==============================================================================
 
 set -euo pipefail

@@ -2,14 +2,12 @@
 # Config entries expand tracked files; user state is never linked into the checkout.
 config|.config/hypr|hypr
 config|.config/quickshell|quickshell
-config|.config/waybar|waybar
 config|.config/kitty|kitty
 config|.config/fuzzel|fuzzel
 config|.config/mako|mako
 config|.config/btop|btop
 config|.config/waypaper|waypaper
 config|.config/gtk-3.0|gtk-3.0
-config|.config/gtk-4.0|gtk-4.0
 config|.config/zed|zed
 config|.config/atuin|atuin
 config|.config/easyeffects|easyeffects
@@ -35,13 +33,11 @@ bin|scripts/powermenu|powermenu
 bin|scripts/setup-dev-tools.sh|setup-dev-tools
 bin|scripts/smart-snip|smart-snip
 bin|scripts/theme-switcher.sh|theme-switcher
-bin|scripts/waybar|waybar
 bin|scripts/waybar-fan|waybar-fan
 bin|scripts/powerctl|powerctl
 bin|scripts/screen-record|screen-record
 bin|scripts/spotify-widget|spotify-widget
 theme|kitty/current-theme.conf|kitty/current-theme.conf
-theme|waybar/style.css|waybar/style.css
 theme|fuzzel/fuzzel.ini|fuzzel/fuzzel.ini
 theme|mako/config|mako/config
 theme|btop/btop.conf|btop/btop.conf

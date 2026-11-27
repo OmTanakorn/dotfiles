@@ -65,7 +65,7 @@ done
 check_command "${FILEMANAGER:-nautilus}"
 
 printf '\nOptional / Developer Commands:\n'
-for command_name in papers imv sushi brightnessctl hyprpicker wf-recorder atuin delta easyeffects lazygit luac mise node pre-commit shellcheck shfmt stylua tesseract uv watchexec yq xh dust difft grex tokei lazydocker; do
+for command_name in papers imv sushi brightnessctl hyprpicker wf-recorder atuin delta easyeffects lazygit process-compose luac mise node pre-commit shellcheck shfmt stylua tesseract uv watchexec yq xh dust difft grex tokei lazydocker; do
     check_command "$command_name" optional
 done
 
@@ -80,7 +80,6 @@ if [ -d "$REPO_DIR/hosts/$host_id" ]; then
 else
     fail "hosts/$host_id missing (cp -r hosts/_template hosts/$host_id)"
 fi
-check_link "$CONFIG_DIR/waybar/host.jsonc" "$REPO_DIR/hosts/$host_id/waybar.jsonc"
 check_link "$CONFIG_DIR/kanshi/config" "$REPO_DIR/hosts/$host_id/kanshi"
 check_link "$CONFIG_DIR/hypr/hosts" "$REPO_DIR/hosts"
 
@@ -102,9 +101,9 @@ else
 fi
 
 if python "$REPO_DIR/lib/config_check.py"; then
-    pass "JSONC configuration and host workspace agreement"
+    pass "JSONC and host configuration"
 else
-    fail "JSONC configuration or host workspace agreement"
+    fail "JSONC or host configuration"
 fi
 
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
