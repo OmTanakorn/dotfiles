@@ -18,6 +18,8 @@ mkdir -p "$STATE_DIR"
 
 STATE_FILE="$STATE_DIR/bedtime-mode.state"
 SAVED_BRIGHTNESS_FILE="$STATE_DIR/bedtime-mode.brightness"
+# Bedtime sets the color itself, so a manual Night Light choice no longer applies.
+NIGHT_LIGHT_STATE_FILE="$STATE_DIR/night-light.state"
 
 BEDTIME_TEMP="${BEDTIME_TEMP:-3000}"
 BEDTIME_BRIGHTNESS="${BEDTIME_BRIGHTNESS:-10%}"
@@ -61,6 +63,7 @@ cmd_on() {
     hyprctl hyprsunset temperature "$BEDTIME_TEMP" >/dev/null 2>&1 || true
 
     printf '%s\n' "on" >"$STATE_FILE"
+    rm -f "$NIGHT_LIGHT_STATE_FILE"
     notify "weather-clear-night" "โหมดกลางคืน (Bedtime Mode): เปิด" "ลดความสว่างเหลือ ${BEDTIME_BRIGHTNESS} และตัดแสงสีฟ้า (${BEDTIME_TEMP}K)"
 }
 
@@ -90,6 +93,7 @@ cmd_off() {
     fi
 
     printf '%s\n' "off" >"$STATE_FILE"
+    rm -f "$NIGHT_LIGHT_STATE_FILE"
     notify "display-brightness" "โหมดกลางคืน (Bedtime Mode): ปิด" "คืนค่าความสว่างและสีหน้าจอตามช่วงเวลา"
 }
 

@@ -22,6 +22,7 @@ bin|scripts/battery-saver|battery-saver
 bin|scripts/desktop-shell|desktop-shell
 bin|scripts/bedtime-mode|bedtime-mode
 bin|scripts/bedtime-mode|night-mode
+bin|scripts/night-light|night-light
 bin|scripts/display-mode|display-mode
 bin|scripts/doctor.sh|dotfiles-doctor
 bin|scripts/host-id|dotfiles-host-id

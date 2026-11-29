@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Night Light toggle for hyprsunset
+# ==============================================================================
+#
+#   night-light toggle   Turn the warm screen tint on or off (default)
+#   night-light on       Apply the warm color temperature now
+#   night-light off      Restore normal screen colors now
+#   night-light status   Print "on" or "off"
+#
+# This overrides the current color only. The schedule in hyprsunset.conf
+# applies again at its next switch time (07:00 or 19:00).
+
+set -euo pipefail
+
+NIGHT_LIGHT_TEMP="${NIGHT_LIGHT_TEMP:-4500}"
+
+# hyprsunset's IPC reports the scheduled profile, not a manual override, so the
+# last manual choice is kept here. It resets on login and goes stale once the
+# schedule switches profile after it was written.
+STATE_DIR="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/dotfiles-$UID}"
+mkdir -p "$STATE_DIR"
+STATE_FILE="$STATE_DIR/night-light.state"
+
+notify() {
+    command -v notify-send >/dev/null 2>&1 || return 0
+    notify-send -a "Night Light" -h string:x-canonical-private-synchronous:night-light \
+        -i "$1" "$2" "$3" || true
+}
+
+ensure_hyprsunset() {
+    if ! hyprctl hyprsunset temperature >/dev/null 2>&1; then
+        systemctl --user start hyprsunset.service 2>/dev/null || (hyprsunset >/dev/null 2>&1 &)
+        sleep 0.3
+    fi
+}
+
+# Epoch seconds of the most recent start of the active schedule profile.
+profile_started_at() {
+    local profile_time start now
+    profile_time="$(hyprctl hyprsunset profile 2>/dev/null | sed -n 's/^Time: \([0-9:]*\)$/\1/p')"
+    [ -n "$profile_time" ] || return 1
+    start="$(date -d "today $profile_time" +%s)" || return 1
+    now="$(date +%s)"
+    if ((start > now)); then
+        start=$((start - 86400))
+    fi
+    echo "$start"
+}
+
+current_state() {
+    local started saved
+    started="$(profile_started_at || echo 0)"
+    if [ -r "$STATE_FILE" ] && (($(stat -c %Y "$STATE_FILE") >= started)); then
+        saved="$(cat "$STATE_FILE")"
+        if [ "$saved" = "on" ] || [ "$saved" = "off" ]; then
+            echo "$saved"
+            return
+        fi
+    fi
+
+    if hyprctl hyprsunset profile 2>/dev/null | grep -qx 'Identity: false'; then
+        echo "on"
+    else
+        echo "off"
+    fi
+}
+
+cmd_on() {
+    ensure_hyprsunset
+    hyprctl hyprsunset temperature "$NIGHT_LIGHT_TEMP" >/dev/null
+    printf '%s\n' "on" >"$STATE_FILE"
+    notify "weather-clear-night" "Night Light: เปิด" "ปรับสีจอเป็น ${NIGHT_LIGHT_TEMP}K"
+}
+
+cmd_off() {
+    ensure_hyprsunset
+    hyprctl hyprsunset identity >/dev/null
+    printf '%s\n' "off" >"$STATE_FILE"
+    notify "display-brightness" "Night Light: ปิด" "คืนสีจอปกติจนถึงรอบเวลาถัดไป"
+}
+
+case "${1:-toggle}" in
+    on) cmd_on ;;
+    off) cmd_off ;;
+    toggle)
+        if [ "$(current_state)" = "on" ]; then
+            cmd_off
+        else
+            cmd_on
+        fi
+        ;;
+    status) current_state ;;
+    -h | --help | help)
+        sed -n '2,13p' "$0" | sed 's/^# \?//'
+        ;;
+    *)
+        echo "night-light: unknown command: $1" >&2
+        echo "usage: night-light [on|off|toggle|status]" >&2
+        exit 1
+        ;;
+esac

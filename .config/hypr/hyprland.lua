@@ -550,6 +550,7 @@ hl.bind(
     hl.dsp.exec_cmd("bedtime-mode toggle"),
     { description = "Shell: Toggle Bedtime / Night mode" }
 )
+hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("night-light toggle"), { description = "Shell: Toggle Night Light" })
 hl.bind(
     "CTRL + SUPER + R",
     hl.dsp.exec_cmd("hyprctl reload && theme-switcher restore && desktop-shell reload"),
