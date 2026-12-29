@@ -133,7 +133,8 @@ end
 
 local terminal = "kitty"
 local fileManager = os.getenv("FILEMANAGER") or "nautilus"
-local browser = os.getenv("BROWSER") or "firefox"
+-- Zen where it is installed, Firefox on machines without it.
+local browser = os.getenv("BROWSER") or (is_file_exists("/usr/bin/zen-browser") and "zen-browser" or "firefox")
 local codeEditor = "zeditor"
 local volumeMixer = "pavucontrol"
 local taskManager = "btop"
