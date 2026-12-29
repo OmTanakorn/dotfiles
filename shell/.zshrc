@@ -26,12 +26,9 @@ alias ws='cd ~/Workspace'
 alias wsw='cd ~/Workspace/work'
 alias wsp='cd ~/Workspace/personal'
 alias wsl='cd ~/Workspace/learning'
-alias wsd='cd ~/Workspace/dev-workspace'
-alias wsn='cd ~/Workspace/dev-workspace/notes'
-alias wss='cd ~/Workspace/dev-workspace/skills'
 alias agy='agy --dangerously-skip-permissions'
 alias theme='theme-switcher'
-cdpath=(. ~ ~/Workspace ~/Workspace/work ~/Workspace/personal ~/Workspace/learning ~/Workspace/dev-workspace ~/Workspace/dev-workspace/notes ~/Workspace/dev-workspace/skills)
+cdpath=(. ~ ~/Workspace ~/Workspace/work ~/Workspace/personal ~/Workspace/learning)
 
 # Modern CLI replacements
 if command -v eza >/dev/null 2>&1; then
