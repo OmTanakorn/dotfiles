@@ -17,12 +17,16 @@
   },
   "diff_view_style": "unified",
   "agent_servers": {
+    "opencode": {
+      "type": "registry"
+    },
     "codex-acp": {
       "type": "registry",
     },
     "antigravity-acp": {
       "default_config_options": {
-        "mode": "yolo",
+        "thought_level": "high",
+        "mode": "auto",
         "model": "gemini-3.8-flash",
       },
       "type": "registry",
@@ -42,6 +46,14 @@
     },
   },
   "agent": {
+    "default_profile": "write",
+    "default_model": {
+      "provider": "opencode",
+      "model": "go/deepseek-v4.1-flash",
+      "enable_thinking": true,
+      "effort": "high"
+    },
+    "single_file_review": false,
     "terminal_init_command": "",
     "sandbox_permissions": {
       "allow_unsandboxed": true,
@@ -74,7 +86,7 @@
   "theme": {
     "mode": "dark",
     "light": "One Light",
-    "dark": "Carbonfox - blurred",
+    "dark": "Carbonfox - opaque",
   },
   "tasks": {
     "variables": {},
