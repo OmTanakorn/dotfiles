@@ -197,17 +197,20 @@ local function ensure_desktop_services()
         "systemctl --user reset-failed hyprsunset.service 2>/dev/null; systemctl --user start hyprsunset.service 2>/dev/null || (pgrep -x hyprsunset || hyprsunset)"
     )
     -- Watches AC state and the battery level; its own flock makes this a no-op
-    -- when one is already running.
-    hl.exec_cmd(HOME .. "/.local/bin/battery-saver daemon")
+    -- when one is already running. The config first loads before the Wayland socket
+    -- exists; a daemon started then would replace kanshi with one that cannot connect.
+    -- `test`, not `[`: Hyprland parses a leading [...] as window rules.
+    hl.exec_cmd('test -z "$WAYLAND_DISPLAY" || exec "$HOME/.local/bin/battery-saver" daemon')
     hl.exec_cmd("pgrep -x awww-daemon || awww-daemon")
     hl.exec_cmd("pgrep -x kanshi || kanshi")
     -- Anchored: an unanchored pgrep -f also matches this sh -c, which contains the path.
     hl.exec_cmd("pgrep -f '^/usr/lib/polkit-kde-authentication-agent-1$' || /usr/lib/polkit-kde-authentication-agent-1")
+    -- Anchored for the same reason: the launch half of the command would match too.
     hl.exec_cmd(
-        "pgrep -f '[w]l-paste --type text --watch cliphist store' || wl-paste --type text --watch cliphist store"
+        "pgrep -f '^wl-paste --type text --watch cliphist store' || wl-paste --type text --watch cliphist store"
     )
     hl.exec_cmd(
-        "pgrep -f '[w]l-paste --type image --watch cliphist store' || wl-paste --type image --watch cliphist store"
+        "pgrep -f '^wl-paste --type image --watch cliphist store' || wl-paste --type image --watch cliphist store"
     )
     hl.exec_cmd(
         "systemctl --user start easyeffects.service 2>/dev/null || (pgrep -x easyeffects || easyeffects --service-mode)"

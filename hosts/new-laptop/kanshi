@@ -1,0 +1,6 @@
+# Host layer: MSI Thin 15 B13VE (office)
+# Linked to ~/.config/kanshi/config by install.sh.
+
+profile standalone {
+    output "eDP-1" enable mode 1920x1080@144Hz position 0,0 scale 1.0
+}
