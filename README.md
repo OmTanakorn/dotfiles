@@ -139,7 +139,7 @@ Ghostty และ Yazi เป็นตัวเลือกสำหรับ Te
 Open Design ใช้แพ็กเกจ `open-design-desktop`; launcher ที่ชี้ไป source checkout เก่าต้องตรวจว่า path ยังมีอยู่
 
 ### Step 4: Login และ Host Layer
-- `install.sh` ไม่เลือก display manager ให้ ติดตั้ง SDDM/greetd เองหรือสั่ง `Hyprland` จาก TTY
+- `install.sh --all` เปิด SDDM ให้เมื่อยังไม่มี display manager อื่น และตั้ง zsh เป็น login shell จากนั้น reboot แล้วเลือก session `Hyprland`
 - ถ้า DMI ของเครื่องใหม่ไม่ตรงกับโฟลเดอร์ใน `hosts/` ตัวติดตั้งจะ copy จาก `hosts/_template` ให้
   ต้องแก้ `hypr.lua` และ `kanshi` ตาม `hyprctl monitors` (ดู `hosts/README.md`)
 - ภาพคู่ Rumda Railway อยู่ใน `.config/hypr/wallpapers/` และใช้เป็นฉากล็อกหน้าจอด้วย เลือกวอลเปเปอร์อื่นได้ด้วย `waypaper` (`Ctrl+Super+T`)
@@ -159,9 +159,9 @@ dotfiles-doctor
 | `./install.sh -a`, `--all` | ติดตั้งทุกอย่างแบบอัตโนมัติ (Packages + Services + Zsh + Links + Dev) |
 | `./install.sh -l`, `--link` | เชื่อมโยง Symlink Configs และ Scripts (Default) |
 | `./install.sh -p`, `--packages [CAT...]` | ติดตั้ง Packages (`core`, `desktop`, `dev` ผ่าน Pacman; `aur` ผ่าน yay/paru) |
-| `./install.sh -z`, `--zsh` | ติดตั้ง Oh-My-Zsh และ Auto-suggestions / Syntax-highlighting |
+| `./install.sh -z`, `--zsh` | ติดตั้ง Oh-My-Zsh และ Auto-suggestions / Syntax-highlighting แล้วตั้ง zsh เป็น login shell |
 | `./install.sh -d`, `--dev` | ตั้งค่า Developer Git diff/merge, Delta, Pre-commit |
-| `./install.sh -s`, `--services` | เปิดบริการระบบ (NetworkManager, Bluetooth, power-profiles-daemon, Docker + เพิ่ม user เข้ากลุ่ม `docker`) ข้ามหน่วยที่ยังไม่ได้ติดตั้ง |
+| `./install.sh -s`, `--services` | เปิดบริการระบบ (NetworkManager, Bluetooth, power-profiles-daemon, Docker + เพิ่ม user เข้ากลุ่ม `docker`, SDDM ถ้ายังไม่มี display manager) ข้ามหน่วยที่ยังไม่ได้ติดตั้ง |
 | `./install.sh -t`, `--tui [--plain] [--dry-run]` | ตัวติดตั้งแบบ Interactive (เลือก Host, ขั้นตอน, Packages แล้วยืนยันก่อนรัน) |
 | `./install.sh --host ID [OPTION]` | ปักหมุด Host Layer ของเครื่องนี้ (`hosts/ID`) ก่อนทำงานต่อ |
 | `./install.sh -h`, `--help` | แสดงคู่มือการใช้งาน |

@@ -33,9 +33,9 @@ show_help() {
     echo -e "${BOLD}Options:${NC}"
     echo "  -l, --link             Symlink all configs and helper scripts (Default)"
     echo "  -p, --packages [CAT..] Install packages (core desktop dev aur; all = core desktop dev)"
-    echo "  -z, --zsh              Install Oh-My-Zsh and custom plugins"
+    echo "  -z, --zsh              Install Oh-My-Zsh and custom plugins, make zsh the login shell"
     echo "  -d, --dev              Configure dev tools (Git Delta, zdiff3, pre-commit)"
-    echo "  -s, --services         Enable system services (NetworkManager, Bluetooth, power profiles, Docker)"
+    echo "  -s, --services         Enable system services (NetworkManager, Bluetooth, power profiles, Docker, SDDM)"
     echo "  -a, --all              Full automated setup (Packages + Services + Zsh + Links + Dev)"
     echo "  -H, --host ID          Pin this machine's host layer, then run the rest"
     echo "  -t, --tui              Interactive installer (choose host, steps, packages)"
@@ -96,6 +96,14 @@ setup_zsh_plugins() {
         echo -e "${YELLOW}[Zsh] Installing zsh-syntax-highlighting...${NC}"
         git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$zsh_custom/plugins/zsh-syntax-highlighting" --depth=1 || true
     fi
+
+    if [ -x /usr/bin/zsh ] && [[ "$(getent passwd "$USER")" != */zsh ]]; then
+        if sudo chsh -s /usr/bin/zsh "$USER"; then
+            echo -e "${GREEN}[Zsh] Login shell set to zsh; log out and back in to apply.${NC}"
+        else
+            echo -e "${YELLOW}[Warn] Could not change the login shell; run: chsh -s /usr/bin/zsh${NC}"
+        fi
+    fi
 }
 
 install_packages() {
@@ -130,12 +138,24 @@ setup_services() {
         fi
     done
 
-    if getent group docker >/dev/null 2>&1 && ! id -nG "$USER" | tr ' ' '\n' | grep -qx docker; then
+    if getent group docker >/dev/null 2>&1 && [[ " $(id -nG "$USER") " != *" docker "* ]]; then
         sudo usermod -aG docker "$USER"
         echo -e "${YELLOW}[Docker] Added ${USER} to the docker group; log out and back in to apply.${NC}"
     fi
 
-    echo -e "${YELLOW}[Note] Choose a login method yourself: a display manager (e.g. sddm, greetd) or run 'Hyprland' from a TTY.${NC}"
+    # Leave an existing display manager alone. No --now: starting SDDM here
+    # would switch away from the terminal running this installer.
+    if systemctl cat display-manager.service >/dev/null 2>&1; then
+        echo -e "${GREEN}[OK] A display manager is already enabled.${NC}"
+    elif systemctl cat sddm.service >/dev/null 2>&1; then
+        if sudo systemctl enable sddm.service; then
+            echo -e "${GREEN}[Service] Enabled sddm; the login screen appears after a reboot.${NC}"
+        else
+            echo -e "${YELLOW}[Warn] Could not enable sddm${NC}"
+        fi
+    else
+        echo -e "${YELLOW}[Note] No display manager installed; run 'Hyprland' from a TTY.${NC}"
+    fi
 }
 
 setup_dev() {
@@ -167,7 +187,7 @@ link_host_layer() {
 
     if [ ! -d "$host_dir" ]; then
         echo -e "${YELLOW}[Host] No layer at hosts/${host}. Creating one from the template.${NC}"
-        cp -r "$DOTFILES_DIR/hosts/_template" "$host_dir"
+        cp -R "$DOTFILES_DIR/hosts/_template" "$host_dir"
         echo -e "${YELLOW}[Host] Edit hosts/${host}/ before relying on it (see hosts/README.md).${NC}"
     fi
 

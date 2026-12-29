@@ -23,5 +23,6 @@ jobs:
 
       - name: Run quality gate
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           ./scripts/lint.sh
           python -m unittest discover -s tests -v

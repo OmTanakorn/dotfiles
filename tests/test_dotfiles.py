@@ -201,6 +201,39 @@ esac
         self.assertEqual(profile.read_text(), "low-power\n")
         self.assertEqual(self.run_command("scripts/powerctl", "status").stdout, "power-saver\n")
 
+    def mock_system(self, display_manager, shell):
+        calls = self.root / "sudo-calls"
+        calls.touch()
+        self.env.update(USER="tester", TEST_CALLS=str(calls), TEST_DM=display_manager)
+        self.mock("sudo", 'printf "%s\\n" "$*" >>"$TEST_CALLS"')
+        self.mock("systemctl", '[ "$2" != display-manager.service ] || [ "$TEST_DM" = yes ]')
+        self.mock("getent", f'echo "tester:x:1000:1000::/home/tester:{shell}"')
+        self.mock("id", "echo tester docker")
+        return calls
+
+    def test_services_enable_sddm_only_without_a_display_manager(self):
+        calls = self.mock_system("no", "/usr/bin/zsh")
+        self.run_command("install.sh", "--services")
+        self.assertIn("systemctl enable sddm.service\n", calls.read_text())
+        self.assertNotIn("usermod", calls.read_text())
+        calls.write_text("")
+        self.env["TEST_DM"] = "yes"
+        self.run_command("install.sh", "--services")
+        self.assertNotIn("sddm", calls.read_text())
+
+    def test_zsh_becomes_login_shell_once(self):
+        # Pre-create the checkouts so nothing is cloned.
+        for name in ("zsh-autosuggestions", "zsh-syntax-highlighting"):
+            (self.user_dir / ".oh-my-zsh/custom/plugins" / name).mkdir(parents=True)
+        self.env.pop("ZSH_CUSTOM", None)
+        calls = self.mock_system("no", "/usr/bin/fish")
+        self.run_command("install.sh", "--zsh")
+        self.assertEqual(calls.read_text(), "chsh -s /usr/bin/zsh tester\n")
+        calls.write_text("")
+        self.mock_system("no", "/usr/bin/zsh")
+        self.run_command("install.sh", "--zsh")
+        self.assertEqual(calls.read_text(), "")
+
     def test_invalid_host_never_creates_a_pointer(self):
         self.run_command("scripts/host-id", "--pin", "../outside", success=False)
         self.assertFalse((self.config / "dotfiles-host").exists())

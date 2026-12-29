@@ -41,7 +41,7 @@ detect_from_dmi() {
     # "HP" + "Victus by HP Gaming Laptop 15-fb2xxx" would repeat the vendor, so
     # only prefix it when the model does not already name the manufacturer.
     local combined="$model"
-    if [ -n "$vendor" ] && ! printf '%s' "$model" | grep -qiF "$vendor"; then
+    if [ -n "$vendor" ] && [[ "${model,,}" != *"${vendor,,}"* ]]; then
         combined="$vendor $model"
     fi
 

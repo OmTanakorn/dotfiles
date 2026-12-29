@@ -59,7 +59,7 @@ current_state() {
         fi
     fi
 
-    if hyprctl hyprsunset profile 2>/dev/null | grep -qx 'Identity: false'; then
+    if grep -qx 'Identity: false' <<<"$(hyprctl hyprsunset profile 2>/dev/null)"; then
         echo "on"
     else
         echo "off"
