@@ -36,21 +36,66 @@ ShellRoot {
         return (value ?? "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
     }
     function percent(value) { return value === undefined || value === null ? "—" : value + "%"; }
+    function duration(minutes) {
+        if (minutes == null) return "";
+        const h = Math.floor(minutes / 60), m = minutes % 60;
+        return h ? h + " h " + m + " min" : m + " min";
+    }
+    // Single owner for every bar popup so only one is ever open.
+    function openPopup(panel, name) {
+        const open = !panel[name];
+        root.overviewOpen = false;
+        for (const instance of bars.instances) {
+            instance.controlOpen = false;
+            instance.calendarOpen = false;
+            instance.systemOpen = false;
+            instance.powerOpen = false;
+        }
+        panel[name] = open;
+    }
+    function togglePower(screenName) {
+        const name = screenName || root.focusedScreenName || Quickshell.screens[0]?.name;
+        const panel = bars.instances.find(b => b.screen.name === name);
+        if (panel) root.openPopup(panel, "powerOpen");
+    }
+
+    property string powerError: ""
+    property string powerPending: ""
+    readonly property bool powerBusy: powerAction.running
+    function setPower(mode) {
+        if (powerAction.running) return;
+        root.powerError = "";
+        root.powerPending = mode;
+        powerAction.command = ["python3", decodeURIComponent(Qt.resolvedUrl("actions.py").toString().replace("file://", "")), "power-profile", mode];
+        powerAction.running = true;
+    }
+    Process {
+        id: powerAction
+        property bool answered: false
+        onRunningChanged: if (running) answered = false
+        stdout: SplitParser {
+            onRead: data => {
+                powerAction.answered = true;
+                try { const result = JSON.parse(data); if (!result.ok) root.powerError = result.message; }
+                catch (error) { root.powerError = "Could not read the result. Try again."; }
+            }
+        }
+        onExited: exitCode => {
+            if (exitCode !== 0 && !root.powerError) root.powerError = "The power mode could not be changed. Try again.";
+            else if (!powerAction.answered && !root.powerError) root.powerError = "No response from the power control. Try again.";
+            root.powerPending = "";
+            if (statusProcess.running) statusProcess.signal(10);
+        }
+    }
+
     function toggleCalendar(screenName) {
         const panel = bars.instances.find(b => b.screen.name === screenName);
-        if (panel) { panel.controlOpen = false; panel.calendarOpen = !panel.calendarOpen; }
+        if (panel) root.openPopup(panel, "calendarOpen");
     }
     function toggleControl(screenName) {
         const name = screenName || root.focusedScreenName || Quickshell.screens[0]?.name;
         const panel = bars.instances.find(b => b.screen.name === name);
-        if (!panel) return;
-        const open = !panel.controlOpen;
-        root.overviewOpen = false;
-        for (const instance of bars.instances) {
-            instance.controlOpen = instance === panel && open;
-            instance.calendarOpen = false;
-            instance.systemOpen = false;
-        }
+        if (panel) root.openPopup(panel, "controlOpen");
     }
     function toggleOverview() {
         root.overviewOpen = !root.overviewOpen;
@@ -59,6 +104,7 @@ ShellRoot {
                 panel.controlOpen = false;
                 panel.calendarOpen = false;
                 panel.systemOpen = false;
+                panel.powerOpen = false;
             }
         }
     }
@@ -75,8 +121,10 @@ ShellRoot {
         function calendar(screenName: string): void { root.toggleCalendar(screenName); }
         function system(screenName: string): void {
             const panel = bars.instances.find(b => b.screen.name === screenName);
-            if (panel) { panel.controlOpen = false; panel.systemOpen = !panel.systemOpen; }
+            if (panel) root.openPopup(panel, "systemOpen");
         }
+        function power(screenName: string): void { root.togglePower(screenName); }
+        function powerMode(mode: string): void { root.setPower(mode); }
     }
     Process {
         id: statusProcess
@@ -260,6 +308,7 @@ ShellRoot {
             property bool calendarOpen: false
             property bool systemOpen: false
             property bool controlOpen: false
+            property bool powerOpen: false
             property date calendarMonth: new Date(clock.date.getFullYear(), clock.date.getMonth(), 1)
             IdleInhibitor { window: bar; enabled: root.keepAwake }
 
@@ -341,7 +390,7 @@ ShellRoot {
                     label: Qt.formatDateTime(clock.date, "HH:mm  ·  ddd, dd MMM")
                     textWeight: Font.Medium
                     hint: Qt.formatDateTime(clock.date, "dddd, d MMMM yyyy") + "\nClick: calendar"
-                    onActivated: { bar.systemOpen = false; root.toggleCalendar(bar.screen.name); }
+                    onActivated: root.toggleCalendar(bar.screen.name)
                 }
 
                 Row {
@@ -358,7 +407,7 @@ ShellRoot {
                             ink: barTheme.muted
                             hint: "System · CPU, memory, temperature, fan, disk & updates\nRight-click: btop"
                             rightAction: Scope.app(["kitty", "-e", "btop"])
-                            onActivated: { bar.controlOpen = false; bar.calendarOpen = false; bar.systemOpen = !bar.systemOpen; }
+                            onActivated: root.openPopup(bar, "systemOpen")
                         }
                         Chip {
                             theme: barTheme
@@ -437,17 +486,23 @@ ShellRoot {
                                 return level <= 60 ? "battery-medium" : "battery-full";
                             }
                             label: root.percent(root.status.battery?.percent)
+                                + (root.status.battery?.status === "Discharging" && root.status.battery?.watts != null
+                                    ? " · " + Math.round(root.status.battery.watts) + " W" : "")
                             ink: (root.status.battery?.percent ?? 100) <= 15 ? barTheme.danger : barTheme.fg
-                            hint: (root.status.battery?.status ?? "") + "\nClick: battery saver · Right: saver off"
-                            action: ["battery-saver", "toggle"]
-                            rightAction: ["battery-saver", "off"]
+                            selected: bar.powerOpen
+                            hint: (root.status.battery?.status ?? "") + "\nClick: power panel · Right: saver toggle"
+                            onActivated: root.openPopup(bar, "powerOpen")
+                            rightAction: ["battery-saver", "toggle"]
                         }
                         Chip {
+                            id: powerChip
                             theme: barTheme
                             label: root.plain(root.status.saver?.text) || "󰾅"
-                            hint: root.plain(root.status.saver?.tooltip)
-                            action: ["battery-saver", "toggle"]
-                            rightAction: ["battery-saver", "off"]
+                            selected: bar.powerOpen
+                            hint: "Power mode · " + (root.status.powerProfile ?? "unknown") + (root.status.powerMode === "auto" ? " (auto)" : "")
+                                + "\nClick: power panel · Right: saver toggle · Middle: auto"
+                            onActivated: root.openPopup(bar, "powerOpen")
+                            rightAction: ["battery-saver", "toggle"]
                             middleAction: ["battery-saver", "auto"]
                         }
                     }
@@ -538,6 +593,288 @@ ShellRoot {
                         SystemRow { name: "Disk"; value: root.percent(root.status.disk) + " used" }
                         Rectangle { Layout.fillWidth: true; Layout.topMargin: 6; Layout.bottomMargin: 6; implicitHeight: 1; color: root.border }
                         SystemRow { name: "Package updates"; value: root.status.updates != null ? String(root.status.updates) + " available  ↗" : "Checking / unavailable"; hint: "Update packages in terminal"; action: Scope.app(["kitty", "-e", "sudo", "pacman", "-Syu"]) }
+                    }
+                }
+            }
+
+            PopupWindow {
+                id: powerPopup
+                visible: bar.powerOpen
+                anchor.item: powerChip
+                anchor.rect.x: powerChip.width - implicitWidth
+                anchor.rect.y: powerChip.height + 14
+                implicitWidth: 320
+                implicitHeight: powerColumn.implicitHeight + 32
+                color: "transparent"
+                readonly property var battery: root.status.battery
+                readonly property var profileNames: ({ "power-saver": "Saver", "balanced": "Balanced", "performance": "Performance" })
+                readonly property var modes: [
+                    { key: "auto", name: "Auto", detail: "Saver on battery, balanced when plugged in" },
+                    { key: "power-saver", name: "Saver", detail: "Lower CPU power and 60 Hz panel" },
+                    { key: "balanced", name: "Balanced", detail: "Normal speed and power use" },
+                    { key: "performance", name: "Performance", detail: "Full speed, drains battery faster" }
+                ]
+                function isActive(key) {
+                    const mode = root.status.powerMode ?? "auto";
+                    return key === "auto" ? mode === "auto" : mode !== "auto" && root.status.powerProfile === key;
+                }
+                function available(key) {
+                    return key === "auto" ? root.status.powerProfile != null : (root.status.powerProfiles ?? []).includes(key);
+                }
+                onVisibleChanged: if (visible) root.powerError = ""
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 12
+                    color: root.bg
+                    border.color: root.border
+                    ColumnLayout {
+                        id: powerColumn
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
+                        spacing: 8
+                        RowLayout {
+                            Text { text: "Power"; color: root.fg; font { family: "Noto Sans"; pixelSize: 17; weight: Font.DemiBold } Layout.fillWidth: true }
+                            Text { visible: root.powerBusy; text: "Applying…"; color: root.muted; font { family: "Noto Sans"; pixelSize: 12 } }
+                            Chip { label: "×"; hint: "Close"; onActivated: bar.powerOpen = false }
+                        }
+
+                        // Battery summary
+                        Rectangle {
+                            id: batteryCard
+                            visible: !!powerPopup.battery
+                            Layout.fillWidth: true
+                            implicitHeight: 78
+                            radius: 8
+                            color: root.surface
+                            readonly property int level: powerPopup.battery?.percent ?? 0
+                            readonly property string batteryState: powerPopup.battery?.status ?? ""
+                            readonly property color levelInk: level <= 15 ? root.danger : level <= 30 ? root.attention : root.accent
+                            RowLayout {
+                                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+                                spacing: 12
+                                PixelIcon {
+                                    name: batteryCard.batteryState === "Charging" ? "zap" : batteryCard.level <= 15 ? "battery-low" : batteryCard.level <= 60 ? "battery-medium" : "battery-full"
+                                    ink: batteryCard.levelInk
+                                }
+                                Text {
+                                    text: batteryCard.level + "%"
+                                    color: root.fg
+                                    font { family: "Noto Sans"; pixelSize: 24; weight: Font.DemiBold }
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 0
+                                    Text {
+                                        Layout.fillWidth: true
+                                        horizontalAlignment: Text.AlignRight
+                                        text: batteryCard.batteryState + (powerPopup.battery?.watts != null ? "  ·  " + powerPopup.battery.watts + " W" : "")
+                                        color: root.fg
+                                        font { family: "Noto Sans"; pixelSize: 12 }
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        horizontalAlignment: Text.AlignRight
+                                        readonly property int minutes: powerPopup.battery?.minutes ?? -1
+                                        text: minutes < 0 ? (batteryCard.batteryState === "Full" ? "Fully charged" : "Estimating…")
+                                            : batteryCard.batteryState === "Charging" ? "Full in " + root.duration(minutes)
+                                            : root.duration(minutes) + " left"
+                                        color: root.muted
+                                        font { family: "Noto Sans"; pixelSize: 12 }
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12 }
+                                height: 4
+                                radius: 2
+                                color: root.border
+                                Rectangle {
+                                    width: parent.width * Math.max(0, Math.min(100, batteryCard.level)) / 100
+                                    height: parent.height
+                                    radius: 2
+                                    color: batteryCard.levelInk
+                                    Behavior on width { NumberAnimation { duration: 200 } }
+                                }
+                            }
+                        }
+
+                        // What is drawing power: dGPU state and the busiest apps over the last ~10 s.
+                        Text {
+                            Layout.topMargin: 4
+                            text: "Using power"
+                            color: root.muted
+                            font { family: "Noto Sans"; pixelSize: 12 }
+                        }
+                        Repeater {
+                            model: root.status.gpus ?? []
+                            RowLayout {
+                                required property var modelData
+                                readonly property bool asleep: modelData.state === "suspended"
+                                Layout.fillWidth: true
+                                Layout.leftMargin: 4
+                                Layout.rightMargin: 4
+                                spacing: 8
+                                Rectangle {
+                                    implicitWidth: 8; implicitHeight: 8; radius: 4
+                                    color: parent.asleep ? root.accent : root.attention
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: parent.modelData.name + " GPU"
+                                    color: root.fg
+                                    font { family: "Noto Sans"; pixelSize: 12 }
+                                }
+                                Text {
+                                    text: parent.asleep ? "Sleeping" : "Awake · ~10–15 W"
+                                    color: parent.asleep ? root.muted : root.attention
+                                    font { family: "Noto Sans"; pixelSize: 12; weight: parent.asleep ? Font.Normal : Font.Medium }
+                                }
+                            }
+                        }
+                        Repeater {
+                            model: (root.status.topApps ?? []).slice(0, 4)
+                            Item {
+                                id: appRow
+                                required property var modelData
+                                Layout.fillWidth: true
+                                Layout.leftMargin: 4
+                                Layout.rightMargin: 4
+                                implicitHeight: 22
+                                readonly property color ink: modelData.cpu >= 50 ? root.danger : modelData.cpu >= 20 ? root.attention : root.muted
+                                Text {
+                                    id: appName
+                                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                                    width: 96
+                                    text: appRow.modelData.name
+                                    elide: Text.ElideRight
+                                    color: root.fg
+                                    font { family: "Noto Sans"; pixelSize: 12 }
+                                }
+                                Rectangle {
+                                    anchors { left: appName.right; leftMargin: 8; right: appCpu.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                                    height: 4
+                                    radius: 2
+                                    color: root.border
+                                    Rectangle {
+                                        width: parent.width * Math.min(100, appRow.modelData.cpu) / 100
+                                        height: parent.height
+                                        radius: 2
+                                        color: appRow.ink
+                                        Behavior on width { NumberAnimation { duration: 200 } }
+                                    }
+                                }
+                                Text {
+                                    id: appCpu
+                                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                    width: 40
+                                    horizontalAlignment: Text.AlignRight
+                                    text: appRow.modelData.cpu + "%"
+                                    color: appRow.ink
+                                    font { family: "Noto Sans"; pixelSize: 12 }
+                                }
+                            }
+                        }
+                        Text {
+                            visible: (root.status.topApps ?? []).length === 0
+                            Layout.leftMargin: 4
+                            text: "Measuring…"
+                            color: root.muted
+                            font { family: "Noto Sans"; pixelSize: 11 }
+                        }
+                        Text {
+                            Layout.leftMargin: 4
+                            visible: (root.status.topApps ?? []).length > 0
+                            text: "CPU per app, % of one core · updates every 10 s"
+                            color: root.muted
+                            opacity: 0.7
+                            font { family: "Noto Sans"; pixelSize: 10 }
+                        }
+
+                        Text {
+                            Layout.topMargin: 4
+                            text: "Mode" + (root.status.powerMode === "auto" && root.status.powerProfile
+                                ? "  ·  now " + (powerPopup.profileNames[root.status.powerProfile] ?? root.status.powerProfile) : "")
+                            color: root.muted
+                            font { family: "Noto Sans"; pixelSize: 12 }
+                        }
+                        Repeater {
+                            model: powerPopup.modes
+                            Rectangle {
+                                id: modeRow
+                                required property var modelData
+                                readonly property bool active: powerPopup.isActive(modelData.key)
+                                readonly property bool usable: powerPopup.available(modelData.key) && !root.powerBusy
+                                Layout.fillWidth: true
+                                implicitHeight: 48
+                                radius: 6
+                                opacity: powerPopup.available(modelData.key) ? 1 : 0.4
+                                color: active ? Qt.alpha(root.accent, 0.18) : modeMouse.containsMouse && usable ? root.surface : "transparent"
+                                border.width: active ? 1 : 0
+                                border.color: root.accent
+                                Behavior on color { ColorAnimation { duration: 100 } }
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.name: modelData.name + " power mode"
+                                Accessible.checked: active
+                                RowLayout {
+                                    anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+                                    spacing: 12
+                                    Rectangle {
+                                        implicitWidth: 16; implicitHeight: 16; radius: 8
+                                        color: "transparent"
+                                        border.width: 2
+                                        border.color: modeRow.active ? root.accent : root.muted
+                                        Rectangle { anchors.centerIn: parent; width: 8; height: 8; radius: 4; color: root.accent; visible: modeRow.active }
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 1
+                                        Text { text: modeRow.modelData.name; color: root.fg; font { family: "Noto Sans"; pixelSize: 13; weight: Font.Medium } }
+                                        Text { text: modeRow.modelData.detail; color: root.muted; elide: Text.ElideRight; Layout.fillWidth: true; font { family: "Noto Sans"; pixelSize: 11 } }
+                                    }
+                                    Text {
+                                        visible: root.powerPending === modeRow.modelData.key
+                                        text: "…"
+                                        color: root.muted
+                                        font { family: "Noto Sans"; pixelSize: 14 }
+                                    }
+                                }
+                                MouseArea {
+                                    id: modeMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    enabled: modeRow.usable
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: { if (!modeRow.active) root.setPower(modeRow.modelData.key); }
+                                }
+                            }
+                        }
+                        Text {
+                            visible: root.powerError.length > 0
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            text: root.powerError
+                            color: root.danger
+                            font { family: "Noto Sans"; pixelSize: 12 }
+                        }
+                        Rectangle { Layout.fillWidth: true; Layout.topMargin: 4; Layout.bottomMargin: 2; implicitHeight: 1; color: root.border }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Chip {
+                                iconName: root.keepAwake ? "sun" : "moon"
+                                label: "Keep awake"
+                                selected: root.keepAwake
+                                hint: root.keepAwake ? "Screen stays on · Click to allow sleep" : "Click to keep the screen on"
+                                onActivated: root.keepAwake = !root.keepAwake
+                            }
+                            Item { Layout.fillWidth: true }
+                            Chip {
+                                iconName: "power"
+                                label: "Power menu"
+                                hint: "Lock, suspend, reboot, shut down"
+                                onActivated: { bar.powerOpen = false; root.exec(["powermenu"]); }
+                            }
+                        }
                     }
                 }
             }

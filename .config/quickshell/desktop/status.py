@@ -45,6 +45,83 @@ def read(path):
         return ""
 
 
+def battery_rate(directory):
+    """Draw in watts and minutes to empty/full; energy_* (µWh) or charge_* (µAh) sysfs."""
+    def number(name):
+        value = read(directory / name)
+        return int(value) if value.lstrip("-").isdigit() else None
+    power, now, full = number("power_now"), number("energy_now"), number("energy_full")
+    if power is None or now is None or full is None:
+        current, voltage = number("current_now"), number("voltage_now")
+        now, full = number("charge_now"), number("charge_full")
+        if current is None or voltage is None or now is None or full is None:
+            return {"watts": None, "minutes": None}
+        power = abs(current) * voltage // 1_000_000
+        # Normalize charge (µAh) to energy (µWh) so the ratio below stays unit-free.
+        now, full = now * voltage // 1_000_000, full * voltage // 1_000_000
+    power = abs(power)
+    state = read(directory / "status")
+    remaining = now if state == "Discharging" else full - now if state == "Charging" else None
+    minutes = round(remaining / power * 60) if power and remaining is not None and remaining > 0 else None
+    return {"watts": round(power / 1_000_000, 1) if power else None, "minutes": minutes}
+
+
+def discrete_gpus(root=Path("/sys/bus/pci/devices")):
+    """Runtime PM state of discrete GPUs from sysfs; never wakes the GPU (unlike nvidia-smi)."""
+    gpus = []
+    for device in sorted(root.glob("*")):
+        driver = Path(os.path.realpath(device / "driver")).name if (device / "driver").exists() else ""
+        if read(device / "class").startswith("0x03") and driver in ("nvidia", "nouveau"):
+            gpus.append({"name": "NVIDIA", "state": read(device / "power/runtime_status") or "unknown"})
+    return gpus
+
+
+def process_ticks(proc=Path("/proc")):
+    """CPU ticks per app since boot, grouped by executable so multi-process apps count once."""
+    ticks = {}
+    for entry in proc.iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text()
+            fields = stat[stat.rindex(")") + 2:].split()
+            # Kernel threads (children of kthreadd) cannot be closed by the user.
+            if fields[1] == "2" or entry.name == "2":
+                continue
+            used = int(fields[11]) + int(fields[12])  # utime + stime
+            if not used:
+                continue
+            name = stat[stat.index("(") + 1:stat.rindex(")")]
+            try:
+                exe = Path(os.readlink(entry / "exe")).name.removesuffix(" (deleted)")
+                # Versioned binaries (e.g. ".../versions/2.1.340") say less than the process name.
+                if re.search(r"[A-Za-z]", exe):
+                    name = exe
+            except OSError:
+                pass
+        except (OSError, ValueError, IndexError):
+            continue
+        # Keyed by pid: process names can change between samples.
+        ticks[entry.name] = (name, used)
+    return ticks
+
+
+def top_apps(before, after, seconds, limit=5):
+    """Busiest apps between two process_ticks samples, as % of one core (like top)."""
+    if not before or seconds <= 0:
+        return []
+    per_app = {}
+    for pid, (name, used) in after.items():
+        # A pid missing from the earlier sample started since then, so all its ticks are new.
+        delta = used - before.get(pid, (name, 0))[1]
+        if delta > 0:
+            per_app[name] = per_app.get(name, 0) + delta
+    hz = os.sysconf("SC_CLK_TCK")
+    ranked = sorted(per_app.items(), key=lambda item: item[1], reverse=True)[:limit]
+    return [{"name": name, "cpu": round(delta / hz / seconds * 100)} for name, delta in ranked
+            if delta / hz / seconds >= 0.01]
+
+
 def volume(target):
     value = run("wpctl", "get-volume", target)
     match = re.search(r"Volume: ([\d.]+)", value)
@@ -82,6 +159,7 @@ def device_name(value):
 class Status:
     def __init__(self):
         self.previous_cpu = None
+        self.previous_ticks = ({}, 0.0)
         self.slow_at = 0
         self.data = {}
         self.lock = threading.Lock()
@@ -127,8 +205,14 @@ class Status:
             if read(directory / "type") == "Battery" and read(directory / "present") != "0":
                 capacity = read(directory / "capacity")
                 if capacity.isdigit():
-                    batteries.append({"percent": int(capacity), "status": read(directory / "status")})
+                    batteries.append({"percent": int(capacity), "status": read(directory / "status"),
+                                      **battery_rate(directory)})
         data["battery"] = batteries[0] if batteries else None
+        data["gpus"] = discrete_gpus()
+        ticks, stamp = process_ticks(), time.monotonic()
+        before, then = self.previous_ticks
+        data["topApps"] = top_apps(before, ticks, stamp - then)
+        self.previous_ticks = (ticks, stamp)
         temperatures = []
         for directory in Path("/sys/class/hwmon").glob("hwmon*"):
             if read(directory / "name") in ("coretemp", "k10temp", "zenpower", "cpu_thermal"):

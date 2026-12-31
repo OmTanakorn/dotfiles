@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 import subprocess
+import tempfile
 
 SOURCE = Path(__file__).resolve().parents[1] / '.config/quickshell/desktop/status.py'
 spec = importlib.util.spec_from_file_location('desktop_status', SOURCE)
@@ -112,6 +113,43 @@ class QuickshellStatusTest(unittest.TestCase):
             self.assertEqual(collector.sample()['urgentWorkspaceIds'], [10])
             urgent_ids = []
             self.assertEqual(collector.sample()['urgentWorkspaceIds'], [])
+
+    def test_battery_rate_from_energy_and_charge_counters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bat = Path(tmp)
+            for name, value in {'status': 'Discharging', 'power_now': '15000000',
+                                'energy_now': '30000000', 'energy_full': '60000000'}.items():
+                (bat / name).write_text(value)
+            self.assertEqual(status.battery_rate(bat), {'watts': 15.0, 'minutes': 120})
+            (bat / 'status').write_text('Charging')
+            self.assertEqual(status.battery_rate(bat)['minutes'], 120)
+            (bat / 'status').write_text('Full')
+            self.assertIsNone(status.battery_rate(bat)['minutes'])
+            for name in ('power_now', 'energy_now', 'energy_full'):
+                (bat / name).unlink()
+            self.assertEqual(status.battery_rate(bat), {'watts': None, 'minutes': None})
+
+    def test_top_apps_groups_processes_and_ignores_renamed_or_idle(self):
+        before = {'10': ('firefox', 100), '11': ('firefox', 50), '12': ('idle', 7)}
+        after = {'10': ('firefox', 150), '11': ('firefox', 75), '12': ('idle', 7), '13': ('new', 20)}
+        with patch.object(status.os, 'sysconf', return_value=100):
+            apps = status.top_apps(before, after, 1.0)
+        self.assertEqual(apps, [{'name': 'firefox', 'cpu': 75}, {'name': 'new', 'cpu': 20}])
+        self.assertEqual(status.top_apps({}, after, 1.0), [])
+
+    def test_discrete_gpu_state_reads_sysfs_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            driver = root / 'drivers/nvidia'
+            driver.mkdir(parents=True)
+            for pci, cls, drv in (('0000:01:00.0', '0x030000', driver), ('0000:06:00.0', '0x030000', None)):
+                device = root / 'devices' / pci
+                (device / 'power').mkdir(parents=True)
+                (device / 'class').write_text(cls)
+                (device / 'power/runtime_status').write_text('suspended')
+                if drv:
+                    (device / 'driver').symlink_to(drv)
+            self.assertEqual(status.discrete_gpus(root / 'devices'), [{'name': 'NVIDIA', 'state': 'suspended'}])
 
 
 class ControlCenterActionsTest(unittest.TestCase):
