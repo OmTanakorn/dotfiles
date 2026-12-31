@@ -46,6 +46,11 @@
     },
   },
   "agent": {
+    "commit_message_model": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "enable_thinking": false
+    },
     "default_profile": "write",
     "default_model": {
       "provider": "opencode",
